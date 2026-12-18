@@ -1,0 +1,144 @@
+/* 
+═══════════════════════════════════════════════
+         SOMTODAY THEME - NORD LIGHT
+═══════════════════════════════════════════════
+Made for somtoday, requires the Somtoday Mod extension.
+Made by Evyan.
+*/
+
+:root {
+
+    /* ───── Source colors ───── */
+
+    --primary: #4A7A94;
+    --background: #ECEFF4;
+    --surface: #D8DEE9;
+    --text: #2E3440;
+    --success: #4C6C91;
+    --error: #BF616A;
+
+
+    /* ───── Backgrounds ───── */
+
+    --bg-neutral-none: var(--background);
+    --bg-neutral-weakest: #E5E9F0;
+    --bg-neutral-weak: var(--surface);
+    --bg-neutral-moderate: #cdd4e0;
+    --bg-neutral-strong: #bcc4d4;
+    --bg-neutral-strongest: #a8b2c4;
+    --bg-neutral-max: #929db0;
+
+    --bg-elevated-none: var(--background);
+    --bg-elevated-weak: var(--surface);
+    --bg-elevated-strong: #bcc4d4;
+    --bg-elevated-weakest: #cdd4e0;
+
+    /* ───── Primary / accent ───── */
+
+    --bg-primary-normal: var(--primary);
+    --bg-primary-strong: #365b6e;
+    --bg-primary-strongest: #253f4d;
+    --bg-primary-weak: #b5d5e6;
+    --bg-primary-weakest: #d4e8f2;
+    --bg-primary-max: #eaf3f7;
+
+    --action-primary-normal: var(--primary);
+    --action-primary-strong: #365b6e;
+    --action-neutral-normal: #4c566a;
+    --action-neutral-strong: #3b4252;
+    
+    --fg-primary-normal: var(--primary);
+    --fg-primary-strongest: #253f4d;
+
+    --fg-on-primary-normal: #ffffff;
+    --fg-on-primary-strong: #ffffff;
+    --fg-on-primary-strongest: #ffffff;
+    --fg-on-primary-weak: #253f4d;
+    --fg-on-primary-weakest: #4A7A94;
+
+
+    /* ───── General text ───── */
+
+    --fg-neutral-inverted: #ffffff;
+    --fg-neutral-normal: var(--text);
+    --fg-neutral-moderate: #434c5e;
+    --fg-neutral-strong: #000000;
+    --fg-neutral-weak: #5e6980;
+    
+    --text-inverted: #ffffff;
+    --text-strong: #000000;
+    --text-moderate: #434c5e;
+    --text-weak: #5e6980;
+    --text-weakest: #7a869e;
+
+
+    /* ───── Positive / success ───── */
+
+    --bg-positive-normal: var(--success);
+    --bg-positive-strong: #38516e;
+    --bg-positive-weak: #ccdef2;
+    --bg-positive-weakest: #e3effa;
+    --bg-positive-max: #f0f7fd;
+
+    --action-positive-normal: var(--success);
+    --action-positive-strong: #38516e;
+
+    --fg-positive-normal: var(--success);
+
+    --fg-on-positive-normal: #ffffff;
+    --fg-on-positive-strong: #ffffff;
+    --fg-on-positive-weak: #213042;
+    --fg-on-positive-weakest: #4C6C91;
+
+
+    /* ───── Negative / error ───── */
+
+    --bg-negative-normal: var(--error);
+    --bg-negative-strong: #964a51;
+    --bg-negative-weak: #f2d1d4;
+    --bg-negative-weakest: #fae6e8;
+    --bg-negative-max: #fdf5f6;
+
+    --action-negative-normal: var(--error);
+    --action-negative-strong: #964a51;
+
+    --fg-negative-normal: var(--error);
+
+    --fg-on-negative-normal: #ffffff;
+    --fg-on-negative-strong: #ffffff;
+    --fg-on-negative-weak: #693338;
+    --fg-on-negative-weakest: #BF616A;
+
+
+    /* ───── Borders ───── */
+
+    --border-neutral-normal: #bcc4d4;
+    --border-neutral-strong: #a8b2c4;
+    --border-neutral-strongest: #929db0;
+    --border-neutral-weak: #cdd4e0;
+
+    --border-primary-normal: var(--primary);
+    --border-primary-strong: #365b6e;
+    --border-primary-weak: #8cb6cc;
+
+
+    /* ───── Shape & Typography ───── */
+
+    --border-radius-normal: 12px;
+    --border-radius-large: 16px;
+    --border-radius-max: 9999px;
+
+    --font-family-content: "Google Sans Flex", sans-serif;
+    --font-family-heading: "Google Sans Flex", sans-serif;
+
+    --body-content-regular: 400 16px/1.4 "Google Sans Flex", sans-serif;
+    --body-content-semi: 600 16px/1.4 "Google Sans Flex", sans-serif;
+    --body-content-bold: 700 16px/1.4 "Google Sans Flex", sans-serif;
+
+    --body-content-small-regular: 400 14px/1.4 "Google Sans Flex", sans-serif;
+    --body-content-small-semi: 600 14px/1.4 "Google Sans Flex", sans-serif;
+    --body-content-small-bold: 700 14px/1.4 "Google Sans Flex", sans-serif;
+
+    --heading-1: 700 26px/1.4 "Google Sans Flex", sans-serif;
+    --heading-2: 700 20px/1.4 "Google Sans Flex", sans-serif;
+}
