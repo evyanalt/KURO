@@ -1,3 +1,28 @@
 # KURO
 
-KURO is an cross-platform school timetable client for Somtoday and Zermelo, with a customizable experience across web, mobile and Wear OS that also offers customization for official Somtoday.
+KURO is a cross-platform school timetable client for Somtoday and Zermelo, with a customizable experience across web, mobile and Wear OS that also offers customization for official Somtoday.
+
+## Web app
+
+The initial web application is built with React, TypeScript and Vite. Its schedule currently uses realistic mock data; Somtoday and Zermelo are not connected yet.
+
+### Run locally
+
+```sh
+npm install
+npm run dev
+```
+
+Create a production build with `npm run build`, or preview one with `npm run preview`.
+
+### Project map
+
+- `src/pages/` contains the route pages.
+- `src/components/` contains shared layout and schedule UI.
+- `src/models/schedule.ts` defines the provider-independent timetable model.
+- `src/providers/` defines the shared provider contract and provider-specific extension points.
+- `src/lib/mockScheduleProvider.ts` supplies the schedule used by the app until integrations are implemented.
+- `src/styles/` holds the CSS-variable-based design system and responsive styles.
+- `media/` and `themes/` retain the existing brand and Somtoday theme assets.
+
+See [docs/architecture.md](docs/architecture.md) for the initial schedule and provider boundaries.
