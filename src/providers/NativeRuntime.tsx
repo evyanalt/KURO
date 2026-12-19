@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { App } from '@capacitor/app'
 import { Browser } from '@capacitor/browser'
 import { useQueryClient } from '@tanstack/react-query'
@@ -30,6 +31,7 @@ function refreshRange() {
 
 export function NativeRuntime() {
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
 
   useEffect(() => {
     if (!isAndroidNative()) return
@@ -48,10 +50,13 @@ export function NativeRuntime() {
         if (status.connected && !loginResult.message) {
           queryClient.setQueryData<string | null>(['native-login-result'], null)
         }
-        if (!active || (!status.connected && !zermeloStatus.connected)) return
+        if (!active) return
         if (!hasActiveProviderSelection()) {
-          setActiveProviderId(status.connected ? 'somtoday' : 'zermelo')
+          if (status.connected) setActiveProviderId('somtoday')
+          else if (zermeloStatus.connected) setActiveProviderId('zermelo')
         }
+        await somtodayBridge.setActiveProvider({ providerId: getActiveProviderId() })
+        if (!status.connected && !zermeloStatus.connected) return
         await Promise.all([
           ...(status.connected ? [somtodayBridge.refresh(refreshRange())] : []),
           ...(zermeloStatus.connected ? [zermeloBridge.refresh(refreshRange())] : []),
@@ -116,6 +121,15 @@ export function NativeRuntime() {
       }
       void synchronize()
     })
+    const providerSelectionListener = (event: Event) => {
+      if (!(event instanceof CustomEvent)) return
+      const providerId: unknown = event.detail
+      if (providerId !== 'mock' && providerId !== 'somtoday' && providerId !== 'zermelo') return
+      void somtodayBridge.setActiveProvider({ providerId }).catch((error: unknown) => {
+        console.warn('KURO could not update the widget timetable source.', error)
+      })
+    }
+    const widgetOpenListener = () => navigate('/schedule')
     const returnListener = async () => {
       void Promise.all([
         queryClient.invalidateQueries({ queryKey: ['somtoday-connection'] }),
@@ -151,12 +165,16 @@ export function NativeRuntime() {
       })
     }
     window.addEventListener('kuro-native-return', returnListener)
+    window.addEventListener('kuro-provider-changed', providerSelectionListener)
+    window.addEventListener('kuro-open-schedule', widgetOpenListener)
     document.addEventListener('click', externalLinkListener)
     void synchronize()
 
     return () => {
       active = false
       window.removeEventListener('kuro-native-return', returnListener)
+      window.removeEventListener('kuro-provider-changed', providerSelectionListener)
+      window.removeEventListener('kuro-open-schedule', widgetOpenListener)
       document.removeEventListener('click', externalLinkListener)
       void appStateListener.then((listener) => listener.remove())
       void dataListener.then((listener) => listener.remove())

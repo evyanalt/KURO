@@ -1,0 +1,11 @@
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_next_description"
+    android:initialKeyguardLayout="@layout/widget_next_lesson"
+    android:initialLayout="@layout/widget_next_lesson"
+    android:minHeight="170dp"
+    android:minResizeHeight="130dp"
+    android:minResizeWidth="160dp"
+    android:minWidth="180dp"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen" />

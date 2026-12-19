@@ -12,6 +12,10 @@ The web UI is shared between browser and Android. The Android package renders on
 
 The app can display Somtoday and Zermelo timetable snapshots, keep the last successful snapshot when a refresh fails, and schedule a six-hour network-constrained background refresh for connected providers. Manual and background refreshes currently cover today through the next 21 days. The local snapshot cache contains normalized data, not provider tokens. Somtoday homework appears separately from local editable assignments and retains optional deadlines; Zermelo homework is not implemented.
 
+Android also provides two home-screen widgets: **Next lessons** (up to three current/upcoming lessons) and **Today** (up to five lessons, with an overflow count). They render the selected provider's normalized local snapshot only; they do not make network requests or receive provider credentials. Widgets refresh after app/background sync, provider changes, disconnects, and date/time changes. Android may defer their periodic 30-minute refresh, so the displayed timetable can be stale while offline.
+
+To add one, long-press an empty area of the Android home screen, open **Widgets**, find **KURO**, then drag **Next lesson** or **Today** onto the screen. Connect a provider and open KURO once to populate the local cache. Tapping a widget opens KURO's timetable screen. If a provider is connected but no timetable has been cached yet, the widget asks you to open KURO to synchronize rather than prompting you to connect again.
+
 ## Build and tests
 
 Install Node.js/npm, Android Studio with JDK 21, and Android SDK Platform 35. From the repository root, build and sync the UI before Gradle:
@@ -49,7 +53,7 @@ If a login attempt fails, the app identifies the stage (authorization, callback 
 - Token-bearing requests are not logged. Provider tokens are not serialized into snapshots or sent to Wear OS.
 - Timetable and homework snapshots are kept separately in app-private storage. A failure in one request does not discard success from the other. On refresh failure, the last saved snapshot remains visible and is marked as cached.
 - Logout removes the credential and that account's local snapshots.
-- The timetable cache is app-private but is not encrypted. Cloud synchronization, Wear OS delivery, widgets, notifications, and multi-account management are not included.
+- The timetable cache is app-private but is not encrypted. Cloud synchronization, Wear OS delivery, notifications, and multi-account management are not included.
 - `SomtodayBridge` and `ZermeloBridge` are the web-to-native service boundaries. The Zermelo bridge accepts only a portal identifier and one-time linking code; no token-bearing values are returned to JavaScript.
 - The native provider adapters are selected only when Capacitor reports Android. Standard browser builds use same-origin Pages Functions for provider access.
 
@@ -60,8 +64,9 @@ If a login attempt fails, the app identifies the stage (authorization, callback 
 - Replace manual tenant UUID entry with verified Somtoday school discovery.
 - Validate the Kotlin response mappings and pagination against sanitized responses from an authorized account or authoritative API material.
 - Add Android storage/repository instrumentation tests and device-level offline/login tests.
+- Verify both home-screen widgets on physical Android launchers, including resizing, empty/offline states, provider switching, and stale cached data.
 - Confirm background-refresh timing on supported Android versions.
 - Verify Zermelo request parameters, token lifetime, and response mapping against a consenting real portal; current evidence is community-derived.
-- Add Zermelo homework, cloud synchronization, Wear OS, and widgets in later milestones.
+- Add Zermelo homework, cloud synchronization, and Wear OS in later milestones.
 
 SomWear documentation was used as historical reference for PKCE, local caching, and independent homework failures. Its source implementation is not present for verification; the Android code does not reproduce its storage or synchronization architecture.

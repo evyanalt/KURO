@@ -15,6 +15,9 @@ import com.evyan.kuro.androiddata.ResourceState
 import com.evyan.kuro.core.HomeworkSnapshot
 import com.evyan.kuro.core.SnapshotCodec
 import com.evyan.kuro.core.TimetableSnapshot
+import com.evyan.kuro.core.ProviderId
+import com.evyan.kuro.widget.ScheduleWidgetUpdater
+import com.evyan.kuro.widget.WidgetSchedulePreferences
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Instant
 import kotlinx.serialization.SerializationException
@@ -107,6 +110,7 @@ class SomtodayBridgePlugin : Plugin() {
                 ?: return@launchAndResolve unavailable("Somtoday is not connected.")
             val result = kuro.repository.refresh(credential.accountId, range.first, range.second)
             val response = refreshResult(result, range.first, range.second)
+            ScheduleWidgetUpdater.updateAll(context)
             notifyListeners("dataUpdated", response)
             response
         }
@@ -118,8 +122,24 @@ class SomtodayBridgePlugin : Plugin() {
             val accountId = kuro.credentials.read()?.accountId
             if (accountId != null) kuro.repository.disconnect(accountId)
             kuro.auth.logout()
+            ScheduleWidgetUpdater.updateAll(context)
             notifyListeners("connectionChanged", JSObject().put("connected", false))
             JSObject().put("connected", false)
+        }
+    }
+
+    @PluginMethod
+    fun setActiveProvider(call: PluginCall) {
+        val providerId = call.getString("providerId")
+            ?.let { value -> ProviderId.entries.firstOrNull { it.name == value } }
+        if (providerId == null) {
+            call.reject("Invalid schedule provider.")
+            return
+        }
+        kuro.applicationScope.launchAndResolve(call) {
+            WidgetSchedulePreferences.setActiveProvider(context, providerId)
+            ScheduleWidgetUpdater.updateAll(context)
+            JSObject().put("providerId", providerId.name)
         }
     }
 

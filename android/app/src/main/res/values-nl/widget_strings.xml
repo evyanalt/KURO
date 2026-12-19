@@ -1,0 +1,9 @@
+<resources>
+    <string name="widget_next_title">KURO: Volgende les</string>
+    <string name="widget_next_heading">Volgende lessen</string>
+    <string name="widget_next_description">De volgende lessen in je KURO-rooster</string>
+    <string name="widget_today_title">KURO: Vandaag</string>
+    <string name="widget_today_heading">Rooster van vandaag</string>
+    <string name="widget_today_description">Het KURO-rooster van vandaag</string>
+    <string name="widget_more_lessons">+ %1$d lessen meer</string>
+</resources>

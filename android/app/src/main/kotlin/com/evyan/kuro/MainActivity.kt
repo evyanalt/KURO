@@ -16,6 +16,14 @@ class MainActivity : BridgeActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (intent.action == ACTION_OPEN_SCHEDULE) {
+            bridge?.webView?.post {
+                bridge?.webView?.evaluateJavascript(
+                    "window.dispatchEvent(new Event('kuro-open-schedule'))",
+                    null,
+                )
+            }
+        }
         bridge?.webView?.post {
             bridge?.webView?.evaluateJavascript(
                 "window.dispatchEvent(new Event('kuro-native-return'))",
@@ -26,5 +34,6 @@ class MainActivity : BridgeActivity() {
 
     companion object {
         const val EXTRA_LOGIN_ERROR = "com.evyan.kuro.extra.LOGIN_ERROR"
+        const val ACTION_OPEN_SCHEDULE = "com.evyan.kuro.action.OPEN_SCHEDULE"
     }
 }

@@ -3,6 +3,9 @@ package com.evyan.kuro.nativebridge
 import com.evyan.kuro.KuroApplication
 import com.evyan.kuro.androiddata.ZermeloResource
 import com.evyan.kuro.core.SnapshotCodec
+import com.evyan.kuro.widget.ScheduleWidgetUpdater
+import com.evyan.kuro.widget.WidgetSchedulePreferences
+import com.evyan.kuro.core.ProviderId
 import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
@@ -35,6 +38,8 @@ class ZermeloBridgePlugin : Plugin() {
             try {
                 val profile = kuro.zermeloApi.connect(portal, linkingCode)
                 kuro.snapshots.clearAccount(com.evyan.kuro.androiddata.ZermeloRepository.ACCOUNT_ID)
+                WidgetSchedulePreferences.setActiveProvider(context, ProviderId.zermelo)
+                ScheduleWidgetUpdater.updateAll(context)
                 val response = status(profile.portal, profile.displayName, profile.userType)
                 activity.runOnUiThread {
                     notifyListeners("connectionChanged", response)
@@ -63,6 +68,7 @@ class ZermeloBridgePlugin : Plugin() {
         val range = parseRange(call) ?: return
         kuro.applicationScope.launchAndResolve(call) {
             val response = resource(kuro.zermeloRepository.refresh(range.first, range.second))
+            ScheduleWidgetUpdater.updateAll(context)
             notifyListeners("dataUpdated", response)
             response
         }
@@ -72,6 +78,7 @@ class ZermeloBridgePlugin : Plugin() {
     fun disconnect(call: PluginCall) {
         kuro.applicationScope.launchAndResolve(call) {
             kuro.zermeloRepository.disconnect()
+            ScheduleWidgetUpdater.updateAll(context)
             val response = JSObject().put("connected", false).put("providerId", "zermelo")
             notifyListeners("connectionChanged", response)
             response

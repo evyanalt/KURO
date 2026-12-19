@@ -8,6 +8,7 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.evyan.kuro.widget.ScheduleWidgetUpdater
 import kotlinx.datetime.Clock
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.TimeZone
@@ -35,6 +36,7 @@ class KuroRefreshWorker(
             val result = kuro.zermeloRepository.refresh(start, end)
             refreshSucceeded = refreshSucceeded && result.freshness == com.evyan.kuro.androiddata.DataFreshness.fresh
         }
+        ScheduleWidgetUpdater.updateAll(applicationContext)
         return if (refreshSucceeded) Result.success() else Result.retry()
     }
 }

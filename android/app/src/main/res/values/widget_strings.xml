@@ -1,0 +1,9 @@
+<resources>
+    <string name="widget_next_title">KURO: Next lesson</string>
+    <string name="widget_next_heading">Next lessons</string>
+    <string name="widget_next_description">The next lessons in your KURO timetable</string>
+    <string name="widget_today_title">KURO: Today</string>
+    <string name="widget_today_heading">Today’s timetable</string>
+    <string name="widget_today_description">Today’s KURO timetable</string>
+    <string name="widget_more_lessons">+ %1$d more lessons</string>
+</resources>
