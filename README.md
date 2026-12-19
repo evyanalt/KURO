@@ -26,3 +26,11 @@ Create a production build with `npm run build`, or preview one with `npm run pre
 - `media/` and `themes/` retain the existing brand and Somtoday theme assets.
 
 See [docs/architecture.md](docs/architecture.md) for the initial schedule and provider boundaries.
+
+## Documentation
+
+- [Architecture](docs/architecture.md)
+- [Project setup](docs/setup/PROJECT_SETUP.md)
+- [Provider research](docs/integrations/PROVIDER_RESEARCH.md)
+- [Project roadmap](docs/roadmap/ROADMAP.md)
+- [TODO](TODO.md)

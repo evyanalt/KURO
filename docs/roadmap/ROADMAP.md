@@ -1,0 +1,215 @@
+# KURO project roadmap
+
+This roadmap covers the web application, provider integrations, theme ecosystem, Android, Wear OS, and release work. Dates are intentionally omitted.
+
+## Phase 0 — Research and foundation
+
+**Objectives**
+- Complete repository inspection and establish architecture.
+- Verify provider and theme references.
+- Define normalized timetable and provider contracts.
+- Establish documentation and work tracking.
+
+**Dependencies:** None.
+
+**Tasks**
+- [ ] Audit the existing web prototype and assets.
+- [ ] Document provider contracts and platform boundaries.
+- [ ] Verify Somtoday and Zermelo authentication facts.
+- [ ] Define theme schemas and validation requirements.
+- [ ] Establish build and test conventions.
+
+**Acceptance criteria**
+- Repository architecture and provider boundaries are documented.
+- TODO and roadmap reflect known work and uncertainties.
+- Existing branding and theme assets are identified.
+- Baseline build instructions are reproducible.
+
+**Known risks**
+- Community provider APIs may change or have incomplete documentation.
+- Secure browser OAuth is platform-dependent.
+- Theme formats may include undocumented legacy fields.
+
+**Complexity:** Medium.
+
+## Phase 1 — Schedule foundation
+
+**Objectives**
+- Make the web schedule complete and responsive.
+- Replace one-day-only presentation with day and week views.
+- Add overlap layout and full schedule states.
+
+**Dependencies:** Phase 0.
+
+**Tasks**
+- [ ] Add normalized lesson arrays and source metadata.
+- [ ] Implement overlap-column layout.
+- [ ] Add desktop week grid.
+- [ ] Add mobile day view and optional week view.
+- [ ] Improve cancelled, changed, added, free-period, and empty states.
+- [ ] Add deterministic mock schedules and fixtures.
+- [ ] Preserve Dutch/English and light/dark behavior.
+
+**Acceptance criteria**
+- Desktop and mobile render without overlapping cards.
+- Multiple simultaneous appointments remain distinct.
+- Week navigation and today navigation work.
+- Loading, error, empty, and mock states are tested.
+- Web build passes.
+
+**Known risks**
+- Hidden provider differences in date/time formats.
+- Dense timetable grids on small screens.
+- Accessibility and keyboard navigation.
+
+**Complexity:** High.
+
+## Phase 2 — Provider integration
+
+**Objectives**
+- Implement secure, verified Somtoday and Zermelo integrations.
+- Normalize data and provide cache/error behavior.
+
+**Dependencies:** Phase 1 and provider API verification.
+
+**Tasks**
+- [ ] Implement provider registry and selection.
+- [ ] Document and implement Somtoday authentication.
+- [ ] Implement Somtoday schedule and homework mappings.
+- [ ] Document and implement Zermelo linking and schedule fetching.
+- [ ] Add cancellation, replacement, overlap, and version handling.
+- [ ] Add browser-appropriate credential storage or backend decision.
+- [ ] Add offline cache and stale-data indicators.
+- [ ] Add re-link and disconnect flows.
+
+**Acceptance criteria**
+- Both providers expose the same schedule contract.
+- A provider can be connected, refreshed, and disconnected.
+- Credentials are absent from logs and URLs.
+- Cache behavior survives expected refresh failures.
+- Mock and live mappings are covered by fixtures/tests.
+
+**Known risks**
+- OAuth callback support differs across web and native platforms.
+- Zermelo portal configurations vary.
+- Provider APIs are not stable official contracts.
+
+**Complexity:** High.
+
+## Phase 3 — Theme ecosystem
+
+**Objectives**
+- Add a versioned theme library, builder, and safe imports.
+
+**Dependencies:** Phase 1 design system.
+
+**Tasks**
+- [ ] Define KURO application theme and Somtoday theme schemas.
+- [ ] Validate JSON themes before applying.
+- [ ] Catalog Nord, Vesper, and community themes.
+- [ ] Credit the Somtoday Mod.
+- [ ] Add theme previews and metadata.
+- [ ] Add Material 3 color generation.
+- [ ] Add manual and image-based seed editing.
+- [ ] Add JSON/CSS import and export.
+- [ ] Add community theme contribution documentation.
+
+**Acceptance criteria**
+- Malformed or unsupported themes fail safely.
+- Theme files cannot execute JavaScript.
+- JSON and CSS formats are clearly separated.
+- Existing theme assets remain usable and attributed.
+- Built and community themes share documented metadata.
+
+**Known risks**
+- Legacy Somtoday theme fields are poorly documented.
+- External image URLs and community assets are untrusted.
+- Dynamic-color parity differs across platforms.
+
+**Complexity:** High.
+
+## Phase 4 — Android application
+
+**Objectives**
+- Create a native Android timetable and widget ecosystem.
+
+**Dependencies:** Stable provider and normalized schema contracts.
+
+**Tasks**
+- [ ] Scaffold Kotlin/Compose application.
+- [ ] Integrate providers and secure storage.
+- [ ] Add settings and notifications.
+- [ ] Implement lesson and timetable widgets.
+- [ ] Add widget customization and portable configuration.
+- [ ] Document Android refresh throttling.
+- [ ] Add widget previews and sharing.
+
+**Acceptance criteria**
+- Android schedule stays synchronized with provider data.
+- Credentials use Keystore-backed storage.
+- Notifications respect permissions and deduplicate refreshes.
+- Configurable widgets update within Android limits.
+
+**Known risks**
+- Background refresh restrictions vary by Android version.
+- Widget layouts and providers have platform constraints.
+- OAuth callback and secure storage setup.
+
+**Complexity:** High.
+
+## Phase 5 — Wear OS
+
+**Objectives**
+- Provide a useful offline timetable experience on Wear OS.
+
+**Dependencies:** Android application and synchronization contracts.
+
+**Tasks**
+- [ ] Scaffold Wear Compose application.
+- [ ] Implement next lesson and timetable Tiles.
+- [ ] Cache the last synchronized schedule locally.
+- [ ] Define stale-data behavior.
+- [ ] Investigate Galaxy Watch4/Wear OS 3 compatibility.
+- [ ] Validate and implement watch-face support if supported.
+- [ ] Add companion-app configuration.
+
+**Acceptance criteria**
+- Last schedule remains readable offline.
+- Stale data is visible and actionable.
+- Long-lived provider credentials never reach the watch.
+- Tiles work on supported target devices.
+
+**Known risks**
+- Wear OS target compatibility and watch-face APIs.
+- Bluetooth-independent Data Layer limitations.
+- Battery and synchronization constraints.
+
+**Complexity:** High.
+
+## Phase 6 — Polish and release
+
+**Objectives**
+- Improve quality, accessibility, testing, and release packaging.
+
+**Dependencies:** At least the web milestone and selected platform milestones.
+
+**Tasks**
+- [ ] Add automated unit and integration tests.
+- [ ] Add accessibility checks.
+- [ ] Test responsive and high-density layouts.
+- [ ] Improve performance and error recovery.
+- [ ] Finalize setup, provider, theme, and contribution documentation.
+- [ ] Prepare release builds and license/third-party notices.
+
+**Acceptance criteria**
+- Core flows have repeatable tests.
+- Supported builds complete in clean environments.
+- Known limitations are documented.
+- Brand and third-party credits are preserved.
+
+**Known risks**
+- Scope growth across three platforms.
+- Third-party license and attribution gaps.
+- Release infrastructure may need dedicated tooling.
+
+**Complexity:** Medium.

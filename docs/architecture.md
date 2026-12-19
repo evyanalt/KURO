@@ -1,15 +1,152 @@
-# Web application architecture
+# KURO technical architecture
 
-The Vite entry point is the root `index.html`; React mounts from `src/main.tsx`. `src/App.tsx` maps `/` to `/schedule` and provides the schedule, settings, themes, and login routes. The shared layout owns the responsive navigation.
+## System overview
 
-## Schedule data
+KURO is a cross-platform timetable ecosystem. The web, Android, and Wear OS applications are independent frontends connected by compatible data models and provider contracts, not by forced source sharing:
 
-`src/models/schedule.ts` is the normalized model for a day and its lessons. It contains display-ready lesson details and a small set of status values, without Somtoday- or Zermelo-specific fields.
+- Web: React, TypeScript, Vite, React Router, TanStack Query, CSS variables.
+- Android: Kotlin, Jetpack Compose, Material 3, Android Glance for widgets.
+- Wear OS: Kotlin, Wear Compose, Tiles, and a separately validated watch-face implementation.
 
-`src/providers/types.ts` describes the common asynchronous schedule provider contract. The Somtoday and Zermelo directories extend that contract with provider-specific types, but intentionally contain no authentication or network code yet. The schedule page calls `useSchedule`; TanStack Query fetches from the mock provider in `src/lib/mockScheduleProvider.ts`. Replace that provider at the hook boundary when an integration is ready, keeping API mapping inside the provider.
+The repository starts with a web application prototype. Android and Wear OS are deferred until the web schedule, provider contracts, and shared schemas are stable.
 
-## Styling
+## Repository layout
 
-`src/styles/index.css` defines light and dark Material-style color roles as CSS custom properties, alongside typography, spacing, and expressive radii. Components use semantic roles so future themes or generated colors can replace the palette without coupling schedule UI to one scheme.
+The current web repository uses this layout:
 
-`src/lib/translations.ts` contains the Dutch and English UI strings. `PreferencesProvider` defaults to Dutch, persists language and theme choices in local storage, and updates the document locale and title. Provider-returned lesson data remains unchanged.
+- `src/App.tsx`: route composition.
+- `src/main.tsx`: application bootstrap and providers.
+- `src/components/layout/`: responsive navigation and application shell.
+- `src/components/schedule/`: timetable presentation components.
+- `src/components/common/`: shared placeholders and utility components.
+- `src/pages/`: route-level pages.
+- `src/hooks/`: React Query and application hooks.
+- `src/models/`: provider-independent timetable data types.
+- `src/providers/`: provider contracts and provider implementations.
+- `src/lib/`: formatting, translations, and temporary mock data.
+- `src/styles/`: semantic theme tokens and application CSS.
+- `themes/somtoday/`: existing community theme assets for the Somtoday Mod.
+- `media/brand/` and `public/assets/`: KURO brand assets.
+- `docs/`: project requirements, architecture, setup, and roadmap.
+
+The future monorepo may add `apps/`, `packages/`, and `providers/` boundaries, but it should not duplicate TypeScript or Kotlin just to mirror a conceptual diagram.
+
+## Web runtime
+
+`index.html` mounts the Vite application. `src/main.tsx` creates the TanStack Query client, preferences provider, and browser router.
+
+Routes are:
+
+- `/schedule`: one-day timetable prototype.
+- `/themes`: theme page placeholder.
+- `/settings`: language and light/dark appearance.
+- `/login`: account/provider linking placeholder.
+
+The shared layout owns desktop sidebar and mobile bottom navigation.
+
+## Schedule model
+
+The normalized model currently lives in `src/models/schedule.ts`. It is intentionally display-oriented and must eventually become provider-neutral:
+
+- Stable lesson or appointment identifier.
+- Start/end timestamps or local date/time values.
+- Subject, teacher, room, and group arrays.
+- Normal, changed, cancelled, and added status.
+- Optional note, remark, and content.
+- Provider source and provider-specific metadata.
+
+Each provider must map its API response into this model. The UI must not import Somtoday or Zermelo response types.
+
+Overlapping appointments require a layout calculation that assigns horizontal columns rather than relying on one lesson per time slot. Layout should include multiple simultaneous appointments, unusual spans, missing fields, free periods, and cancelled or replaced events.
+
+## Provider architecture
+
+`src/providers/types.ts` defines a minimal schedule-provider contract. Provider modules should own:
+
+- Authentication and credential lifecycle.
+- API endpoint access.
+- Response validation and normalization.
+- Cancellation/replacement handling.
+- Cache reads and writes.
+- Refresh and re-link behavior.
+- Provider-specific capabilities.
+
+The UI is not a provider. `useSchedule` should depend on an abstraction or provider registry rather than a direct import of a mock implementation in the final architecture.
+
+### Provider boundary
+
+Supported providers are independently selectable. Both may exist in settings, and the future data layer may support later simultaneous-provider selection. Until merge semantics are verified, do not merge timetable sources without clear source tracking and conflict rules.
+
+### Somtoday
+
+Somtoday integration is community-documented rather than officially documented. It needs verification of OAuth/PKCE behavior, school selection, callback behavior, API mappings, refresh behavior, and web/native security constraints.
+
+Native credentials must remain in platform-secure storage. Never place refresh or access tokens in application URLs or committed files.
+
+### Zermelo
+
+Zermelo uses its school portal external-application linking flow. The implementation must verify authorization-code exchange parameters, bearer usage, endpoint variants, and appointment version semantics against real API responses.
+
+Linking codes and access tokens must never be logged. Provider credentials require secure storage and a re-link path.
+
+## Schedule fetching and caching
+
+TanStack Query currently supplies in-memory fetching and caching for mock data. The production web implementation should add:
+
+- Range-based schedule queries.
+- Offline persistence appropriate to browser capabilities.
+- Explicit stale/refresh states.
+- Retry and error states.
+- Cancellation and replacement checks.
+- Independent provider query keys.
+- Deduplicated notifications and refreshes.
+
+Android and Wear OS use their native storage and synchronization mechanisms.
+
+## Theme and design system
+
+`src/styles/index.css` defines semantic CSS roles for surface, container, primary, text, outline, error, and warning colors. Components must use these roles instead of hardcoded presentation colors.
+
+The current implementation supports a persisted light/dark setting, Dutch default language, and English selection. A later theme engine should add system mode, seed colors, dynamic generation, JSON/CSS import, and image-derived colors.
+
+Somtoday theme assets are separate from KURO application themes:
+
+- JSON themes contain configuration and are data only.
+- CSS themes contain styling and may be copied by the user.
+- Imported JSON must be schema-validated.
+- Theme files must never execute JavaScript.
+- External assets require validation and local attribution.
+
+The existing `themes/somtoday/` assets preserve Nord and Vesper theme work and must not be overwritten or silently reformatted.
+
+## Localization
+
+`src/lib/translations.ts` provides Dutch and English keys. Dutch is the default and all interface copy must use translation keys. Dates and times use the selected locale. Provider lesson names and personal timetable data are not translated.
+
+## Platform boundaries
+
+Android remains native for authentication, notifications, widgets, and secure storage. Wear OS remains native for Tiles and watch compatibility. They consume normalized timetable and configuration schemas, but do not share React UI code.
+
+Long-lived provider credentials must never be sent to Wear OS. The watch keeps only synchronized timetable/configuration data and shows stale status when refreshes are unavailable.
+
+## Current implementation status
+
+Implemented:
+
+- Responsive web shell.
+- Dutch and English interface strings.
+- Light and dark appearance.
+- Mock schedule provider.
+- One-day timetable UI.
+- Basic loading, empty, error, and changed/cancelled lesson states.
+- Provider extension interfaces and type placeholders.
+
+Not implemented:
+
+- Real provider authentication or API calls.
+- Week view and overlap layout.
+- Offline schedule cache.
+- Theme library or theme builder.
+- Android and Wear OS applications.
+- Notifications.
+- Widget and watch-face implementations.
