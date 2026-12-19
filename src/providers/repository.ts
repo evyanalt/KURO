@@ -186,20 +186,8 @@ export class TimetableRepository {
       startDate,
       endDate,
     )
-    if (cached) {
-      const staleAt = Date.parse(cached.fetchedAt)
-      const freshness: TimetableFreshness =
-        Number.isFinite(staleAt) && Date.now() - staleAt < 5 * 60 * 1000
-          ? 'fresh'
-          : 'stale'
-      return {
-        data: cached,
-        freshness,
-        lastSuccessfulUpdate: cached.fetchedAt,
-        warnings: cached.warnings,
-        partial: cached.completeness === 'partial',
-        source: 'cache',
-      }
+    if (cached && this.isHomeworkFresh(cached)) {
+      return this.homeworkCacheResult(cached, 'fresh')
     }
     return this.refreshHomework(startDate, endDate)
   }
@@ -223,10 +211,10 @@ export class TimetableRepository {
     if (result.ok) {
       this.cache.writeHomework(result.data)
       const fetchedAt = Date.parse(result.data.fetchedAt)
-      const freshness: TimetableFreshness =
-        Number.isFinite(fetchedAt) && Date.now() - fetchedAt < 5 * 60 * 1000
-          ? 'fresh'
-          : 'stale'
+      const freshness: TimetableFreshness = Number.isFinite(fetchedAt)
+        && Date.now() - fetchedAt < 5 * 60 * 1000
+        ? 'fresh'
+        : 'stale'
       return {
         data: result.data,
         freshness,
@@ -244,13 +232,8 @@ export class TimetableRepository {
     )
     if (cached) {
       return {
-        data: cached,
-        freshness: 'stale',
-        lastSuccessfulUpdate: cached.fetchedAt,
+        ...this.homeworkCacheResult(cached, 'stale'),
         error: result.error,
-        warnings: cached.warnings,
-        partial: cached.completeness === 'partial',
-        source: 'cache',
       }
     }
     return {
@@ -259,6 +242,25 @@ export class TimetableRepository {
       warnings: [],
       partial: false,
       source: 'none',
+    }
+  }
+
+  private isHomeworkFresh(snapshot: HomeworkSnapshot): boolean {
+    const fetchedAt = Date.parse(snapshot.fetchedAt)
+    return Number.isFinite(fetchedAt) && Date.now() - fetchedAt < 5 * 60 * 1000
+  }
+
+  private homeworkCacheResult(
+    snapshot: HomeworkSnapshot,
+    freshness: TimetableFreshness,
+  ): RepositoryResult<HomeworkSnapshot> {
+    return {
+      data: snapshot,
+      freshness,
+      lastSuccessfulUpdate: snapshot.fetchedAt,
+      warnings: snapshot.warnings,
+      partial: snapshot.completeness === 'partial',
+      source: 'cache',
     }
   }
 

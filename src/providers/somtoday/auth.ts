@@ -155,6 +155,7 @@ export class SomtodayAuth {
   constructor(
     private readonly credentialStore: SomtodayCredentialStore,
     private readonly fetchImpl: typeof fetch = fetch,
+    private readonly clientId = SOMTODAY_NATIVE_CLIENT_ID,
   ) {}
 
   async getState(accountId?: string): Promise<ProviderAuthState> {
@@ -174,7 +175,7 @@ export class SomtodayAuth {
       grant_type: 'authorization_code',
       session: 'no_session',
       scope: 'openid',
-      client_id: SOMTODAY_NATIVE_CLIENT_ID,
+      client_id: this.clientId,
       tenant_uuid: request.tenantUuid,
       code,
       code_verifier: request.verifier,
@@ -206,7 +207,7 @@ export class SomtodayAuth {
     const body = new URLSearchParams({
       grant_type: 'refresh_token',
       refresh_token: credentials.refreshToken,
-      client_id: SOMTODAY_NATIVE_CLIENT_ID,
+      client_id: this.clientId,
       scope: 'openid',
     })
     const response = await this.fetchImpl(SOMTODAY_TOKEN_ENDPOINT, {

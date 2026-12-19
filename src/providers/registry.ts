@@ -1,12 +1,12 @@
 import { mockScheduleProvider } from '../lib/mockScheduleProvider'
-import { somtodayProvider } from './somtoday'
+import { webSomtodayProvider } from './somtoday/webProvider'
 import type { ScheduleProvider, ScheduleProviderId } from './types'
 import { isAndroidNative } from './capacitor/SomtodayBridge'
 import { nativeSomtodayProvider } from './capacitor/nativeSomtodayProvider'
 
 const providers: Partial<Record<ScheduleProviderId, ScheduleProvider>> = {
   mock: mockScheduleProvider,
-  somtoday: somtodayProvider,
+  somtoday: webSomtodayProvider,
 }
 
 export function getScheduleProvider(id: ScheduleProviderId): ScheduleProvider {

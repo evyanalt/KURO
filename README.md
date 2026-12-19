@@ -8,7 +8,7 @@ KURO is a cross-platform school timetable client for Somtoday and Zermelo, with 
 
 ## Web app
 
-The web application is built with React, TypeScript and Vite. Its schedule uses realistic mock data by default. Somtoday API and parsing code exists, but browser login remains unavailable until its OAuth callback and secure credential boundary are verified. Zermelo is not implemented.
+The web application is built with React, TypeScript and Vite. It includes a Cloudflare Pages Functions backend scaffold for Somtoday OAuth and API access. Live web login remains disabled until Somtoday approves the deployed HTTPS callback/client and Cloudflare Pages plus D1 are configured. The schedule continues to work with mock data meanwhile. Zermelo is not implemented.
 
 ### Run locally
 
@@ -29,11 +29,14 @@ Create a production build with `npm run build`, run `npm test` for the Vitest su
 - `src/providers/cache.ts` stores normalized per-day and homework snapshots in browser local storage.
 - `src/providers/somtoday/` contains a platform-neutral Somtoday API, PKCE/auth helpers and response parser.
 - `src/providers/capacitor/` contains the Android-only bridge adapter; browser builds continue using the web provider and mock.
+- `functions/` contains the same-origin Cloudflare Pages BFF; provider tokens remain server-side and are encrypted in D1.
 - `src/lib/mockScheduleProvider.ts` supplies the schedule used by the app until integrations are implemented.
 - `src/styles/` holds the CSS-variable-based design system and responsive styles.
 - `media/` and `themes/` retain the existing brand and Somtoday theme assets.
 
 See [docs/architecture.md](docs/architecture.md) for the initial schedule and provider boundaries.
+
+See [Cloudflare web sync setup](docs/setup/CLOUDFLARE_WEB_SYNC.md) for deployment prerequisites and the Somtoday callback approval blocker.
 
 ## Android app
 
@@ -63,6 +66,7 @@ The APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. `npm 
 - [Project setup](docs/setup/PROJECT_SETUP.md)
 - [Provider research](docs/integrations/PROVIDER_RESEARCH.md)
 - [Somtoday setup and authentication status](docs/setup/SOMTODAY_SETUP.md)
+- [Cloudflare web synchronization setup](docs/setup/CLOUDFLARE_WEB_SYNC.md)
 - [Android setup and status](docs/setup/ANDROID_SETUP.md)
 - [Schedule Profiles](docs/schedule-profiles.md)
 - [Project roadmap](docs/roadmap/ROADMAP.md)

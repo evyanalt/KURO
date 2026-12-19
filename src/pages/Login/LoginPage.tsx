@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, ExternalLink, LogIn } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
 import { usePreferences } from '../../providers/PreferencesProvider'
 import {
   getActiveProviderId,
@@ -8,11 +9,16 @@ import {
   setActiveProviderId,
 } from '../../providers/activeProvider'
 import type { ScheduleProviderId } from '../../providers/types'
+import { getScheduleProvider } from '../../providers/registry'
 import {
   isAndroidNative,
   somtodayBridge,
 } from '../../providers/capacitor/SomtodayBridge'
 import { connectNativeSomtoday } from '../../providers/capacitor/nativeSomtodayProvider'
+import {
+  getSomtodayWebStatus,
+  startSomtodayWebConnect,
+} from '../../providers/somtoday/webProvider'
 
 export function LoginPage() {
   const { t } = usePreferences()
@@ -22,11 +28,16 @@ export function LoginPage() {
   const [schoolName, setSchoolName] = useState('')
   const [connectError, setConnectError] = useState('')
   const [connecting, setConnecting] = useState(false)
+  const [searchParams, setSearchParams] = useSearchParams()
   const nativeAndroid = isAndroidNative()
   const connectionQuery = useQuery({
-    queryKey: ['native-connection'],
-    queryFn: () => somtodayBridge.getStatus(),
-    enabled: nativeAndroid,
+    queryKey: ['somtoday-connection'],
+    queryFn: async () => {
+      if (!nativeAndroid) return getSomtodayWebStatus()
+      const status = await somtodayBridge.getStatus()
+      return { ...status, canConnect: true }
+    },
+    retry: false,
   })
   const loginResultQuery = useQuery<string | null>({
     queryKey: ['native-login-result'],
@@ -35,6 +46,7 @@ export function LoginPage() {
     initialData: null,
   })
   const connected = Boolean(connectionQuery.data?.connected)
+  const canConnect = nativeAndroid || connectionQuery.data?.canConnect === true
 
   useEffect(() => {
     if (connected && !hasActiveProviderSelection()) {
@@ -42,6 +54,17 @@ export function LoginPage() {
       setActiveProviderId('somtoday')
     }
   }, [connected])
+
+  useEffect(() => {
+    const result = searchParams.get('somtoday')
+    if (result === 'failed') {
+      setConnectError(t('login.webAuthError'))
+      setSearchParams({}, { replace: true })
+    } else if (result === 'connected' && connected) {
+      selectProvider('somtoday')
+      setSearchParams({}, { replace: true })
+    }
+  }, [connected, searchParams, setSearchParams, t])
 
   useEffect(() => {
     const updateProvider = (event: Event) => {
@@ -65,7 +88,15 @@ export function LoginPage() {
     setConnectError('')
     setConnecting(true)
     try {
-      await connectNativeSomtoday(tenantUuid.trim(), schoolName.trim())
+      if (nativeAndroid) {
+        await connectNativeSomtoday(tenantUuid.trim(), schoolName.trim())
+      } else {
+        const { authorizationUrl } = await startSomtodayWebConnect(
+          tenantUuid.trim(),
+          schoolName.trim(),
+        )
+        window.location.assign(authorizationUrl)
+      }
     } catch (error) {
       setConnectError(error instanceof Error ? error.message : t('login.connectError'))
     } finally {
@@ -76,12 +107,16 @@ export function LoginPage() {
   async function disconnectSomtoday() {
     setConnectError('')
     try {
-      await somtodayBridge.disconnect()
+      if (nativeAndroid) {
+        await somtodayBridge.disconnect()
+      } else {
+        await getScheduleProvider('somtoday').disconnect?.()
+      }
       queryClient.removeQueries({ queryKey: ['schedule'] })
       queryClient.removeQueries({ queryKey: ['schedule-range'] })
-      queryClient.removeQueries({ queryKey: ['native-homework'] })
+      queryClient.removeQueries({ queryKey: ['somtoday-homework'] })
       selectProvider('mock')
-      await queryClient.invalidateQueries({ queryKey: ['native-connection'] })
+      await queryClient.invalidateQueries({ queryKey: ['somtoday-connection'] })
     } catch (error) {
       setConnectError(error instanceof Error ? error.message : t('login.disconnectError'))
     }
@@ -97,7 +132,9 @@ export function LoginPage() {
         <span className="header-icon"><LogIn size={21} aria-hidden="true" /></span>
       </header>
       <p className="page-subtitle">{t('login.description')}</p>
-      {!nativeAndroid && <p className="login-status-note" role="note">{t('login.notAvailable')}</p>}
+      {!nativeAndroid && !canConnect && (
+        <p className="login-status-note" role="note">{t('login.notAvailable')}</p>
+      )}
       {nativeAndroid && loginResultQuery.data && (
         <p className="login-status-note" role="alert">{loginResultQuery.data}</p>
       )}
@@ -130,7 +167,7 @@ export function LoginPage() {
                   : t('settings.notConnected')}
             </span>
           </div>
-          {nativeAndroid && connected ? (
+          {connected ? (
             <>
               <button type="button" onClick={() => selectProvider('somtoday')}>
                 <span>{activeProvider === 'somtoday' ? t('login.active') : t('login.useSomtoday')}</span>
@@ -141,7 +178,7 @@ export function LoginPage() {
                 <ArrowRight size={17} aria-hidden="true" />
               </button>
             </>
-          ) : nativeAndroid ? (
+          ) : canConnect ? (
             <form className="native-connect-form" onSubmit={(event) => void connectSomtoday(event)}>
               <label className="builder-field">
                 <span>{t('login.schoolUuid')}</span>

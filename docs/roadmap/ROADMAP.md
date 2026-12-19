@@ -95,14 +95,17 @@ This roadmap covers the web application, provider integrations, theme ecosystem,
 
 **Tasks**
 - [x] Implement a reusable Somtoday API client and normalized response parser.
+- [x] Register Somtoday in the provider registry and expose browser account selection.
+- [x] Add a Cloudflare Pages Functions BFF scaffold with D1-backed encrypted credentials, PKCE callback validation, session cookies, and normalized data routes.
+- [x] Use the provider-independent repository and local cache for browser timetable and homework, including stale/offline fallback.
+- [ ] Configure Cloudflare Pages/D1 and verify the approved Somtoday web callback, token exchange, refresh, and disconnect with an authorized account.
 - [ ] Complete a verified Somtoday browser/native credential flow.
-- [ ] Implement provider registry and selection.
 - [ ] Document and implement Somtoday authentication.
-- [ ] Implement Somtoday schedule and homework mappings.
+- [x] Implement Somtoday schedule and homework mappings.
 - [ ] Document and implement Zermelo linking and schedule fetching.
 - [ ] Add cancellation, replacement, overlap, and version handling.
 - [ ] Add browser-appropriate credential storage or backend decision.
-- [ ] Add offline cache and stale-data indicators.
+- [x] Add offline cache and stale-data indicators.
 - [ ] Add re-link and disconnect flows.
 
 **Acceptance criteria**

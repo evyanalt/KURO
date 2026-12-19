@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { LessonCard } from '../../components/schedule/LessonCard'
-import { useScheduleRange } from '../../hooks/useSchedule'
+import { createScheduleRepository, useScheduleRange } from '../../hooks/useSchedule'
 import { useCommunityScheduleProfiles } from '../../hooks/useCommunityScheduleProfiles'
 import { formatTime } from '../../lib/formatting'
 import { getScheduleSnapshot } from '../../lib/scheduleSnapshot'
@@ -27,6 +27,7 @@ import { usePreferences } from '../../providers/PreferencesProvider'
 import { useScheduleProfiles } from '../../providers/ScheduleProfilesProvider'
 import { getActiveProviderId } from '../../providers/activeProvider'
 import { getScheduleProvider } from '../../providers/registry'
+import { isAndroidNative } from '../../providers/capacitor/SomtodayBridge'
 import type { ScheduleProfile } from '../../models/scheduleProfile'
 
 function toDateKey(date: Date) {
@@ -171,7 +172,13 @@ export function SchedulePage() {
     try {
       const startDate = toDateKey(weekStart)
       const endDate = toDateKey(weekEnd)
-      await getScheduleProvider(getActiveProviderId()).refresh?.(startDate, endDate)
+      const providerId = getActiveProviderId()
+      if (isAndroidNative()) {
+        await getScheduleProvider(providerId).refresh?.(startDate, endDate)
+      } else {
+        const refreshed = await createScheduleRepository(providerId).refreshRange(startDate, endDate)
+        if (!refreshed.data) throw new Error(refreshed.error?.message ?? 'Timetable refresh failed.')
+      }
       const result = await weekScheduleQuery.refetch()
       setRefreshFailed(result.isError)
     } catch {

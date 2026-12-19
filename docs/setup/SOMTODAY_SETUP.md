@@ -15,7 +15,7 @@ KURO has a reusable Somtoday API foundation:
 - Normalized lesson and homework mapping
 - Mockable HTTP and sanitized fixture tests
 
-The API adapters and a native Android authentication implementation now exist, but **no production Somtoday connection has been verified**. See [Android setup and status](ANDROID_SETUP.md).
+The API adapters, Android authentication and a Cloudflare Pages web-backend scaffold now exist. Android connectivity was confirmed during development; **web OAuth is not yet deployable until Somtoday approves KURO's HTTPS callback/client and Cloudflare is configured**. See [Android setup and status](ANDROID_SETUP.md) and [Cloudflare web sync setup](CLOUDFLARE_WEB_SYNC.md).
 
 ## Verified facts
 
@@ -33,7 +33,7 @@ The discovery document confirms:
 
 Community-documented timetable and homework mappings remain subject to real-response verification.
 
-## Browser authentication blocker
+## Browser authentication status
 
 The historical native redirect URI is a custom deep link:
 
@@ -43,7 +43,17 @@ somtoday://nl.topicus.somtoday.leerling/oauth/callback
 
 That URI belongs to an app/native callback model. It is not evidence that a current KURO web deployment is registered with Somtoday as an OAuth redirect target.
 
-Consequently, the web provider does not:
+KURO now has a same-origin Cloudflare Pages Functions backend (BFF) that is designed to:
+
+- Start an OAuth Authorization Code + PKCE flow and persist a short-lived, encrypted attempt.
+- Validate the exact callback, state, expiry, and an HttpOnly nonce cookie.
+- Exchange and refresh tokens on the server.
+- Keep credentials encrypted in Cloudflare D1 and send the browser only normalized data and an opaque HttpOnly session cookie.
+- Fetch timetable and homework independently, with the browser's normalized local cache available for offline reads.
+
+This is implementation scaffolding, **not a verified web login**. It cannot connect until a Cloudflare Pages deployment, D1 database, encryption key, approved Somtoday web client ID, and exact registered callback are configured. See [Cloudflare web sync setup](CLOUDFLARE_WEB_SYNC.md).
+
+Until those requirements are met, the web provider does not:
 
 - Open a fabricated callback flow
 - Accept a user-provided password
@@ -53,11 +63,11 @@ Consequently, the web provider does not:
 
 The web provider connection action stays unavailable until one of these options is implemented and verified:
 
-1. **KURO secure backend**
-   - Register a KURO-owned HTTPS callback.
-   - Exchange and store provider credentials server-side or in a dedicated credential vault.
-   - Give the browser only a KURO session/device token.
-   - Verify the redirect and client registration with Somtoday before deployment.
+1. **Complete the Cloudflare BFF setup**
+   - Register the exact KURO-owned HTTPS callback with Somtoday.
+   - Configure Cloudflare Pages and its D1 binding.
+   - Use a Somtoday-approved web client ID; do not assume the native ID is accepted.
+   - Test callback, token exchange, refresh, disconnect, and offline behavior with an authorized account before claiming production support.
 
 Do not assume the historical native client ID is registered for a new KURO callback.
 

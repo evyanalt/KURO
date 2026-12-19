@@ -50,14 +50,14 @@ export function NativeRuntime() {
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: ['schedule'] }),
           queryClient.invalidateQueries({ queryKey: ['schedule-range'] }),
-          queryClient.invalidateQueries({ queryKey: ['native-homework'] }),
+          queryClient.invalidateQueries({ queryKey: ['somtoday-homework'] }),
         ])
       } catch (error) {
         console.warn('KURO could not synchronize native Somtoday data.', error)
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: ['schedule'] }),
           queryClient.invalidateQueries({ queryKey: ['schedule-range'] }),
-          queryClient.invalidateQueries({ queryKey: ['native-homework'] }),
+          queryClient.invalidateQueries({ queryKey: ['somtoday-homework'] }),
         ])
       }
     }
@@ -69,11 +69,11 @@ export function NativeRuntime() {
       void Promise.all([
         queryClient.invalidateQueries({ queryKey: ['schedule'] }),
         queryClient.invalidateQueries({ queryKey: ['schedule-range'] }),
-        queryClient.invalidateQueries({ queryKey: ['native-homework'] }),
+        queryClient.invalidateQueries({ queryKey: ['somtoday-homework'] }),
       ])
     })
     const connectionListener = somtodayBridge.addListener('connectionChanged', (event) => {
-      void queryClient.invalidateQueries({ queryKey: ['native-connection'] })
+      void queryClient.invalidateQueries({ queryKey: ['somtoday-connection'] })
       const disconnected = typeof event === 'object'
         && event !== null
         && 'connected' in event
@@ -81,13 +81,13 @@ export function NativeRuntime() {
       if (disconnected) {
         queryClient.removeQueries({ queryKey: ['schedule'] })
         queryClient.removeQueries({ queryKey: ['schedule-range'] })
-        queryClient.removeQueries({ queryKey: ['native-homework'] })
+        queryClient.removeQueries({ queryKey: ['somtoday-homework'] })
         if (getActiveProviderId() === 'somtoday') setActiveProviderId('mock')
       }
       void synchronize()
     })
     const returnListener = async () => {
-      void queryClient.invalidateQueries({ queryKey: ['native-connection'] })
+      void queryClient.invalidateQueries({ queryKey: ['somtoday-connection'] })
       try {
         const status = await somtodayBridge.getStatus()
         if (status.connected) setActiveProviderId('somtoday')

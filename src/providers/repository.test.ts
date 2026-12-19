@@ -45,6 +45,22 @@ function scheduleDay(date: string, warnings: ScheduleWarning[] = [], partial = f
   }
 }
 
+function homeworkSnapshot(fetchedAt: string): HomeworkSnapshot {
+  return {
+    modelSchemaVersion: 1,
+    snapshotId: 'mock-homework',
+    providerId: 'mock',
+    accountId: 'demo-account',
+    startDate: '2026-12-21',
+    endDate: '2026-12-25',
+    fetchedAt,
+    revision: 'mock',
+    completeness: 'full',
+    warnings: [],
+    assignments: [],
+  }
+}
+
 function provider(overrides: Partial<ScheduleProvider> = {}): ScheduleProvider {
   return {
     id: 'mock',
@@ -164,6 +180,28 @@ describe('timetable repository', () => {
     expect(timetable.data).toHaveLength(1)
     expect(homework.freshness).toBe('unavailable')
     expect(homework.error?.code).toBe('NETWORK')
+  })
+
+  it('refreshes stale homework and keeps its cached copy when the provider is offline', async () => {
+    const cache = new TimetableCache(new MemoryStorage())
+    cache.writeHomework(homeworkSnapshot(new Date(Date.now() - 10 * 60 * 1000).toISOString()))
+    let requestCount = 0
+    const repository = new TimetableRepository(provider({
+      async getHomeworkRange(): Promise<ProviderResult<HomeworkSnapshot>> {
+        requestCount += 1
+        return {
+          ok: false,
+          error: { code: 'NETWORK', message: 'No network connection' },
+        }
+      },
+    }), cache)
+
+    const result = await repository.getHomework('2026-12-21', '2026-12-25')
+
+    expect(requestCount).toBe(1)
+    expect(result.data?.snapshotId).toBe('mock-homework')
+    expect(result.freshness).toBe('stale')
+    expect(result.error?.code).toBe('NETWORK')
   })
 
   it('unavailable data stays unavailable without a cache or provider failure', async () => {

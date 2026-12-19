@@ -711,6 +711,10 @@ Somtoday compatibility is not considered confirmed until the following are docum
 - Refresh-token rotation and 401/400 reauthentication behavior.
 - Rate-limit headers and provider error/status mapping.
 
+#### Current web implementation status
+
+KURO now contains a Cloudflare Pages Functions BFF scaffold and a browser adapter. The BFF keeps Somtoday credentials server-side, encrypts them in D1, validates PKCE state/callbacks, and returns normalized timetable/homework results. Browser timetable and homework snapshots use the existing provider-independent local cache. This is not yet a verified production flow: Somtoday must approve a web client and exact HTTPS callback, and the Pages/D1 deployment must be configured and tested before web login is considered supported. The Android native credential store remains separate; Android tokens are never bridged into browser JavaScript.
+
 ### Zermelo adapter
 
 The Zermelo adapter should own:

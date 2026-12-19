@@ -7,6 +7,8 @@ import {
   getNativeHomeworkResource,
 } from '../../providers/capacitor/nativeSomtodayProvider'
 import { isAndroidNative, somtodayBridge } from '../../providers/capacitor/SomtodayBridge'
+import { getSomtodayWebStatus } from '../../providers/somtoday/webProvider'
+import { createScheduleRepository } from '../../hooks/useSchedule'
 
 type HomeworkFilter = 'open' | 'completed'
 
@@ -28,9 +30,11 @@ export function HomeworkPage() {
   const nowKey = todayKey()
   const nativeAndroid = isAndroidNative()
   const connectionQuery = useQuery({
-    queryKey: ['native-connection'],
-    queryFn: () => somtodayBridge.getStatus(),
-    enabled: nativeAndroid,
+    queryKey: ['somtoday-connection'],
+    queryFn: async () => nativeAndroid
+      ? somtodayBridge.getStatus()
+      : getSomtodayWebStatus(),
+    retry: false,
   })
   const rangeEnd = new Date()
   rangeEnd.setDate(rangeEnd.getDate() + 21)
@@ -39,10 +43,29 @@ export function HomeworkPage() {
     String(rangeEnd.getMonth() + 1).padStart(2, '0'),
     String(rangeEnd.getDate()).padStart(2, '0'),
   ].join('-')
-  const nativeHomeworkQuery = useQuery({
-    queryKey: ['native-homework', nowKey],
-    queryFn: () => getNativeHomeworkResource(nowKey, rangeEndKey),
-    enabled: nativeAndroid && Boolean(connectionQuery.data?.connected),
+  const providerHomeworkQuery = useQuery({
+    queryKey: ['somtoday-homework', nowKey, rangeEndKey],
+    queryFn: async () => {
+      if (nativeAndroid) {
+        const resource = await getNativeHomeworkResource(nowKey, rangeEndKey)
+        if (!resource.snapshot) throw new Error(resource.error || t('homework.providerLoadError'))
+        return {
+          snapshot: resource.snapshot,
+          freshness: resource.freshness === 'cached' ? 'stale' as const : 'fresh' as const,
+          lastSuccessfulUpdate: resource.lastSuccessfulUpdate,
+          error: resource.error,
+        }
+      }
+      const result = await createScheduleRepository('somtoday').getHomework(nowKey, rangeEndKey)
+      if (!result.data) throw new Error(result.error?.message ?? t('homework.providerLoadError'))
+      return {
+        snapshot: result.data,
+        freshness: result.freshness,
+        lastSuccessfulUpdate: result.lastSuccessfulUpdate,
+        error: result.error?.message,
+      }
+    },
+    enabled: Boolean(connectionQuery.data?.connected),
   })
   const openCount = homework.filter((assignment) => !assignment.completed).length
   const overdueCount = homework.filter((assignment) => !assignment.completed && assignment.dueDate < nowKey).length
@@ -68,12 +91,21 @@ export function HomeworkPage() {
     return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(`${value}T12:00:00`))
   }
 
-  async function refreshNativeHomework() {
+  async function refreshSomtodayHomework() {
     setHomeworkRefreshError('')
     try {
-      const result = await somtodayBridge.refresh({ startDate: nowKey, endDate: rangeEndKey })
-      setHomeworkRefreshError(result.homework.error ?? '')
-      await nativeHomeworkQuery.refetch()
+      if (nativeAndroid) {
+        const result = await somtodayBridge.refresh({ startDate: nowKey, endDate: rangeEndKey })
+        setHomeworkRefreshError(result.homework.error ?? '')
+      } else {
+        const result = await createScheduleRepository('somtoday')
+          .refreshHomework(nowKey, rangeEndKey)
+        setHomeworkRefreshError(result.error?.message ?? '')
+      }
+      const refreshed = await providerHomeworkQuery.refetch()
+      if (refreshed.isError && refreshed.error instanceof Error) {
+        setHomeworkRefreshError(refreshed.error.message)
+      }
     } catch (error) {
       setHomeworkRefreshError(error instanceof Error ? error.message : t('homework.providerLoadError'))
     }
@@ -103,42 +135,42 @@ export function HomeworkPage() {
 
       {storageError && <p className="theme-library-error" role="alert">{t('schoolwork.storageError', { error: storageError })}</p>}
 
-      {nativeAndroid && connectionQuery.data?.connected && (
-        <section className="schoolwork-panel native-homework-panel">
+      {connectionQuery.data?.connected && (
+        <section className="schoolwork-panel somtoday-homework-panel">
           <div className="schoolwork-panel-heading">
             <div>
               <h2>{t('homework.somtodayTitle')}</h2>
               <p>{t('homework.somtodayHint')}</p>
             </div>
-            <div className="native-homework-actions">
-              {nativeHomeworkQuery.data?.freshness === 'cached' && (
+            <div className="somtoday-homework-actions">
+              {providerHomeworkQuery.data?.freshness === 'stale' && (
                 <span className="provider-status-badge">{t('schedule.staleDetail')}</span>
               )}
               <button
                 type="button"
-                onClick={() => void refreshNativeHomework()}
-                disabled={nativeHomeworkQuery.isFetching}
-                aria-label={t(nativeHomeworkQuery.isFetching ? 'schedule.refreshing' : 'schedule.refresh')}
+                onClick={() => void refreshSomtodayHomework()}
+                disabled={providerHomeworkQuery.isFetching}
+                aria-label={t(providerHomeworkQuery.isFetching ? 'schedule.refreshing' : 'schedule.refresh')}
               >
                 <RefreshCw size={15} aria-hidden="true" />
-                <span>{t(nativeHomeworkQuery.isFetching ? 'schedule.refreshing' : 'schedule.refresh')}</span>
+                <span>{t(providerHomeworkQuery.isFetching ? 'schedule.refreshing' : 'schedule.refresh')}</span>
               </button>
             </div>
           </div>
-          {nativeHomeworkQuery.isLoading ? (
+          {providerHomeworkQuery.isLoading ? (
             <p role="status">{t('schedule.weekLoading')}</p>
-          ) : nativeHomeworkQuery.isError || !nativeHomeworkQuery.data?.snapshot ? (
+          ) : providerHomeworkQuery.isError || !providerHomeworkQuery.data?.snapshot ? (
             <p className="schoolwork-form-error" role="alert">
-              {nativeHomeworkQuery.data?.error || homeworkRefreshError || t('homework.providerLoadError')}
+              {providerHomeworkQuery.data?.error || homeworkRefreshError || t('homework.providerLoadError')}
             </p>
-          ) : nativeHomeworkQuery.data.snapshot.assignments.length === 0 ? (
+          ) : providerHomeworkQuery.data.snapshot.assignments.length === 0 ? (
             <div className="schoolwork-empty">
               <BookOpenCheck size={22} aria-hidden="true" />
               <p>{t('homework.empty.open')}</p>
             </div>
           ) : (
             <ul className="schoolwork-list">
-              {nativeHomeworkQuery.data.snapshot.assignments.map((assignment) => {
+              {providerHomeworkQuery.data.snapshot.assignments.map((assignment) => {
                 const dueDate = assignment.dueDate ?? assignment.dueAt?.slice(0, 10)
                 return (
                   <li className={`homework-item${assignment.completed === true ? ' homework-item-completed' : ''}`} key={assignment.id}>
@@ -163,9 +195,9 @@ export function HomeworkPage() {
               })}
             </ul>
           )}
-          {(homeworkRefreshError || nativeHomeworkQuery.data?.error) && nativeHomeworkQuery.data?.snapshot && (
+          {(homeworkRefreshError || providerHomeworkQuery.data?.error) && providerHomeworkQuery.data?.snapshot && (
             <p className="schedule-refresh-status schedule-refresh-status-stale" role="status">
-              {homeworkRefreshError || nativeHomeworkQuery.data.error}
+              {homeworkRefreshError || providerHomeworkQuery.data.error}
             </p>
           )}
         </section>

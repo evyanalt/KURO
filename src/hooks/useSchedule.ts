@@ -6,16 +6,17 @@ import { TimetableRepository } from '../providers/repository'
 import { getActiveProviderId } from '../providers/activeProvider'
 import { isAndroidNative } from '../providers/capacitor/SomtodayBridge'
 
-function getRepository(providerId: ScheduleProviderId) {
+export function createScheduleRepository(providerId: ScheduleProviderId) {
   const provider = getScheduleProvider(providerId)
   const cache = providerId === 'somtoday' && isAndroidNative()
     ? new TimetableCache(null)
     : undefined
-  return new TimetableRepository(provider, cache)
+  const accountId = providerId === 'somtoday' ? 'somtoday-account' : 'demo-account'
+  return new TimetableRepository(provider, cache, accountId)
 }
 
 export function useSchedule(date: string, providerId: ScheduleProviderId = getActiveProviderId()) {
-  const repository = getRepository(providerId)
+  const repository = createScheduleRepository(providerId)
 
   return useQuery({
     queryKey: ['schedule', providerId, date],
@@ -32,7 +33,7 @@ export function useScheduleRange(
   endDate: string,
   providerId: ScheduleProviderId = getActiveProviderId(),
 ) {
-  const repository = getRepository(providerId)
+  const repository = createScheduleRepository(providerId)
 
   return useQuery({
     queryKey: ['schedule-range', providerId, startDate, endDate],
