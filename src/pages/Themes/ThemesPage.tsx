@@ -1,4 +1,4 @@
-import { ArrowUpRight, Palette, Upload } from 'lucide-react'
+import { ArrowUpRight, Check, FilePenLine, Palette, Sparkles, Trash2, Upload } from 'lucide-react'
 import { useRef, useState, type ChangeEvent, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { parseThemeArchive } from '../../lib/themeConfig'
@@ -7,11 +7,18 @@ import { usePreferences } from '../../providers/PreferencesProvider'
 import { useThemeLibrary } from '../../providers/ThemeLibraryProvider'
 
 export function ThemesPage() {
-  const { t } = usePreferences()
-  const { importedThemes, importTheme, storageError } = useThemeLibrary()
+  const { applyKuroTheme, t } = usePreferences()
+  const {
+    customKuroThemes,
+    deleteKuroTheme,
+    deleteTheme,
+    importTheme,
+    importedThemes,
+    kuroThemeStorageError,
+    storageError,
+  } = useThemeLibrary()
   const inputRef = useRef<HTMLInputElement>(null)
   const [feedback, setFeedback] = useState('')
-  const themes = [...themeLibrary, ...importedThemes]
 
   async function handleImport(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0]
@@ -28,6 +35,30 @@ export function ThemesPage() {
     }
   }
 
+  function removeKuroTheme(id: string, name: string) {
+    if (!window.confirm(t('themes.custom.deleteConfirm', { name }))) return
+    try {
+      deleteKuroTheme(id)
+      setFeedback(t('themes.custom.deleted', { name }))
+    } catch (error) {
+      setFeedback(t('themes.custom.deleteError', {
+        error: error instanceof Error ? error.message : t('themes.builder.failed'),
+      }))
+    }
+  }
+
+  function removeImportedTheme(id: string, name: string) {
+    if (!window.confirm(t('themes.custom.deleteConfirm', { name }))) return
+    try {
+      deleteTheme(id)
+      setFeedback(t('themes.custom.deleted', { name }))
+    } catch (error) {
+      setFeedback(t('themes.custom.deleteError', {
+        error: error instanceof Error ? error.message : t('themes.builder.failed'),
+      }))
+    }
+  }
+
   return (
     <section className="themes-page">
       <header className="page-header">
@@ -35,42 +66,114 @@ export function ThemesPage() {
           <span className="page-kicker">{t('themes.eyebrow')}</span>
           <h1>{t('themes.title')}</h1>
         </div>
-        <div className="theme-library-actions">
-          <input
-            ref={inputRef}
-            className="theme-import-input"
-            type="file"
-            accept=".zip,application/zip"
-            aria-label={t('themes.importZip')}
-            onChange={(event) => void handleImport(event)}
-          />
-          <button type="button" className="theme-import-button" onClick={() => inputRef.current?.click()}>
-            <Upload size={16} aria-hidden="true" />
-            {t('themes.importZip')}
-          </button>
-          <span className="header-icon"><Palette size={21} aria-hidden="true" /></span>
-        </div>
+        <span className="header-icon"><Palette size={21} aria-hidden="true" /></span>
       </header>
       <p className="page-subtitle">{t('themes.description')}</p>
-      {storageError && <p className="theme-library-error" role="alert">{t('themes.storageError', { error: storageError })}</p>}
-      <div className="theme-library">
-        {themes.map((theme) => (
-          <article className="theme-card" key={theme.config.id}>
-            <div className="theme-preview" style={{ '--theme-preview': theme.config.seedColor } as CSSProperties}>
-              <span /><span /><span />
-            </div>
-            <div className="theme-card-copy">
-              <div>
-                <h2>{theme.config.name}</h2>
-                <p>{theme.descriptionKey ? t(theme.descriptionKey) : theme.config.description}</p>
-              </div>
-              <Link to={`/themes/${theme.config.id}`} aria-label={t('themes.openDetails', { name: theme.config.name })}>
-                <ArrowUpRight size={17} aria-hidden="true" />
-              </Link>
-            </div>
-          </article>
-        ))}
+      <div className="theme-library-toolbar">
+        <Link className="theme-builder-link" to="/themes/builder">
+          <Sparkles size={16} aria-hidden="true" />
+          {t('themes.builder.open')}
+        </Link>
+        <input
+          ref={inputRef}
+          className="theme-import-input"
+          type="file"
+          accept=".zip,application/zip"
+          aria-label={t('themes.importZip')}
+          onChange={(event) => void handleImport(event)}
+        />
+        <button type="button" className="theme-import-button" onClick={() => inputRef.current?.click()}>
+          <Upload size={16} aria-hidden="true" />
+          {t('themes.importZip')}
+        </button>
       </div>
+      {storageError && <p className="theme-library-error" role="alert">{t('themes.storageError', { error: storageError })}</p>}
+      {kuroThemeStorageError && <p className="theme-library-error" role="alert">{t('themes.custom.storageError', { error: kuroThemeStorageError })}</p>}
+
+      <section className="theme-library-section">
+        <header className="theme-library-section-heading">
+          <div><h2>{t('themes.presetsTitle')}</h2><p>{t('themes.presetsDetail')}</p></div>
+          <span>{themeLibrary.length}</span>
+        </header>
+        <div className="theme-library">
+          {themeLibrary.map((theme) => (
+            <article className="theme-card" key={theme.config.id}>
+              <div className="theme-preview" style={{ '--theme-preview': theme.config.seedColor } as CSSProperties}>
+                <span /><span /><span />
+              </div>
+              <div className="theme-card-copy">
+                <div>
+                  <h3>{theme.config.name}</h3>
+                  <p>{theme.descriptionKey ? t(theme.descriptionKey) : theme.config.description}</p>
+                </div>
+                <Link to={`/themes/${theme.config.id}`} aria-label={t('themes.openDetails', { name: theme.config.name })}>
+                  <ArrowUpRight size={17} aria-hidden="true" />
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="theme-library-section">
+        <header className="theme-library-section-heading">
+          <div><h2>{t('themes.custom.title')}</h2><p>{t('themes.custom.description')}</p></div>
+          <span>{importedThemes.length + customKuroThemes.length}</span>
+        </header>
+        {importedThemes.length + customKuroThemes.length === 0 ? (
+          <p className="theme-library-empty">{t('themes.custom.empty')}</p>
+        ) : (
+          <div className="theme-library">
+            {importedThemes.map((theme) => (
+              <article className="theme-card theme-card-custom" key={`somtoday-${theme.config.id}`}>
+                <div className="theme-preview" style={{ '--theme-preview': theme.config.seedColor } as CSSProperties}>
+                  <span /><span /><span />
+                </div>
+                <div className="theme-card-copy">
+                  <div>
+                    <span className="theme-card-type">{t('themes.custom.somtodayType')}</span>
+                    <h3>{theme.config.name}</h3>
+                    <p>{theme.descriptionKey ? t(theme.descriptionKey) : theme.config.description}</p>
+                  </div>
+                  <Link to={`/themes/${theme.config.id}`} aria-label={t('themes.openDetails', { name: theme.config.name })}>
+                    <ArrowUpRight size={17} aria-hidden="true" />
+                  </Link>
+                </div>
+                <div className="theme-custom-actions">
+                  <button type="button" onClick={() => removeImportedTheme(theme.config.id, theme.config.name)}>
+                    <Trash2 size={15} aria-hidden="true" />{t('themes.custom.delete')}
+                  </button>
+                </div>
+              </article>
+            ))}
+            {customKuroThemes.map((theme) => (
+              <article className="theme-card theme-card-custom" key={`kuro-${theme.id}`}>
+                <div className="theme-preview" style={{ '--theme-preview': theme.seedColor } as CSSProperties}>
+                  <span /><span /><span />
+                </div>
+                <div className="theme-card-copy">
+                  <div>
+                    <span className="theme-card-type">{t('themes.custom.kuroType')}</span>
+                    <h3>{theme.name}</h3>
+                    <p>{theme.description}</p>
+                  </div>
+                </div>
+                <div className="theme-custom-actions">
+                  <button type="button" onClick={() => applyKuroTheme(theme)}>
+                    <Check size={15} aria-hidden="true" />{t('themes.custom.apply')}
+                  </button>
+                  <Link to={`/themes/builder/${theme.id}`} aria-label={t('themes.custom.editAria', { name: theme.name })}>
+                    <FilePenLine size={15} aria-hidden="true" />{t('themes.custom.edit')}
+                  </Link>
+                  <button type="button" onClick={() => removeKuroTheme(theme.id, theme.name)} aria-label={t('themes.custom.deleteAria', { name: theme.name })}>
+                    <Trash2 size={15} aria-hidden="true" />{t('themes.custom.delete')}
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
       <p className="theme-action-feedback" role="status" aria-live="polite">{feedback}</p>
     </section>
   )

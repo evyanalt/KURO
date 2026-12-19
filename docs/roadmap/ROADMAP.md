@@ -125,8 +125,11 @@ This roadmap covers the web application, provider integrations, theme ecosystem,
 - [x] Use connected M3 Expressive corner radii across theme detail previews and grouped actions.
 - [x] Allow applying a theme accent to KURO using its native Material 3 palette.
 - [x] Generate a complete Material 3 light/dark color scheme from the selected seed color for the web app.
-- [ ] Add manual and image-based seed editing.
-- [ ] Add standalone JSON/CSS import and export.
+- [x] Add manual and image-based seed editing.
+- [x] Add KURO application-theme JSON import/export and light/dark CSS export.
+- [x] Persist saved/imported custom KURO themes in a section separate from presets.
+- [ ] Add standalone Somtoday Mod CSS import.
+- [x] Build the first web theme editor with palette editing, image backgrounds, previews, and applying to KURO.
 - [ ] Add community theme contribution documentation.
 
 **Acceptance criteria**

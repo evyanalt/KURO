@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/evyanalt/KURO/blob/main/docs/schemas/kuro-application-theme.schema.json",
+  "title": "KURO Application Theme",
+  "description": "Portable KURO Material 3 palette, metadata, and optional raster background images. This format is independent of Somtoday Mod CSS packages.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "schemaVersion", "id", "name", "author", "description", "seedColor", "palettes", "backgrounds"],
+  "properties": {
+    "format": { "const": "kuro-theme" },
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "author": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": { "name": { "type": "string", "minLength": 1, "maxLength": 80 } }
+    },
+    "description": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "seedColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+    "palettes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["light", "dark"],
+      "properties": {
+        "light": { "$ref": "#/$defs/palette" },
+        "dark": { "$ref": "#/$defs/palette" }
+      }
+    },
+    "backgrounds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["light", "dark"],
+      "properties": {
+        "light": { "$ref": "#/$defs/background" },
+        "dark": { "$ref": "#/$defs/background" }
+      }
+    }
+  },
+  "$defs": {
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primary", "on-primary", "primary-container", "on-primary-container",
+        "secondary", "on-secondary", "secondary-container", "on-secondary-container",
+        "tertiary", "on-tertiary", "tertiary-container", "on-tertiary-container",
+        "error", "on-error", "error-container", "on-error-container",
+        "background", "on-background", "surface", "on-surface", "surface-variant",
+        "on-surface-variant", "outline", "outline-variant", "shadow", "scrim",
+        "inverse-surface", "inverse-on-surface", "inverse-primary",
+        "surface-container-lowest", "surface-container-low", "surface-container",
+        "surface-container-high", "surface-container-highest"
+      ],
+      "properties": {
+        "primary": { "$ref": "#/$defs/color" },
+        "on-primary": { "$ref": "#/$defs/color" },
+        "primary-container": { "$ref": "#/$defs/color" },
+        "on-primary-container": { "$ref": "#/$defs/color" },
+        "secondary": { "$ref": "#/$defs/color" },
+        "on-secondary": { "$ref": "#/$defs/color" },
+        "secondary-container": { "$ref": "#/$defs/color" },
+        "on-secondary-container": { "$ref": "#/$defs/color" },
+        "tertiary": { "$ref": "#/$defs/color" },
+        "on-tertiary": { "$ref": "#/$defs/color" },
+        "tertiary-container": { "$ref": "#/$defs/color" },
+        "on-tertiary-container": { "$ref": "#/$defs/color" },
+        "error": { "$ref": "#/$defs/color" },
+        "on-error": { "$ref": "#/$defs/color" },
+        "error-container": { "$ref": "#/$defs/color" },
+        "on-error-container": { "$ref": "#/$defs/color" },
+        "background": { "$ref": "#/$defs/color" },
+        "on-background": { "$ref": "#/$defs/color" },
+        "surface": { "$ref": "#/$defs/color" },
+        "on-surface": { "$ref": "#/$defs/color" },
+        "surface-variant": { "$ref": "#/$defs/color" },
+        "on-surface-variant": { "$ref": "#/$defs/color" },
+        "outline": { "$ref": "#/$defs/color" },
+        "outline-variant": { "$ref": "#/$defs/color" },
+        "shadow": { "$ref": "#/$defs/color" },
+        "scrim": { "$ref": "#/$defs/color" },
+        "inverse-surface": { "$ref": "#/$defs/color" },
+        "inverse-on-surface": { "$ref": "#/$defs/color" },
+        "inverse-primary": { "$ref": "#/$defs/color" },
+        "surface-container-lowest": { "$ref": "#/$defs/color" },
+        "surface-container-low": { "$ref": "#/$defs/color" },
+        "surface-container": { "$ref": "#/$defs/color" },
+        "surface-container-high": { "$ref": "#/$defs/color" },
+        "surface-container-highest": { "$ref": "#/$defs/color" }
+      }
+    },
+    "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+    "background": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "string",
+          "maxLength": 800000,
+          "pattern": "^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,143 @@
+import { defaultSeedColor, getSeedThemeColors, type ResolvedTheme } from './theme'
+
+export type KuroThemePalettes = Record<ResolvedTheme, Record<string, string>>
+export type KuroThemeBackgrounds = Record<ResolvedTheme, string | null>
+
+export interface KuroThemeAppearance {
+  palettes: KuroThemePalettes
+  backgrounds: KuroThemeBackgrounds
+}
+
+export interface KuroThemeDocument extends KuroThemeAppearance {
+  format: 'kuro-theme'
+  schemaVersion: 1
+  id: string
+  name: string
+  author: { name: string }
+  description: string
+  seedColor: string
+}
+
+const COLOR_ROLES = Object.keys(getSeedThemeColors(defaultSeedColor, 'light'))
+const BACKGROUND_DATA_URL = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/
+const MAX_BACKGROUND_LENGTH = 800_000
+const MAX_THEME_JSON_LENGTH = 2_000_000
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function hasOnlyKeys(value: Record<string, unknown>, keys: string[]) {
+  return Object.keys(value).every((key) => keys.includes(key))
+}
+
+function parsePalette(value: unknown): Record<string, string> {
+  if (!isRecord(value) || !hasOnlyKeys(value, COLOR_ROLES) || COLOR_ROLES.some((role) => !(role in value))) {
+    throw new Error('Theme palette must include each supported Material 3 color role.')
+  }
+  return Object.fromEntries(COLOR_ROLES.map((role) => {
+    const color: unknown = value[role]
+    if (typeof color !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(color)) {
+      throw new Error(`Theme color "${role}" must use #RRGGBB format.`)
+    }
+    return [role, color.toUpperCase()]
+  }))
+}
+
+function parseBackground(value: unknown): string | null {
+  if (value === null) return null
+  if (
+    typeof value !== 'string'
+    || value.length > MAX_BACKGROUND_LENGTH
+    || !BACKGROUND_DATA_URL.test(value)
+  ) {
+    throw new Error('Theme backgrounds must be PNG, JPEG, or WebP data images under the size limit.')
+  }
+  return value
+}
+
+export function parseKuroThemeAppearance(value: unknown): KuroThemeAppearance {
+  if (!isRecord(value) || !isRecord(value.palettes) || !isRecord(value.backgrounds)) {
+    throw new Error('Theme appearance must include light/dark palettes and backgrounds.')
+  }
+  if (
+    !hasOnlyKeys(value.palettes, ['light', 'dark'])
+    || !hasOnlyKeys(value.backgrounds, ['light', 'dark'])
+    || !('light' in value.palettes)
+    || !('dark' in value.palettes)
+    || !('light' in value.backgrounds)
+    || !('dark' in value.backgrounds)
+  ) {
+    throw new Error('Theme appearance must define both light and dark modes.')
+  }
+  return {
+    palettes: {
+      light: parsePalette(value.palettes.light),
+      dark: parsePalette(value.palettes.dark),
+    },
+    backgrounds: {
+      light: parseBackground(value.backgrounds.light),
+      dark: parseBackground(value.backgrounds.dark),
+    },
+  }
+}
+
+export function parseKuroThemeDocument(value: unknown): KuroThemeDocument {
+  if (
+    !isRecord(value)
+    || value.format !== 'kuro-theme'
+    || value.schemaVersion !== 1
+    || typeof value.id !== 'string'
+    || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(value.id)
+    || typeof value.name !== 'string'
+    || value.name.trim().length === 0
+    || value.name.length > 80
+    || !isRecord(value.author)
+    || typeof value.author.name !== 'string'
+    || value.author.name.trim().length === 0
+    || value.author.name.length > 80
+    || typeof value.description !== 'string'
+    || value.description.trim().length === 0
+    || value.description.length > 500
+    || typeof value.seedColor !== 'string'
+    || !/^#[0-9a-fA-F]{6}$/.test(value.seedColor)
+    || !hasOnlyKeys(value, [
+      'format', 'schemaVersion', 'id', 'name', 'author', 'description',
+      'seedColor', 'palettes', 'backgrounds',
+    ])
+    || !hasOnlyKeys(value.author, ['name'])
+  ) {
+    throw new Error('Kuro theme configuration contains invalid or unsupported fields.')
+  }
+
+  const appearance = parseKuroThemeAppearance(value)
+  return {
+    format: 'kuro-theme',
+    schemaVersion: 1,
+    id: value.id,
+    name: value.name.trim(),
+    author: { name: value.author.name.trim() },
+    description: value.description.trim(),
+    seedColor: value.seedColor.toUpperCase(),
+    ...appearance,
+  }
+}
+
+export function serializeKuroTheme(theme: KuroThemeDocument): string {
+  const parsed = parseKuroThemeDocument(theme)
+  const json = JSON.stringify(parsed, null, 2)
+  if (json.length > MAX_THEME_JSON_LENGTH) {
+    throw new Error('Theme JSON exceeds the supported size limit.')
+  }
+  return json
+}
+
+export function createKuroThemeCss(theme: KuroThemeDocument, mode: ResolvedTheme): string {
+  const parsed = parseKuroThemeDocument(theme)
+  const variables = Object.entries(parsed.palettes[mode])
+    .map(([role, color]) => `  --md-sys-color-${role}: ${color};`)
+  const image = parsed.backgrounds[mode] ? `url("${parsed.backgrounds[mode]}")` : 'none'
+  variables.push(`  --kuro-background-image: ${image};`)
+  return `${mode === 'dark' ? ':root[data-theme="dark"]' : ':root'} {\n${variables.join('\n')}\n}\n`
+}
+

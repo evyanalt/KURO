@@ -70,10 +70,12 @@
 - [x] Use connected M3 Expressive corner radii across theme detail previews and grouped actions.
 - [x] Credit the existing theme author and preserve the original CSS assets.
 - [x] Generate a full Material 3 light/dark scheme from the saved seed color and apply its semantic roles throughout the web app.
-- [ ] Add image-based color generation.
-- [ ] Add standalone JSON/CSS import and export.
+- [x] Add manual and image-based KURO seed-color generation.
+- [x] Add KURO application-theme JSON import/export and light/dark CSS export.
+- [x] Save/import custom KURO themes persistently and list them separately from presets.
+- [ ] Add standalone Somtoday Mod CSS import.
 - [ ] Add community theme contribution validation.
-- [ ] Create a theme builder.
+- [x] Create the first web theme builder with generated and editable Material 3 colors, image backgrounds, previews, import/export, and apply-to-KURO.
 
 ## Android
 

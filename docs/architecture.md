@@ -122,6 +122,8 @@ Somtoday theme assets are separate from KURO application themes:
 
 The existing `themes/somtoday/` assets preserve Nord and Vesper theme work and must not be overwritten or silently reformatted. Each theme has a small versioned `theme.json` manifest; the large legacy JSON bundles are intentionally not loaded into the browser bundle. ZIP packages contain only `theme.json`, `light.css`, and `dark.css`, with strict path, metadata, and size validation. Imported packages persist in local storage. Theme details provide CSS copy/download for Somtoday Mod and ZIP export; their CSS is never injected into KURO. Applying a theme in KURO applies its seed accent through KURO's Material 3 generator.
 
+KURO application themes use the separate `kuro-application-theme.schema.json` format and `src/lib/kuroTheme.ts` validator. The builder edits full light/dark Material 3 color-role maps and optional raster backgrounds, which persist as the active web appearance via `PreferencesProvider`. Saved/imported KURO theme documents persist separately through `ThemeLibraryProvider` and are listed apart from bundled presets. Somtoday Mod packages and KURO application themes remain separate formats and targets.
+
 ## Schedule Profiles
 
 Schedule Profiles are provider-independent definitions of lesson periods and breaks. The versioned JSON Schema is in `docs/schemas/schedule-profile.schema.json`; runtime validation, parsing, serialization, weekday lookup, schedule span calculation, and conflict detection are in `src/lib/scheduleProfiles.ts`.

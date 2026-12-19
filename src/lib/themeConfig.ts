@@ -1,4 +1,4 @@
-import JSZip from 'jszip'
+import type JSZipType from 'jszip'
 
 export type ThemeVariant = 'light' | 'dark'
 
@@ -100,7 +100,7 @@ export function parseThemePackage(value: unknown): ThemePackage {
   return { config, css: { light, dark } }
 }
 
-function getDeclaredUncompressedSize(entry: JSZip.JSZipObject): number | undefined {
+function getDeclaredUncompressedSize(entry: JSZipType.JSZipObject): number | undefined {
   const data = Reflect.get(entry, '_data')
   if (typeof data !== 'object' || data === null) return undefined
   const size = Reflect.get(data, 'uncompressedSize')
@@ -109,6 +109,7 @@ function getDeclaredUncompressedSize(entry: JSZip.JSZipObject): number | undefin
 
 export async function createThemeArchive(value: ThemePackage): Promise<Uint8Array> {
   const theme = parseThemePackage(value)
+  const { default: JSZip } = await import('jszip')
   const zip = new JSZip()
   zip.file('theme.json', JSON.stringify(theme.config, null, 2))
   zip.file('light.css', theme.css.light)
@@ -133,6 +134,7 @@ export async function parseThemeArchive(
   }
 
   const data = input instanceof Blob ? await input.arrayBuffer() : input
+  const { default: JSZip } = await import('jszip')
   const zip = await JSZip.loadAsync(data, { createFolders: false })
   const entries = Object.values(zip.files)
   if (
