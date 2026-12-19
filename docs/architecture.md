@@ -61,7 +61,7 @@ Overlapping appointments require a layout calculation that assigns horizontal co
 
 ## Provider architecture
 
-`src/providers/types.ts` defines a minimal schedule-provider contract. Provider modules should own:
+`src/providers/types.ts` defines the schedule-provider contract. `src/providers/registry.ts` is the UI-facing lookup boundary; only the mock provider is currently registered. Provider modules should own:
 
 - Authentication and credential lifecycle.
 - API endpoint access.
@@ -71,7 +71,7 @@ Overlapping appointments require a layout calculation that assigns horizontal co
 - Refresh and re-link behavior.
 - Provider-specific capabilities.
 
-The UI is not a provider. `useSchedule` should depend on an abstraction or provider registry rather than a direct import of a mock implementation in the final architecture.
+The UI is not a provider. `useSchedule` resolves providers through the registry and keeps provider identity in TanStack Query keys. `useScheduleRange` requests a date range when supported and otherwise composes day requests. The mock provider currently demonstrates both day and range fetching. Somtoday and Zermelo are not registered until their implementations and connection behavior exist.
 
 ### Provider boundary
 
@@ -134,10 +134,16 @@ Long-lived provider credentials must never be sent to Wear OS. The watch keeps o
 Implemented:
 
 - Responsive web shell.
+- Rebuilt Material 3 Expressive presentation layer.
+- Desktop rail and mobile bottom navigation.
 - Dutch and English interface strings.
 - Light and dark appearance.
 - Mock schedule provider.
+- Provider registry, capability metadata, connection-state contract, and range query boundary.
 - One-day timetable UI.
+- Desktop and mobile week timetable controls.
+- Horizontal overlap-column assignment for simultaneous appointments.
+- Mock added, changed, and cancelled lesson states.
 - Basic loading, empty, error, and changed/cancelled lesson states.
 - Provider extension interfaces and type placeholders.
 

@@ -43,9 +43,9 @@ This roadmap covers the web application, provider integrations, theme ecosystem,
 
 **Tasks**
 - [ ] Add normalized lesson arrays and source metadata.
-- [ ] Implement overlap-column layout.
-- [ ] Add desktop week grid.
-- [ ] Add mobile day view and optional week view.
+- [x] Implement overlap-column layout.
+- [x] Add desktop week grid.
+- [x] Add mobile day view and optional week view.
 - [ ] Improve cancelled, changed, added, free-period, and empty states.
 - [ ] Add deterministic mock schedules and fixtures.
 - [ ] Preserve Dutch/English and light/dark behavior.

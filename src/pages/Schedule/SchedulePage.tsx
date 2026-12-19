@@ -1,9 +1,18 @@
 import { useState } from 'react'
-import { ArrowLeft, ArrowRight, CalendarDays, ChevronDown, Sparkles, UserRound } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  CalendarDays,
+  Columns3,
+  List,
+  Sparkles,
+  UserRound,
+} from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { LessonCard } from '../../components/schedule/LessonCard'
-import { useSchedule } from '../../hooks/useSchedule'
+import { useSchedule, useScheduleRange } from '../../hooks/useSchedule'
 import { formatTime } from '../../lib/formatting'
+import { layOutOverlappingLessons } from '../../lib/scheduleLayout'
 import { usePreferences } from '../../providers/PreferencesProvider'
 
 function toDateKey(date: Date) {
@@ -17,6 +26,13 @@ function dateFromKey(key: string) {
   return new Date(`${key}T12:00:00`)
 }
 
+function startOfWeek(date: Date) {
+  const start = new Date(date)
+  const offset = start.getDay() === 0 ? -6 : 1 - start.getDay()
+  start.setDate(start.getDate() + offset)
+  return start
+}
+
 function minutesFromTime(time: string) {
   const [hours, minutes] = time.split(':').map(Number)
   return hours * 60 + minutes
@@ -25,12 +41,24 @@ function minutesFromTime(time: string) {
 export function SchedulePage() {
   const { locale, t } = usePreferences()
   const [selectedDate, setSelectedDate] = useState(() => toDateKey(new Date()))
+  const [view, setView] = useState<'day' | 'week'>('day')
   const { data, isLoading, isError, refetch } = useSchedule(selectedDate)
+
   const selected = dateFromKey(selectedDate)
-  const isToday = selectedDate === toDateKey(new Date())
+  const weekStart = startOfWeek(selected)
+  const weekDates = Array.from({ length: 5 }, (_, index) => {
+    const date = new Date(weekStart)
+    date.setDate(date.getDate() + index)
+    return toDateKey(date)
+  })
+  const weekScheduleQuery = useScheduleRange(weekDates[0], weekDates[weekDates.length - 1])
+  const weekScheduleByDate = new Map(
+    (weekScheduleQuery.data ?? []).map((day) => [day.date, day]),
+  )
   const lessons = data?.lessons ?? []
+  const positionedLessons = layOutOverlappingLessons(lessons)
+  const isToday = selectedDate === toDateKey(new Date())
   const lessonLabel = lessons.length === 1 ? t('schedule.lesson') : t('schedule.lessons')
-  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(selected)
 
   function changeDay(offset: number) {
     const next = dateFromKey(selectedDate)
@@ -38,133 +66,197 @@ export function SchedulePage() {
     setSelectedDate(toDateKey(next))
   }
 
-  return (
-    <section className="schedule-page">
-      <div className="schedule-topline">
-        <div className="page-eyebrow"><span className="eyebrow-dot" />{t('schedule.eyebrow')}</div>
-        <Link className="avatar-button" to="/login" aria-label={t('schedule.account')}>
-          <span><UserRound size={17} aria-hidden="true" /></span>
-        </Link>
-      </div>
+  function changeWeek(offset: number) {
+    const next = new Date(weekStart)
+    next.setDate(next.getDate() + offset * 7)
+    setSelectedDate(toDateKey(next))
+  }
 
-      <div className="schedule-heading">
+  return (
+    <section className={`schedule-page${view === 'week' ? ' schedule-page-week' : ''}`}>
+      <header className="page-header">
         <div>
-          <h1>{t('schedule.title')}<span className="title-period">.</span></h1>
-          <p className="page-subtitle">{t('schedule.subtitle')}</p>
+          <span className="page-kicker">{t('schedule.eyebrow')}</span>
+          <h1>{t('schedule.title')}</h1>
         </div>
-        <div className="day-summary">
-          <div className="summary-icon"><CalendarDays size={18} /></div>
-          <div>
-            <strong>{isLoading ? '—' : lessons.length}</strong>
-            <span>{t(isToday ? 'schedule.summaryToday' : 'schedule.summarySelected', {
-              lessonLabel,
-            })}</span>
+        <Link className="account-button" to="/login" aria-label={t('schedule.account')}>
+          <UserRound size={20} strokeWidth={1.8} aria-hidden="true" />
+        </Link>
+      </header>
+
+      <div className="schedule-toolbar">
+        <div className="date-navigation">
+          <button type="button" onClick={() => view === 'week' ? changeWeek(-1) : changeDay(-1)} aria-label={t('schedule.previousDay')}>
+            <ArrowLeft size={18} aria-hidden="true" />
+          </button>
+          <label className="date-control">
+            <CalendarDays size={17} aria-hidden="true" />
+            <span>{new Intl.DateTimeFormat(locale, {
+              weekday: 'short',
+              day: 'numeric',
+              month: 'short',
+            }).format(selected)}</span>
+            <input
+              type="date"
+              value={selectedDate}
+              onChange={(event) => event.target.value && setSelectedDate(event.target.value)}
+              aria-label={t('schedule.chooseDate')}
+            />
+          </label>
+          <button type="button" onClick={() => view === 'week' ? changeWeek(1) : changeDay(1)} aria-label={t('schedule.nextDay')}>
+            <ArrowRight size={18} aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="schedule-actions">
+          {!isToday && (
+            <button className="today-button" type="button" onClick={() => setSelectedDate(toDateKey(new Date()))}>
+              {t('schedule.goToToday')}
+            </button>
+          )}
+          <div className="view-switch" role="group" aria-label={t('schedule.chooseDate')}>
+            <button type="button" className={view === 'day' ? 'view-switch-active' : ''} aria-pressed={view === 'day'} onClick={() => setView('day')}>
+              <List size={16} aria-hidden="true" />
+              <span>{t('schedule.dayView')}</span>
+            </button>
+            <button type="button" className={view === 'week' ? 'view-switch-active' : ''} aria-pressed={view === 'week'} onClick={() => setView('week')}>
+              <Columns3 size={16} aria-hidden="true" />
+              <span>{t('schedule.weekView')}</span>
+            </button>
           </div>
         </div>
       </div>
 
-      <div className="date-toolbar">
-        <div className="date-controls">
-          <button className="icon-button" type="button" onClick={() => changeDay(-1)} aria-label={t('schedule.previousDay')}>
-            <ArrowLeft size={18} aria-hidden="true" />
-          </button>
-          <label className="date-picker">
-            <CalendarDays size={17} aria-hidden="true" />
-            <span>{new Intl.DateTimeFormat(locale, {
-              weekday: 'long',
-              day: 'numeric',
-              month: 'long',
-            }).format(selected)}</span>
-            <ChevronDown size={15} aria-hidden="true" />
-            <input
-              type="date"
-              value={selectedDate}
-              onChange={(event) => {
-                if (event.target.value) setSelectedDate(event.target.value)
-              }}
-              aria-label={t('schedule.chooseDate')}
-            />
-          </label>
-          <button className="icon-button" type="button" onClick={() => changeDay(1)} aria-label={t('schedule.nextDay')}>
-            <ArrowRight size={18} aria-hidden="true" />
-          </button>
+      <section className="day-summary-card" aria-label={t('schedule.summaryToday')}>
+        <div className="summary-icon"><Sparkles size={21} aria-hidden="true" /></div>
+        <div className="summary-copy">
+          <span>{isToday ? t('schedule.today') : new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(selected)}</span>
+          <strong>{isLoading ? '—' : `${lessons.length} ${lessonLabel}`}</strong>
         </div>
-        {!isToday && (
-          <button className="today-button" type="button" onClick={() => setSelectedDate(toDateKey(new Date()))}>
-            {t('schedule.goToToday')}
-          </button>
-        )}
-        {isToday && (
-          <div className="today-indicator"><span />{t('schedule.today')}</div>
-        )}
-      </div>
+        <div className="summary-date">
+          <strong>{new Intl.DateTimeFormat(locale, { day: 'numeric' }).format(selected)}</strong>
+          <span>{new Intl.DateTimeFormat(locale, { month: 'short' }).format(selected)}</span>
+        </div>
+      </section>
 
-      <div className="day-banner">
-        <div className="banner-sparkle"><Sparkles size={18} /></div>
-        <div>
-          <strong>{isToday
-            ? t('schedule.greetingToday')
-            : t('schedule.greetingDay', { weekday })}</strong>
-          <span>{isLoading
-            ? t('schedule.greetingLoading')
-            : lessons.length
-              ? t('schedule.greetingHasLessons')
-              : t('schedule.greetingNoLessons')}</span>
-        </div>
-        <div className="banner-decoration" aria-hidden="true">✳</div>
-      </div>
-
-      <div className="timeline-header">
-        <h2>{t(isToday ? 'schedule.lessonsTodayHeading' : 'schedule.lessonsDayHeading')}</h2>
-        <span>{isLoading ? '—' : `${lessons.length} ${lessonLabel}`}</span>
-      </div>
-
-      {isLoading ? (
-        <div className="timeline-list" aria-label={t('schedule.loading')} aria-busy="true">
-          {[0, 1, 2].map((item) => <div className="lesson-skeleton" key={item}><span /><div><i /><i /></div></div>)}
-        </div>
-      ) : isError ? (
-        <div className="empty-state">
-          <div className="empty-icon"><CalendarDays size={23} /></div>
-          <h3>{t('schedule.loadError')}</h3>
-          <p>{t('schedule.loadErrorDetail')}</p>
-          <button className="today-button" type="button" onClick={() => void refetch()}>{t('schedule.tryAgain')}</button>
-        </div>
-      ) : lessons.length === 0 ? (
-        <div className="empty-state">
-          <div className="empty-icon"><Sparkles size={23} /></div>
-          <h3>{t('schedule.emptyTitle')}</h3>
-          <p>{t('schedule.emptyDetail')}</p>
-        </div>
-      ) : (
-        <div className="timeline-list">
-          {lessons.map((lesson, index) => {
-            const previousLesson = lessons[index - 1]
-            const gap = previousLesson
-              ? minutesFromTime(lesson.startTime) - minutesFromTime(previousLesson.endTime)
-              : 0
-
+      {view === 'week' ? (
+        <section className="week-view" aria-label={t('schedule.weekLabel', {
+          date: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' }).format(weekStart),
+        })}>
+          <div className="week-header-spacer" />
+          {weekDates.map((date) => {
+            const day = dateFromKey(date)
             return (
-              <div className="timeline-entry" key={lesson.id}>
-                {gap > 0 && (
-                  <div className="gap-row">
-                    <span className="gap-time">
-                      {previousLesson ? formatTime(previousLesson.endTime, locale) : ''}
-                    </span>
-                    <span className="gap-marker" />
-                    <span className="gap-label">
-                      {gap >= 30 ? t('schedule.freePeriod') : t('schedule.passingPeriod')}
-                      <span> · {gap} {t('schedule.minutes')}</span>
-                    </span>
-                  </div>
-                )}
-                <LessonCard lesson={lesson} />
-              </div>
+              <button
+                type="button"
+                className={`week-day-heading${date === selectedDate ? ' week-day-heading-active' : ''}`}
+                key={date}
+                onClick={() => {
+                  setSelectedDate(date)
+                  setView('day')
+                }}
+              >
+                <span>{new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(day)}</span>
+                <strong>{new Intl.DateTimeFormat(locale, { day: 'numeric' }).format(day)}</strong>
+              </button>
             )
           })}
-        </div>
+
+          <div className="week-time-axis" aria-hidden="true">
+            {['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00'].map((time) => (
+              <span key={time}>{formatTime(time, locale)}</span>
+            ))}
+          </div>
+
+          {weekDates.map((date, dayIndex) => (
+            <div className="week-day" key={weekDates[dayIndex]}>
+              {layOutOverlappingLessons(weekScheduleByDate.get(date)?.lessons ?? []).map(({ lesson, column, columnCount }) => {
+                const top = ((minutesFromTime(lesson.startTime) - 480) / 60) * 72
+                const height = ((minutesFromTime(lesson.endTime) - minutesFromTime(lesson.startTime)) / 60) * 72
+                return (
+                  <button
+                    type="button"
+                    className={`week-lesson week-lesson-${lesson.status}`}
+                    style={{
+                      top: `${Math.max(0, top)}px`,
+                      height: `${Math.max(44, height)}px`,
+                      left: `calc(${column * (100 / columnCount)}% + 3px)`,
+                      width: `calc(${100 / columnCount}% - 6px)`,
+                    }}
+                    key={lesson.id}
+                    onClick={() => {
+                      setSelectedDate(weekDates[dayIndex])
+                      setView('day')
+                    }}
+                  >
+                    <span>{formatTime(lesson.startTime, locale)}</span>
+                    <strong>{lesson.subject}</strong>
+                    <small>{lesson.room}</small>
+                  </button>
+                )
+              })}
+            </div>
+          ))}
+        </section>
+      ) : (
+        <>
+          <div className="timeline-heading">
+            <h2>{t(isToday ? 'schedule.lessonsTodayHeading' : 'schedule.lessonsDayHeading')}</h2>
+            <span>{isLoading ? '—' : `${lessons.length} ${lessonLabel}`}</span>
+          </div>
+
+          {isLoading ? (
+            <div className="timeline-loading" aria-label={t('schedule.loading')} aria-busy="true">
+              {[0, 1, 2].map((item) => <div className="lesson-skeleton" key={item} />)}
+            </div>
+          ) : isError ? (
+            <div className="empty-state">
+              <h3>{t('schedule.loadError')}</h3>
+              <p>{t('schedule.loadErrorDetail')}</p>
+              <button type="button" onClick={() => void refetch()}>{t('schedule.tryAgain')}</button>
+            </div>
+          ) : lessons.length === 0 ? (
+            <div className="empty-state empty-state-calm">
+              <Sparkles size={24} aria-hidden="true" />
+              <h3>{t('schedule.emptyTitle')}</h3>
+              <p>{t('schedule.emptyDetail')}</p>
+            </div>
+          ) : (
+            <div className="timeline">
+              {Array.from(new Set(positionedLessons.map((item) => item.groupId))).map((groupId) => {
+                const group = positionedLessons.filter((item) => item.groupId === groupId)
+                const previousGroups = positionedLessons.filter((item) => item.groupId === groupId - 1)
+                const previous = previousGroups
+                  .map((item) => item.lesson)
+                  .sort((a, b) => minutesFromTime(b.endTime) - minutesFromTime(a.endTime))[0]
+                const first = group[0].lesson
+                const gap = previous
+                  ? minutesFromTime(first.startTime) - minutesFromTime(previous.endTime)
+                  : 0
+
+                return (
+                  <div className="timeline-entry" key={groupId}>
+                    {gap > 0 && (
+                      <div className="free-period">
+                        <span>{previous ? formatTime(previous.endTime, locale) : ''}</span>
+                        <i />
+                        <strong>{gap >= 30 ? t('schedule.freePeriod') : t('schedule.passingPeriod')}</strong>
+                        <small>{gap} {t('schedule.minutes')}</small>
+                      </div>
+                    )}
+                    <div
+                      className="lesson-row"
+                      style={group.length > 1 ? { gridTemplateColumns: `repeat(${group[0].columnCount}, minmax(0, 1fr))` } : undefined}
+                    >
+                      {group.map(({ lesson }) => <LessonCard lesson={lesson} key={lesson.id} />)}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </>
       )}
-      <footer className="schedule-footer">{t('schedule.footer')} <span>✳</span></footer>
     </section>
   )
 }

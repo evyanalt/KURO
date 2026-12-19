@@ -67,13 +67,59 @@ const schoolWeek: Lesson[] = [
 ]
 
 export const mockScheduleProvider: ScheduleProvider = {
+  id: 'mock',
+  capabilities: {
+    homework: false,
+    lessonDetails: true,
+    liveSchedule: false,
+  },
   async getSchedule(date): Promise<ScheduleDay> {
     const weekday = new Date(`${date}T12:00:00`).getDay()
     await new Promise((resolve) => window.setTimeout(resolve, 280))
 
+    const lessons = weekday === 1
+      ? [
+          ...schoolWeek,
+          {
+            id: 'art',
+            period: 3,
+            subject: 'Art',
+            teacher: 'Ms. Van Dijk',
+            room: 'E1.04',
+            startTime: '10:30',
+            endTime: '11:20',
+            status: 'added' as const,
+            note: 'Additional appointment',
+            source: 'mock' as const,
+          },
+        ].sort((a, b) => a.startTime.localeCompare(b.startTime))
+      : schoolWeek
+
     return {
       date,
-      lessons: weekday === 0 || weekday === 6 ? [] : schoolWeek,
+      lessons: (weekday === 0 || weekday === 6 ? [] : lessons).map((lesson) => ({
+        ...lesson,
+        source: lesson.source ?? 'mock',
+      })),
     }
+  },
+  async getScheduleRange(startDate, endDate) {
+    const dates: string[] = []
+    const current = new Date(`${startDate}T12:00:00`)
+    const end = new Date(`${endDate}T12:00:00`)
+
+    while (current <= end) {
+      dates.push([
+        current.getFullYear(),
+        String(current.getMonth() + 1).padStart(2, '0'),
+        String(current.getDate()).padStart(2, '0'),
+      ].join('-'))
+      current.setDate(current.getDate() + 1)
+    }
+
+    return Promise.all(dates.map((date) => mockScheduleProvider.getSchedule(date)))
+  },
+  async getConnectionState() {
+    return 'unavailable'
   },
 }

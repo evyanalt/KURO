@@ -1,4 +1,4 @@
-import { Moon, Sun } from 'lucide-react'
+import { Languages, Moon, Palette, Sun } from 'lucide-react'
 import { usePreferences } from '../../providers/PreferencesProvider'
 
 export function SettingsPage() {
@@ -6,62 +6,52 @@ export function SettingsPage() {
 
   return (
     <section className="settings-page" aria-labelledby="settings-title">
-      <div className="page-eyebrow">{t('settings.eyebrow')}</div>
-      <h1 id="settings-title">{t('settings.title')}</h1>
+      <header className="page-header">
+        <div>
+          <span className="page-kicker">{t('settings.eyebrow')}</span>
+          <h1 id="settings-title">{t('settings.title')}</h1>
+        </div>
+      </header>
       <p className="page-subtitle">{t('settings.subtitle')}</p>
 
-      <div className="settings-card">
-        <div className="settings-card-heading">
-          <div className="settings-card-icon"><Sun size={21} aria-hidden="true" /></div>
+      <section className="settings-section">
+        <div className="settings-section-heading">
+          <span><Languages size={20} aria-hidden="true" /></span>
           <div>
-            <h2>{t('settings.preferences')}</h2>
-            <p>{t('settings.preferencesDetail')}</p>
+            <h2>{t('settings.language')}</h2>
+            <p>{t('settings.languageHint')}</p>
           </div>
         </div>
+        <select
+          id="language-select"
+          className="settings-select"
+          value={language}
+          onChange={(event) => setLanguage(event.target.value === 'en' ? 'en' : 'nl')}
+        >
+          <option value="nl">{t('settings.dutch')}</option>
+          <option value="en">{t('settings.english')}</option>
+        </select>
+      </section>
 
-        <div className="preference-row">
-          <div className="preference-copy">
-            <label htmlFor="language-select">{t('settings.language')}</label>
-            <span>{t('settings.languageHint')}</span>
-          </div>
-          <select
-            id="language-select"
-            className="preference-select"
-            value={language}
-            onChange={(event) => setLanguage(event.target.value === 'en' ? 'en' : 'nl')}
-          >
-            <option value="nl">{t('settings.dutch')}</option>
-            <option value="en">{t('settings.english')}</option>
-          </select>
-        </div>
-
-        <div className="preference-row">
-          <div className="preference-copy">
-            <span>{t('settings.theme')}</span>
-            <span>{t('settings.themeHint')}</span>
-          </div>
-          <div className="theme-options" role="group" aria-label={t('settings.theme')}>
-            <button
-              className={`theme-option${theme === 'light' ? ' theme-option-active' : ''}`}
-              type="button"
-              aria-pressed={theme === 'light'}
-              onClick={() => setTheme('light')}
-            >
-              <Sun size={17} aria-hidden="true" />
-              {t('settings.light')}
-            </button>
-            <button
-              className={`theme-option${theme === 'dark' ? ' theme-option-active' : ''}`}
-              type="button"
-              aria-pressed={theme === 'dark'}
-              onClick={() => setTheme('dark')}
-            >
-              <Moon size={17} aria-hidden="true" />
-              {t('settings.dark')}
-            </button>
+      <section className="settings-section">
+        <div className="settings-section-heading">
+          <span><Palette size={20} aria-hidden="true" /></span>
+          <div>
+            <h2>{t('settings.theme')}</h2>
+            <p>{t('settings.themeHint')}</p>
           </div>
         </div>
-      </div>
+        <div className="theme-choice" role="group" aria-label={t('settings.theme')}>
+          <button type="button" className={theme === 'light' ? 'theme-choice-active' : ''} aria-pressed={theme === 'light'} onClick={() => setTheme('light')}>
+            <Sun size={18} aria-hidden="true" />
+            {t('settings.light')}
+          </button>
+          <button type="button" className={theme === 'dark' ? 'theme-choice-active' : ''} aria-pressed={theme === 'dark'} onClick={() => setTheme('dark')}>
+            <Moon size={18} aria-hidden="true" />
+            {t('settings.dark')}
+          </button>
+        </div>
+      </section>
     </section>
   )
 }

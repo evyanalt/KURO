@@ -2,12 +2,17 @@
 
 ## Web
 
-- [ ] Replace direct mock-provider import in `useSchedule` with provider abstraction/registry.
-- [ ] Implement desktop week grid.
-- [ ] Implement mobile one-day and weekly views.
-- [ ] Implement overlap layout for simultaneous appointments.
-- [ ] Add deterministic mock fixtures for changed, cancelled, added, and overlapping lessons.
+- [x] Rebuild the presentation layer while preserving the React, data, provider, and asset foundations.
+- [x] Replace the application shell and navigation with the new Material 3 Expressive layout.
+- [x] Replace the schedule presentation with a rebuilt day and week experience.
+- [x] Replace the settings and themes presentation with the new cohesive interface.
+- [x] Replace direct mock-provider import in `useSchedule` with provider abstraction/registry.
+- [x] Implement desktop week grid.
+- [x] Implement mobile one-day and weekly views.
+- [x] Implement overlap layout for simultaneous appointments.
+- [x] Add deterministic mock fixtures for changed, cancelled, added, and overlapping lessons.
 - [ ] Improve timetable loading, error, stale, and empty states.
+- [x] Add provider-aware query keys and range-based schedule fetching.
 - [ ] Add system theme selection and seed-color configuration.
 - [ ] Add account and provider status settings.
 - [ ] Add notification settings UI.
@@ -21,6 +26,7 @@
 - [ ] Verify the Zermelo token endpoint and authorization-code parameters against real responses.
 - [ ] Document Zermelo `appointments`, `liveschedule`, cancellation, replacement, and version behavior.
 - [ ] Implement provider-independent normalized lesson mapping.
+- [x] Define common provider identity, capability, connection-state, and range-fetch contracts.
 - [ ] Add provider selection and independent cache keys.
 - [ ] Implement offline schedule caching and stale-data indicators.
 - [ ] Implement secure credential storage and re-link flows.

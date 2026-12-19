@@ -1,4 +1,5 @@
-export type LessonStatus = 'scheduled' | 'changed' | 'cancelled'
+export type LessonStatus = 'scheduled' | 'changed' | 'cancelled' | 'added'
+export type ScheduleSource = 'somtoday' | 'zermelo' | 'mock'
 
 export interface Lesson {
   id: string
@@ -10,6 +11,12 @@ export interface Lesson {
   endTime: string
   status: LessonStatus
   note?: string
+  subjects?: string[]
+  teachers?: string[]
+  rooms?: string[]
+  groups?: string[]
+  source?: ScheduleSource
+  providerId?: string
 }
 
 export interface ScheduleDay {

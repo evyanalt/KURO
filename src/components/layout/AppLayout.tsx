@@ -1,4 +1,4 @@
-import { CalendarDays, Palette, Settings2 } from 'lucide-react'
+import { CalendarDays, Palette, Settings2, UserRound } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
 import type { TranslationKey } from '../../lib/translations'
 import { usePreferences } from '../../providers/PreferencesProvider'
@@ -14,57 +14,43 @@ export function AppLayout() {
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
-        <NavLink className="brand" to="/schedule" aria-label={t('app.home')}>
-          <img src="/assets/kuro-logo.svg" alt="" className="brand-mark" />
-          <span className="brand-name">KURO</span>
+      <aside className="side-rail">
+        <NavLink className="rail-brand" to="/schedule" aria-label={t('app.home')}>
+          <img src="/assets/kuro-logo.svg" alt="" />
+          <span>KURO</span>
         </NavLink>
-        <div className="sidebar-label">{t('app.navGroup')}</div>
-        <nav className="primary-nav" aria-label={t('app.navigation')}>
+
+        <nav className="rail-nav" aria-label={t('app.navigation')}>
           {navigation.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
-              className={({ isActive }) =>
-                `nav-link${isActive ? ' nav-link-active' : ''}`
-              }
+              className={({ isActive }) => `rail-link${isActive ? ' rail-link-active' : ''}`}
+              title={t(label)}
             >
-              <span className="nav-link-icon"><Icon size={19} strokeWidth={1.9} aria-hidden="true" /></span>
+              <span className="rail-link-icon"><Icon size={20} strokeWidth={2} aria-hidden="true" /></span>
               <span>{t(label)}</span>
             </NavLink>
           ))}
         </nav>
-        <div className="sidebar-footer">
-          <span className="connection-dot" />
-          <span>{t('app.ready')}</span>
-        </div>
+
+        <NavLink className="rail-account" to="/login" aria-label={t('schedule.account')}>
+          <span><UserRound size={18} aria-hidden="true" /></span>
+        </NavLink>
       </aside>
 
-      <div className="main-column">
-        <header className="mobile-header">
-          <NavLink className="brand" to="/schedule" aria-label={t('app.home')}>
-            <img src="/assets/kuro-logo.svg" alt="" className="brand-mark" />
-            <span className="brand-name">KURO</span>
-          </NavLink>
-          <span className="mobile-tagline">{t('app.tagline')}</span>
-        </header>
-        <main className="main-content">
-          <Outlet />
-        </main>
-      </div>
+      <main className="app-main">
+        <Outlet />
+      </main>
 
-      <nav className="mobile-nav" aria-label={t('app.navigation')}>
+      <nav className="mobile-bottom-nav" aria-label={t('app.navigation')}>
         {navigation.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
-            className={({ isActive }) =>
-              `mobile-nav-link${isActive ? ' mobile-nav-link-active' : ''}`
-            }
+            className={({ isActive }) => `bottom-nav-link${isActive ? ' bottom-nav-link-active' : ''}`}
           >
-            <span className="mobile-nav-icon">
-              <Icon size={19} strokeWidth={1.9} aria-hidden="true" />
-            </span>
+            <span><Icon size={20} strokeWidth={2} aria-hidden="true" /></span>
             <span>{t(label)}</span>
           </NavLink>
         ))}
