@@ -49,6 +49,7 @@ This roadmap covers the web application, provider integrations, theme ecosystem,
 - [x] Define the versioned Schedule Profile format and runtime validation.
 - [x] Add persistent web profile selection, custom editing, preview, and JSON import/export.
 - [x] Add the static community profile catalogue and contribution guide.
+- [x] Add confirmed deletion for custom profiles and fictional demo profiles with varied weekday schedules.
 - [x] Use profiles for period labels, matching break names, and time-conflict hints.
 - [ ] Add profile-aware current-period and school-day countdown calculations.
 - [ ] Add calendar-date-specific special schedules.

@@ -92,6 +92,7 @@ export function ScheduleProfilesPanel() {
   const { t } = usePreferences()
   const {
     customProfiles,
+    deleteCustomProfile,
     resetProfile,
     saveCustomProfile,
     selectProfile,
@@ -119,6 +120,24 @@ export function ScheduleProfilesPanel() {
   function chooseProfile(profile: ScheduleProfile) {
     setError(null)
     setNotice(selectProfile(profile.id) ? profile.name : null)
+  }
+
+  function removeProfile(profile: ScheduleProfile) {
+    if (profile.provenance.origin !== 'custom') return
+    if (!window.confirm(t('profiles.confirmDelete', { name: profile.name }))) return
+
+    const wasSelected = profile.id === selectedProfileId
+    if (!deleteCustomProfile(profile.id)) {
+      setError(t('profiles.storageError'))
+      return
+    }
+
+    if (editing?.id === profile.id) setEditing(null)
+    setError(null)
+    setNotice(t('profiles.deleted', {
+      name: profile.name,
+      fallback: wasSelected ? t('profiles.default') : selectedProfile.name,
+    }))
   }
 
   function beginCreate() {
@@ -258,6 +277,17 @@ export function ScheduleProfilesPanel() {
                   {profile.provenance.origin === 'custom' && (
                     <button type="button" title={t('profiles.edit')} aria-label={`${t('profiles.edit')}: ${profile.name}`} onClick={() => beginEdit(profile)}>
                       <Pencil size={15} aria-hidden="true" />
+                    </button>
+                  )}
+                  {profile.provenance.origin === 'custom' && (
+                    <button
+                      className="profile-delete-action"
+                      type="button"
+                      title={t('profiles.delete')}
+                      aria-label={`${t('profiles.delete')}: ${profile.name}`}
+                      onClick={() => removeProfile(profile)}
+                    >
+                      <Trash2 size={15} aria-hidden="true" />
                     </button>
                   )}
                   {!active && (

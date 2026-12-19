@@ -30,6 +30,8 @@
 - [x] Add live day timeline preview and school-day duration.
 - [x] Add JSON import/export with runtime validation.
 - [x] Add static community catalogue and explicitly unverified Harens Lyceum profile based on existing notes.
+- [x] Add delete controls for custom profiles only; deleting the selected profile resets selection to the generic preset.
+- [x] Add fictional seven-period and weekday-variant mock profiles to exercise profile selection.
 - [x] Use profile context for lesson names, matching break labels, and provider-time mismatch hints.
 - [x] Add focused tests for parsing, validation, serialization, community catalogue entries, and schedule calculations.
 - [ ] Add profile-aware current-period and time-until-next-period display.

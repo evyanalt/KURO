@@ -47,12 +47,18 @@ describe('schedule profile format', () => {
     )) as { schemaVersion: number; profiles: { id: string; name: string; path: string }[] }
 
     expect(catalogue.schemaVersion).toBe(1)
+    const profiles = new Map<string, ReturnType<typeof parseScheduleProfile>>()
     for (const entry of catalogue.profiles) {
       const path = entry.path.replace(/^\/community\//, '../../public/community/')
       const profile = parseScheduleProfile(readFileSync(new URL(path, import.meta.url), 'utf8'))
       expect(profile.id).toBe(entry.id)
       expect(profile.name).toBe(entry.name)
+      profiles.set(profile.id, profile)
     }
+
+    expect(profiles.get('demo-seven-period-day')?.weekdays.monday?.periods).toHaveLength(7)
+    expect(profiles.get('demo-shortened-wednesday')?.weekdays.wednesday?.periods).toHaveLength(4)
+    expect(profiles.get('demo-shortened-wednesday')?.weekdays.monday?.periods).toHaveLength(7)
   })
 })
 

@@ -26,11 +26,11 @@ The built-in Generic school day is an editable example, not a confirmed school's
 
 Static community profiles are published under `public/community/schedule-profiles/`. `index.json` lists downloadable files; the web app loads and validates the index and each referenced profile. Contributors should follow [the community profile guide](../community/schedule-profiles/README.md).
 
-The Harens Lyceum entry is derived from the repository's user-provided schedule notes and is explicitly `unverified`; it is not represented as school-confirmed.
+The Harens Lyceum entry is derived from the repository's user-provided schedule notes and is explicitly `unverified`; it is not represented as school-confirmed. The catalogue also includes fictional seven-period and shortened-Wednesday demos for testing; neither describes a real school.
 
 ## Storage and UI
 
-The selected profile ID and custom profiles are persisted in browser local storage under `kuro.scheduleProfiles`. Imported profiles are saved as custom profiles and survive reloads. Export produces a formatted JSON file.
+The selected profile ID and custom profiles are persisted in browser local storage under `kuro.scheduleProfiles`. Imported profiles are saved as custom profiles and survive reloads. Custom profiles can be deleted after confirmation; deleting the selected custom profile switches selection to the Generic school day preset. Built-in and community presets cannot be deleted. Export produces a formatted JSON file.
 
 The Settings editor provides a search/select list, day-by-day editor, editable periods and breaks, optional periods, ordering controls, and a live timeline preview. The selected profile informs period labels, exact matching break labels, and discrepancy notices. It never rewrites provider appointment times.
 

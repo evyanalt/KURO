@@ -6,6 +6,16 @@
       "name": "Harens Lyceum",
       "school": "Harens Lyceum",
       "path": "/community/schedule-profiles/netherlands/haren-lyceum.json"
+    },
+    {
+      "id": "demo-seven-period-day",
+      "name": "Demo: seven-period day",
+      "path": "/community/schedule-profiles/examples/demo-seven-period-day.json"
+    },
+    {
+      "id": "demo-shortened-wednesday",
+      "name": "Demo: shortened Wednesday",
+      "path": "/community/schedule-profiles/examples/demo-shortened-wednesday.json"
     }
   ]
 }

@@ -16,3 +16,5 @@ Schedule profiles describe the school's usual day structure. They are not studen
 When a school changes its timetable, update the profile, explain the source and date in the pull request, and keep the verification status accurate.
 
 The application re-validates downloaded profiles at runtime. JSON profile data is never executed as code.
+
+The catalogue also contains fictional demo profiles for testing different period counts and weekday-specific schedules. They are explicitly labelled as mock data and must not be submitted as real school information.

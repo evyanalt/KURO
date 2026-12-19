@@ -284,6 +284,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .profile-option-copy small, .profile-option-copy > span { overflow: hidden; color: var(--color-ink-muted); font-size: 10px; text-overflow: ellipsis; }
 .profile-option-actions { display: flex; min-height: 30px; align-items: center; gap: 6px; padding-left: 40px; }
 .profile-option-actions button, .profile-summary-top > button { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); color: var(--color-ink-muted); }
+.profile-option-actions .profile-delete-action { color: var(--color-danger); }
+.profile-option-actions .profile-delete-action:hover { border-color: var(--color-danger); background: var(--color-danger-soft); }
 .profile-option-actions .profile-select-text { display: inline-flex; width: auto; margin-left: auto; padding: 0 9px; font-size: 9px; font-weight: 800; }
 .profile-selected-label { color: var(--color-accent-strong); font-size: 9px; font-weight: 850; }
 .profile-source-note { padding-left: 40px; color: var(--color-ink-soft); font-size: 9px; line-height: 1.5; }

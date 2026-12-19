@@ -15,6 +15,7 @@ interface ScheduleProfilesContextValue {
   storageError: string | null
   selectProfile: (id: string) => boolean
   saveCustomProfile: (profile: ScheduleProfile) => boolean
+  deleteCustomProfile: (id: string) => boolean
   resetProfile: () => boolean
 }
 
@@ -118,12 +119,25 @@ export function ScheduleProfilesProvider({ children }: { children: ReactNode }) 
     return selectProfile(genericScheduleProfile.id)
   }
 
+  function deleteCustomProfile(id: string) {
+    if (!stored.customProfiles.some((profile) => profile.id === id)) return false
+
+    return persist({
+      schemaVersion: 1,
+      selectedProfileId: stored.selectedProfileId === id
+        ? genericScheduleProfile.id
+        : stored.selectedProfileId,
+      customProfiles: stored.customProfiles.filter((profile) => profile.id !== id),
+    })
+  }
+
   const value = useMemo<ScheduleProfilesContextValue>(() => ({
     selectedProfileId: stored.selectedProfileId,
     customProfiles: stored.customProfiles,
     storageError,
     selectProfile,
     saveCustomProfile,
+    deleteCustomProfile,
     resetProfile,
   }), [stored, storageError])
 

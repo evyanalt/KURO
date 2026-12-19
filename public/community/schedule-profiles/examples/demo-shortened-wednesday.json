@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "demo-shortened-wednesday",
+  "name": "Demo: shortened Wednesday",
+  "description": "Fictional weekday-specific demo with a shorter Wednesday.",
+  "author": {
+    "name": "KURO mock data"
+  },
+  "provenance": {
+    "origin": "community",
+    "verification": "unverified",
+    "note": "Fictional test schedule. It does not represent a real school."
+  },
+  "settings": {
+    "defaultLessonDuration": 50,
+    "schoolStart": "08:30",
+    "schoolEnd": "15:20"
+  },
+  "weekdays": {
+    "monday": {
+      "periods": [
+        { "number": 1, "start": "08:30", "end": "09:20" },
+        { "number": 2, "start": "09:20", "end": "10:10" },
+        { "number": 3, "start": "10:30", "end": "11:20" },
+        { "number": 4, "start": "11:20", "end": "12:10" },
+        { "number": 5, "start": "12:40", "end": "13:30" },
+        { "number": 6, "start": "13:30", "end": "14:20" },
+        { "number": 7, "start": "14:30", "end": "15:20" }
+      ],
+      "breaks": [
+        { "name": "Morning break", "start": "10:10", "end": "10:30", "type": "short" },
+        { "name": "Lunch break", "start": "12:10", "end": "12:40", "type": "lunch" },
+        { "name": "Passing break", "start": "14:20", "end": "14:30", "type": "short" }
+      ]
+    },
+    "tuesday": {
+      "periods": [
+        { "number": 1, "start": "08:30", "end": "09:20" },
+        { "number": 2, "start": "09:20", "end": "10:10" },
+        { "number": 3, "start": "10:30", "end": "11:20" },
+        { "number": 4, "start": "11:20", "end": "12:10" },
+        { "number": 5, "start": "12:40", "end": "13:30" },
+        { "number": 6, "start": "13:30", "end": "14:20" },
+        { "number": 7, "start": "14:30", "end": "15:20" }
+      ],
+      "breaks": [
+        { "name": "Morning break", "start": "10:10", "end": "10:30", "type": "short" },
+        { "name": "Lunch break", "start": "12:10", "end": "12:40", "type": "lunch" },
+        { "name": "Passing break", "start": "14:20", "end": "14:30", "type": "short" }
+      ]
+    },
+    "wednesday": {
+      "periods": [
+        { "number": 1, "start": "08:30", "end": "09:15" },
+        { "number": 2, "start": "09:15", "end": "10:00" },
+        { "number": 3, "start": "10:15", "end": "11:00" },
+        { "number": 4, "start": "11:00", "end": "11:45" }
+      ],
+      "breaks": [
+        { "name": "Short break", "start": "10:00", "end": "10:15", "type": "short" }
+      ]
+    },
+    "thursday": {
+      "periods": [
+        { "number": 1, "start": "08:30", "end": "09:20" },
+        { "number": 2, "start": "09:20", "end": "10:10" },
+        { "number": 3, "start": "10:30", "end": "11:20" },
+        { "number": 4, "start": "11:20", "end": "12:10" },
+        { "number": 5, "start": "12:40", "end": "13:30" },
+        { "number": 6, "start": "13:30", "end": "14:20" },
+        { "number": 7, "start": "14:30", "end": "15:20" }
+      ],
+      "breaks": [
+        { "name": "Morning break", "start": "10:10", "end": "10:30", "type": "short" },
+        { "name": "Lunch break", "start": "12:10", "end": "12:40", "type": "lunch" },
+        { "name": "Passing break", "start": "14:20", "end": "14:30", "type": "short" }
+      ]
+    },
+    "friday": {
+      "periods": [
+        { "number": 1, "start": "08:30", "end": "09:20" },
+        { "number": 2, "start": "09:20", "end": "10:10" },
+        { "number": 3, "start": "10:30", "end": "11:20" },
+        { "number": 4, "start": "11:20", "end": "12:10" },
+        { "number": 5, "start": "12:40", "end": "13:30" },
+        { "number": 6, "start": "13:30", "end": "14:20" },
+        { "number": 7, "start": "14:30", "end": "15:20" }
+      ],
+      "breaks": [
+        { "name": "Morning break", "start": "10:10", "end": "10:30", "type": "short" },
+        { "name": "Lunch break", "start": "12:10", "end": "12:40", "type": "lunch" },
+        { "name": "Passing break", "start": "14:20", "end": "14:30", "type": "short" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "id": "demo-seven-period-day",
+  "name": "Demo: seven-period day",
+  "description": "Fictional demo data for checking a seven-period day with two breaks.",
+  "author": {
+    "name": "KURO mock data"
+  },
+  "provenance": {
+    "origin": "community",
+    "verification": "unverified",
+    "note": "Fictional test schedule. It does not represent a real school."
+  },
+  "settings": {
+    "defaultLessonDuration": 45,
+    "schoolStart": "08:15",
+    "schoolEnd": "14:45"
+  },
+  "weekdays": {
+    "monday": {
+      "periods": [
+        { "number": 1, "start": "08:15", "end": "09:00" },
+        { "number": 2, "start": "09:00", "end": "09:45" },
+        { "number": 3, "start": "10:05", "end": "10:50" },
+        { "number": 4, "start": "10:50", "end": "11:35" },
+        { "number": 5, "start": "12:15", "end": "13:00" },
+        { "number": 6, "start": "13:00", "end": "13:45" },
+        { "number": 7, "start": "14:00", "end": "14:45" }
+      ],
+      "breaks": [
+        { "name": "Morning break", "start": "09:45", "end": "10:05", "type": "short" },
+        { "name": "Lunch break", "start": "11:35", "end": "12:15", "type": "lunch" },
+        { "name": "Afternoon break", "start": "13:45", "end": "14:00", "type": "short" }
+      ]
+    },
+    "tuesday": {
+      "periods": [
+        { "number": 1, "start": "08:15", "end": "09:00" },
+        { "number": 2, "start": "09:00", "end": "09:45" },
+        { "number": 3, "start": "10:05", "end": "10:50" },
+        { "number": 4, "start": "10:50", "end": "11:35" },
+        { "number": 5, "start": "12:15", "end": "13:00" },
+        { "number": 6, "start": "13:00", "end": "13:45" },
+        { "number": 7, "start": "14:00", "end": "14:45" }
+      ],
+      "breaks": [
+        { "name": "Morning break", "start": "09:45", "end": "10:05", "type": "short" },
+        { "name": "Lunch break", "start": "11:35", "end": "12:15", "type": "lunch" },
+        { "name": "Afternoon break", "start": "13:45", "end": "14:00", "type": "short" }
+      ]
+    },
+    "wednesday": {
+      "periods": [
+        { "number": 1, "start": "08:15", "end": "09:00" },
+        { "number": 2, "start": "09:00", "end": "09:45" },
+        { "number": 3, "start": "10:05", "end": "10:50" },
+        { "number": 4, "start": "10:50", "end": "11:35" },
+        { "number": 5, "start": "12:15", "end": "13:00" },
+        { "number": 6, "start": "13:00", "end": "13:45" },
+        { "number": 7, "start": "14:00", "end": "14:45" }
+      ],
+      "breaks": [
+        { "name": "Morning break", "start": "09:45", "end": "10:05", "type": "short" },
+        { "name": "Lunch break", "start": "11:35", "end": "12:15", "type": "lunch" },
+        { "name": "Afternoon break", "start": "13:45", "end": "14:00", "type": "short" }
+      ]
+    },
+    "thursday": {
+      "periods": [
+        { "number": 1, "start": "08:15", "end": "09:00" },
+        { "number": 2, "start": "09:00", "end": "09:45" },
+        { "number": 3, "start": "10:05", "end": "10:50" },
+        { "number": 4, "start": "10:50", "end": "11:35" },
+        { "number": 5, "start": "12:15", "end": "13:00" },
+        { "number": 6, "start": "13:00", "end": "13:45" },
+        { "number": 7, "start": "14:00", "end": "14:45" }
+      ],
+      "breaks": [
+        { "name": "Morning break", "start": "09:45", "end": "10:05", "type": "short" },
+        { "name": "Lunch break", "start": "11:35", "end": "12:15", "type": "lunch" },
+        { "name": "Afternoon break", "start": "13:45", "end": "14:00", "type": "short" }
+      ]
+    },
+    "friday": {
+      "periods": [
+        { "number": 1, "start": "08:15", "end": "09:00" },
+        { "number": 2, "start": "09:00", "end": "09:45" },
+        { "number": 3, "start": "10:05", "end": "10:50" },
+        { "number": 4, "start": "10:50", "end": "11:35" },
+        { "number": 5, "start": "12:15", "end": "13:00" },
+        { "number": 6, "start": "13:00", "end": "13:45" },
+        { "number": 7, "start": "14:00", "end": "14:45" }
+      ],
+      "breaks": [
+        { "name": "Morning break", "start": "09:45", "end": "10:05", "type": "short" },
+        { "name": "Lunch break", "start": "11:35", "end": "12:15", "type": "lunch" },
+        { "name": "Afternoon break", "start": "13:45", "end": "14:00", "type": "short" }
+      ]
+    }
+  }
+}
