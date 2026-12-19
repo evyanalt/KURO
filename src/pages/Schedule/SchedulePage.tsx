@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { LessonCard } from '../../components/schedule/LessonCard'
-import { useSchedule, useScheduleRange } from '../../hooks/useSchedule'
+import { useScheduleRange } from '../../hooks/useSchedule'
 import { useCommunityScheduleProfiles } from '../../hooks/useCommunityScheduleProfiles'
 import { formatTime } from '../../lib/formatting'
 import { getScheduleSnapshot } from '../../lib/scheduleSnapshot'
@@ -63,27 +63,24 @@ export function SchedulePage() {
   const [view, setView] = useState<'day' | 'week'>('day')
   const [now, setNow] = useState(() => new Date())
   const [refreshFailed, setRefreshFailed] = useState(false)
-  const {
-    data,
-    dataUpdatedAt,
-    isError,
-    isFetching,
-    isLoading,
-    refetch,
-  } = useSchedule(selectedDate)
-
   const selected = dateFromKey(selectedDate)
   const weekStart = startOfWeek(selected)
+  const weekEnd = new Date(weekStart)
+  weekEnd.setDate(weekEnd.getDate() + 6)
   const weekDates = Array.from({ length: 5 }, (_, index) => {
     const date = new Date(weekStart)
     date.setDate(date.getDate() + index)
     return toDateKey(date)
   })
-  const weekScheduleQuery = useScheduleRange(weekDates[0], weekDates[weekDates.length - 1])
+  const weekScheduleQuery = useScheduleRange(toDateKey(weekStart), toDateKey(weekEnd))
   const weekData = weekScheduleQuery.data
   const isWeekLoading = weekScheduleQuery.isLoading
   const isWeekError = weekScheduleQuery.isError
   const isWeekFetching = weekScheduleQuery.isFetching
+  const isLoading = isWeekLoading
+  const isError = isWeekError
+  const isFetching = isWeekFetching
+  const dataUpdatedAt = weekScheduleQuery.dataUpdatedAt
   const { customProfiles, selectedProfileId } = useScheduleProfiles()
   const communityProfilesQuery = useCommunityScheduleProfiles()
   const activeProfile: ScheduleProfile = [
@@ -95,6 +92,7 @@ export function SchedulePage() {
   const weekScheduleByDate = new Map(
     (weekScheduleQuery.data ?? []).map((day) => [day.date, day]),
   )
+  const data = weekScheduleByDate.get(selectedDate)
   const lessons = data?.lessons ?? []
   const positionedLessons = layOutOverlappingLessons(lessons)
   const isToday = selectedDate === toDateKey(new Date())
@@ -171,12 +169,10 @@ export function SchedulePage() {
   async function refreshCurrentView() {
     setRefreshFailed(false)
     try {
-      const startDate = view === 'week' ? weekDates[0] : selectedDate
-      const endDate = view === 'week' ? weekDates[weekDates.length - 1] : selectedDate
+      const startDate = toDateKey(weekStart)
+      const endDate = toDateKey(weekEnd)
       await getScheduleProvider(getActiveProviderId()).refresh?.(startDate, endDate)
-      const result = view === 'week'
-        ? await weekScheduleQuery.refetch()
-        : await refetch()
+      const result = await weekScheduleQuery.refetch()
       setRefreshFailed(result.isError)
     } catch {
       setRefreshFailed(true)
@@ -437,7 +433,7 @@ export function SchedulePage() {
             <div className="empty-state">
               <h3>{t('schedule.loadError')}</h3>
               <p>{t('schedule.loadErrorDetail')}</p>
-              <button type="button" onClick={() => void refetch()}>{t('schedule.tryAgain')}</button>
+              <button type="button" onClick={() => void weekScheduleQuery.refetch()}>{t('schedule.tryAgain')}</button>
             </div>
           ) : lessons.length === 0 ? (
             <div className="empty-state empty-state-calm">

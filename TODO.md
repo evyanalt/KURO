@@ -29,6 +29,7 @@
 - [x] Add a local gradebook with weighted overall and per-subject averages.
 - [ ] Add provider-synced homework and grade records.
 - [ ] Add school selector with uuid's so the user doesn't have to find it themselves.
+- [ ] Add html tags support in homework, since somtoday returns homework with tags like <p> and <strong>.
 
 ## Schedule Profiles
 
