@@ -19,10 +19,10 @@ export interface ScheduleWarning {
 
 export interface Lesson {
   id: string
-  period: number
-  subject: string
-  teacher: string
-  room: string
+  period?: number | null
+  subject?: string | null
+  teacher?: string | null
+  room?: string | null
   startTime: string
   endTime: string
   status: LessonStatus

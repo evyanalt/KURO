@@ -92,4 +92,17 @@ describe('Somtoday response parser', () => {
       completionSource: 'provider',
     })
   })
+
+  it('keeps homework completion unknown when the provider omits it', () => {
+    const homework = parseSomtodayHomework([
+      {
+        links: [{ id: 79 }],
+        inleverDatumTijd: '2026-12-22T00:00:00',
+        onderwerp: 'Read chapter 5',
+      },
+    ], 'somtoday-account', '2026-12-21', '2026-12-25')
+
+    expect(homework).toHaveLength(1)
+    expect(homework[0].completed).toBeNull()
+  })
 })

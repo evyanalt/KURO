@@ -215,9 +215,14 @@ export function parseSomtodayHomework(
       ?? ''
     const providerId = itemId(item) ?? itemId(assignment ?? {}) ?? `${dueDate}:${title}`
     const completionItems = array(nestedObject(item, 'additionalObjects', 'swigemaaktVinkjes')?.items)
+    const completionValues = completionItems
+      .map((entry) => object(entry)?.gemaakt)
+      .filter((value): value is boolean => typeof value === 'boolean')
     const made = typeof item.gemaakt === 'boolean'
       ? item.gemaakt
-      : completionItems.some((entry) => object(entry)?.gemaakt === true)
+      : completionValues.length > 0
+        ? completionValues.some(Boolean)
+        : null
     const dueTime = parseDateTime(
       item.inleverDatumTijd
       ?? item.datumTijd

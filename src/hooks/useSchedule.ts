@@ -1,11 +1,17 @@
 import { useQuery } from '@tanstack/react-query'
 import { getScheduleProvider } from '../providers/registry'
 import type { ScheduleProviderId } from '../providers/types'
+import { TimetableCache } from '../providers/cache'
 import { TimetableRepository } from '../providers/repository'
 import { getActiveProviderId } from '../providers/activeProvider'
+import { isAndroidNative } from '../providers/capacitor/SomtodayBridge'
 
 function getRepository(providerId: ScheduleProviderId) {
-  return new TimetableRepository(getScheduleProvider(providerId))
+  const provider = getScheduleProvider(providerId)
+  const cache = providerId === 'somtoday' && isAndroidNative()
+    ? new TimetableCache(null)
+    : undefined
+  return new TimetableRepository(provider, cache)
 }
 
 export function useSchedule(date: string, providerId: ScheduleProviderId = getActiveProviderId()) {

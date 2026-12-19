@@ -41,8 +41,8 @@ export class TimetableCache {
   private readonly storage?: CacheStorage
   private readonly config: CacheConfig
 
-  constructor(storage?: CacheStorage, config: Partial<CacheConfig> = {}) {
-    this.storage = getStorage(storage)
+  constructor(storage?: CacheStorage | null, config: Partial<CacheConfig> = {}) {
+    this.storage = storage === null ? undefined : getStorage(storage)
     this.config = { ...defaultConfig, ...config }
   }
 
@@ -88,16 +88,19 @@ export class TimetableCache {
   writeDay(snapshot: TimetableSnapshot, now = Date.now()) {
     if (!this.storage) return
     for (const day of snapshot.days) {
+      const freshness = day.freshness ?? 'fresh'
+      const lastSuccessfulUpdate =
+        day.lastSuccessfulUpdate ?? (freshness === 'fresh' ? new Date(now).toISOString() : snapshot.fetchedAt)
       const record: TimetableCacheRecord = {
         snapshot: {
           ...snapshot,
           startDate: day.date,
           endDate: day.date,
           days: [day],
-          fetchedAt: new Date(now).toISOString(),
+          fetchedAt: lastSuccessfulUpdate,
         },
-        freshness: 'fresh',
-        lastSuccessfulUpdate: new Date(now).toISOString(),
+        freshness,
+        lastSuccessfulUpdate,
       }
       this.storage.setItem(
         this.dayKey(snapshot.providerId, snapshot.accountId, day.date),

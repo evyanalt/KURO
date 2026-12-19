@@ -6,6 +6,7 @@ import { PreferencesProvider } from './providers/PreferencesProvider'
 import { ScheduleProfilesProvider } from './providers/ScheduleProfilesProvider'
 import { ThemeLibraryProvider } from './providers/ThemeLibraryProvider'
 import { SchoolworkProvider } from './providers/SchoolworkProvider'
+import { NativeRuntime, NativeSystemBars } from './providers/NativeRuntime'
 import App from './App'
 import './styles/index.css'
 
@@ -22,10 +23,12 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
       <PreferencesProvider>
+        <NativeSystemBars />
         <ScheduleProfilesProvider>
           <ThemeLibraryProvider>
             <SchoolworkProvider>
               <BrowserRouter>
+                <NativeRuntime />
                 <App />
               </BrowserRouter>
             </SchoolworkProvider>

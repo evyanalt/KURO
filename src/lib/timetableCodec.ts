@@ -12,9 +12,12 @@ function isString(value: unknown): value is string {
 function isLesson(value: unknown): value is Lesson {
   if (!isRecord(value)) return false
   return isString(value.id)
-    && isString(value.subject)
     && isString(value.startTime)
     && isString(value.endTime)
+    && (value.period === undefined || value.period === null || typeof value.period === 'number')
+    && (value.subject === undefined || value.subject === null || isString(value.subject))
+    && (value.teacher === undefined || value.teacher === null || isString(value.teacher))
+    && (value.room === undefined || value.room === null || isString(value.room))
     && ['scheduled', 'changed', 'cancelled', 'added', 'moved'].includes(String(value.status))
 }
 
@@ -60,7 +63,7 @@ function isHomeworkAssignment(value: unknown): value is HomeworkAssignment {
     && isString(value.providerId)
     && isString(value.accountId)
     && isString(value.title)
-    && typeof value.completed === 'boolean'
+    && (value.completed === undefined || value.completed === null || typeof value.completed === 'boolean')
     && ['provider', 'local'].includes(String(value.completionSource))
     && isString(value.updatedAt)
 }

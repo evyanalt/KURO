@@ -75,19 +75,19 @@ export class TimetableRepository {
       const now = new Date().toISOString()
       const day: ScheduleDay = {
         ...result.data,
-        freshness: 'fresh',
-        lastSuccessfulUpdate: now,
+        freshness: result.data.freshness ?? 'fresh',
+        lastSuccessfulUpdate: result.data.lastSuccessfulUpdate ?? now,
         providerId: this.provider.id,
       }
       const snapshot = this.createSnapshot(date, date, [day], now)
       this.cache.writeDay(snapshot)
       return {
         data: day,
-        freshness: 'fresh',
-        lastSuccessfulUpdate: now,
+        freshness: day.freshness ?? 'fresh',
+        lastSuccessfulUpdate: day.lastSuccessfulUpdate,
         warnings: day.warnings ?? [],
         partial: day.partial ?? false,
-        source: 'network',
+        source: day.freshness === 'stale' ? 'cache' : 'network',
       }
     }
     return this.failedDayResult(date, result.error)
@@ -123,19 +123,24 @@ export class TimetableRepository {
         const now = new Date().toISOString()
         const days = result.data.map((day) => ({
           ...day,
-          freshness: 'fresh' as const,
-          lastSuccessfulUpdate: now,
+          freshness: day.freshness ?? 'fresh',
+          lastSuccessfulUpdate: day.lastSuccessfulUpdate ?? now,
           providerId: this.provider.id,
         }))
         const snapshot = this.createSnapshot(startDate, endDate, days, now)
         this.cache.writeDay(snapshot)
+        const freshness = days.some((day) => day.freshness === 'stale') ? 'stale' : 'fresh'
         return {
           data: days,
-          freshness: 'fresh',
-          lastSuccessfulUpdate: now,
+          freshness,
+          lastSuccessfulUpdate: days
+            .map((day) => day.lastSuccessfulUpdate)
+            .filter((value): value is string => Boolean(value))
+            .sort()
+            .at(-1),
           warnings: mergeWarnings(days.flatMap((day) => day.warnings ?? [])),
           partial: days.some((day) => day.partial),
-          source: 'network',
+          source: freshness === 'stale' ? 'cache' : 'network',
         }
       }
       return this.failedRangeResult(startDate, endDate, result.error)
@@ -217,13 +222,18 @@ export class TimetableRepository {
       await this.provider.getHomeworkRange(startDate, endDate)
     if (result.ok) {
       this.cache.writeHomework(result.data)
+      const fetchedAt = Date.parse(result.data.fetchedAt)
+      const freshness: TimetableFreshness =
+        Number.isFinite(fetchedAt) && Date.now() - fetchedAt < 5 * 60 * 1000
+          ? 'fresh'
+          : 'stale'
       return {
         data: result.data,
-        freshness: 'fresh',
+        freshness,
         lastSuccessfulUpdate: result.data.fetchedAt,
         warnings: result.data.warnings,
         partial: result.data.completeness === 'partial',
-        source: 'network',
+        source: freshness === 'stale' ? 'cache' : 'network',
       }
     }
     const cached = this.cache.readHomework(

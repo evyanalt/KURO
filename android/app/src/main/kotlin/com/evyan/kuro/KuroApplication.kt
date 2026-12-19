@@ -7,8 +7,13 @@ import com.evyan.kuro.androiddata.EncryptedSomtodayCredentialStore
 import com.evyan.kuro.androiddata.KuroRepository
 import com.evyan.kuro.somtoday.AndroidHttpTransport
 import com.evyan.kuro.somtoday.SomtodayApi
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 class KuroApplication : Application(), Configuration.Provider {
+    val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     lateinit var credentials: EncryptedSomtodayCredentialStore
         private set
     lateinit var snapshots: AndroidSnapshotStore

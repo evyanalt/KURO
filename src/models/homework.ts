@@ -12,7 +12,7 @@ export interface HomeworkAssignment {
   createdAt?: string
   dueAt?: string
   dueDate?: string
-  completed: boolean
+  completed?: boolean | null
   completionSource: 'provider' | 'local'
   updatedAt: string
 }

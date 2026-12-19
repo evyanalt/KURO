@@ -28,6 +28,7 @@
 - [x] Add local-first homework tracking with due dates, completion, and notes.
 - [x] Add a local gradebook with weighted overall and per-subject averages.
 - [ ] Add provider-synced homework and grade records.
+- [ ] Add school selector with uuid's so the user doesn't have to find it themselves.
 
 ## Schedule Profiles
 

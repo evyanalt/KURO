@@ -1,7 +1,12 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { BookOpenCheck, Check, Circle, Plus, Trash2 } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { BookOpenCheck, Check, Circle, Plus, RefreshCw, Trash2 } from 'lucide-react'
 import { usePreferences } from '../../providers/PreferencesProvider'
 import { useSchoolwork } from '../../providers/SchoolworkProvider'
+import {
+  getNativeHomeworkResource,
+} from '../../providers/capacitor/nativeSomtodayProvider'
+import { isAndroidNative, somtodayBridge } from '../../providers/capacitor/SomtodayBridge'
 
 type HomeworkFilter = 'open' | 'completed'
 
@@ -19,7 +24,26 @@ export function HomeworkPage() {
   const [dueDate, setDueDate] = useState(todayKey)
   const [description, setDescription] = useState('')
   const [formError, setFormError] = useState('')
+  const [homeworkRefreshError, setHomeworkRefreshError] = useState('')
   const nowKey = todayKey()
+  const nativeAndroid = isAndroidNative()
+  const connectionQuery = useQuery({
+    queryKey: ['native-connection'],
+    queryFn: () => somtodayBridge.getStatus(),
+    enabled: nativeAndroid,
+  })
+  const rangeEnd = new Date()
+  rangeEnd.setDate(rangeEnd.getDate() + 21)
+  const rangeEndKey = [
+    rangeEnd.getFullYear(),
+    String(rangeEnd.getMonth() + 1).padStart(2, '0'),
+    String(rangeEnd.getDate()).padStart(2, '0'),
+  ].join('-')
+  const nativeHomeworkQuery = useQuery({
+    queryKey: ['native-homework', nowKey],
+    queryFn: () => getNativeHomeworkResource(nowKey, rangeEndKey),
+    enabled: nativeAndroid && Boolean(connectionQuery.data?.connected),
+  })
   const openCount = homework.filter((assignment) => !assignment.completed).length
   const overdueCount = homework.filter((assignment) => !assignment.completed && assignment.dueDate < nowKey).length
   const filteredHomework = useMemo(() => homework
@@ -42,6 +66,17 @@ export function HomeworkPage() {
 
   function formatDate(value: string) {
     return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(`${value}T12:00:00`))
+  }
+
+  async function refreshNativeHomework() {
+    setHomeworkRefreshError('')
+    try {
+      const result = await somtodayBridge.refresh({ startDate: nowKey, endDate: rangeEndKey })
+      setHomeworkRefreshError(result.homework.error ?? '')
+      await nativeHomeworkQuery.refetch()
+    } catch (error) {
+      setHomeworkRefreshError(error instanceof Error ? error.message : t('homework.providerLoadError'))
+    }
   }
 
   return (
@@ -67,6 +102,74 @@ export function HomeworkPage() {
       </div>
 
       {storageError && <p className="theme-library-error" role="alert">{t('schoolwork.storageError', { error: storageError })}</p>}
+
+      {nativeAndroid && connectionQuery.data?.connected && (
+        <section className="schoolwork-panel native-homework-panel">
+          <div className="schoolwork-panel-heading">
+            <div>
+              <h2>{t('homework.somtodayTitle')}</h2>
+              <p>{t('homework.somtodayHint')}</p>
+            </div>
+            <div className="native-homework-actions">
+              {nativeHomeworkQuery.data?.freshness === 'cached' && (
+                <span className="provider-status-badge">{t('schedule.staleDetail')}</span>
+              )}
+              <button
+                type="button"
+                onClick={() => void refreshNativeHomework()}
+                disabled={nativeHomeworkQuery.isFetching}
+                aria-label={t(nativeHomeworkQuery.isFetching ? 'schedule.refreshing' : 'schedule.refresh')}
+              >
+                <RefreshCw size={15} aria-hidden="true" />
+                <span>{t(nativeHomeworkQuery.isFetching ? 'schedule.refreshing' : 'schedule.refresh')}</span>
+              </button>
+            </div>
+          </div>
+          {nativeHomeworkQuery.isLoading ? (
+            <p role="status">{t('schedule.weekLoading')}</p>
+          ) : nativeHomeworkQuery.isError || !nativeHomeworkQuery.data?.snapshot ? (
+            <p className="schoolwork-form-error" role="alert">
+              {nativeHomeworkQuery.data?.error || homeworkRefreshError || t('homework.providerLoadError')}
+            </p>
+          ) : nativeHomeworkQuery.data.snapshot.assignments.length === 0 ? (
+            <div className="schoolwork-empty">
+              <BookOpenCheck size={22} aria-hidden="true" />
+              <p>{t('homework.empty.open')}</p>
+            </div>
+          ) : (
+            <ul className="schoolwork-list">
+              {nativeHomeworkQuery.data.snapshot.assignments.map((assignment) => {
+                const dueDate = assignment.dueDate ?? assignment.dueAt?.slice(0, 10)
+                return (
+                  <li className={`homework-item${assignment.completed === true ? ' homework-item-completed' : ''}`} key={assignment.id}>
+                    <span className="homework-check" aria-hidden="true">
+                      {assignment.completed === true
+                        ? <Check size={17} />
+                        : assignment.completed === false
+                          ? <Circle size={17} />
+                          : null}
+                    </span>
+                    <div className="homework-item-copy">
+                      <strong>{assignment.title}</strong>
+                      <span>
+                        {[assignment.subject, dueDate ? t('homework.due', { date: formatDate(dueDate) }) : t('homework.noDeadline')]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </span>
+                      {assignment.description && <p>{assignment.description}</p>}
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          {(homeworkRefreshError || nativeHomeworkQuery.data?.error) && nativeHomeworkQuery.data?.snapshot && (
+            <p className="schedule-refresh-status schedule-refresh-status-stale" role="status">
+              {homeworkRefreshError || nativeHomeworkQuery.data.error}
+            </p>
+          )}
+        </section>
+      )}
 
       <div className="schoolwork-layout">
         <section className="schoolwork-panel">

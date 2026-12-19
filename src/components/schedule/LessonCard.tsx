@@ -30,7 +30,7 @@ export function LessonCard({ lesson, profilePeriod, className }: LessonCardProps
     <article
       className={['lesson-card', `lesson-card-${lesson.status}`, className].filter(Boolean).join(' ')}
       aria-label={t('lesson.accessibleLabel', {
-        subject: lesson.subject,
+        subject: lesson.subject ?? t('lesson.unknownSubject'),
         startTime,
         endTime,
         status: t(statusKey),
@@ -43,13 +43,15 @@ export function LessonCard({ lesson, profilePeriod, className }: LessonCardProps
       </div>
       <div className="lesson-main">
         <div className="lesson-title-row">
-          <span>{profilePeriod?.name || t('lesson.period', { period: lesson.period })}</span>
+          <span>{profilePeriod?.name || (lesson.period == null
+            ? t('lesson.periodUnknown')
+            : t('lesson.period', { period: lesson.period }))}</span>
           <div className={`lesson-status status-${lesson.status}`}>{t(statusKey)}</div>
         </div>
-        <h3>{lesson.subject}</h3>
+        <h3>{lesson.subject ?? t('lesson.unknownSubject')}</h3>
         <div className="lesson-meta">
-          <span><UserRound size={15} aria-hidden="true" />{lesson.teacher}</span>
-          <span><MapPin size={15} aria-hidden="true" />{lesson.room}</span>
+          {lesson.teacher && <span><UserRound size={15} aria-hidden="true" />{lesson.teacher}</span>}
+          {lesson.room && <span><MapPin size={15} aria-hidden="true" />{lesson.room}</span>}
           <span><Clock3 size={15} aria-hidden="true" />{duration} {t('schedule.minutes')}</span>
         </div>
         {profilePeriod && hasProfileTimeConflict(profilePeriod, lesson.startTime, lesson.endTime) && (

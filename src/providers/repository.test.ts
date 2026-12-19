@@ -109,6 +109,31 @@ describe('timetable repository', () => {
     expect(result.error?.code).toBe('NETWORK')
   })
 
+  it('preserves provider cache freshness instead of marking stale data fresh', async () => {
+    const storage = new MemoryStorage()
+    const cache = new TimetableCache(storage)
+    const lastUpdate = new Date(Date.now() - 10 * 60 * 1000).toISOString()
+    const repository = new TimetableRepository(provider({
+      async getSchedule(date): Promise<ProviderResult<ScheduleDay>> {
+        return {
+          ok: true,
+          data: {
+            ...scheduleDay(date),
+            freshness: 'stale',
+            lastSuccessfulUpdate: lastUpdate,
+          },
+        }
+      },
+    }), cache)
+
+    const result = await repository.refreshDay('2026-12-21')
+
+    expect(result.freshness).toBe('stale')
+    expect(result.source).toBe('cache')
+    expect(result.lastSuccessfulUpdate).toBe(lastUpdate)
+    expect(repository.getCachedDay('2026-12-21').freshness).toBe('stale')
+  })
+
   it('reports partial timetable success separately from homework failure', async () => {
     const storage = new MemoryStorage()
     const cache = new TimetableCache(storage)

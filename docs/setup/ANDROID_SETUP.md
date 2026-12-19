@@ -2,19 +2,23 @@
 
 ## What is implemented
 
-The Android project is a native Kotlin/Compose application. It has three modules:
+The Android project uses the existing React/Vite application as its UI, bundled locally with Capacitor. Native Kotlin services handle Somtoday authentication, provider requests, secure storage, local snapshots, and background refresh. It has three modules:
 
 - `:core` defines the normalized timetable, lesson, homework, cache metadata, and provider result/error contracts. Dates and timestamps use `kotlinx-datetime` and serialize in ISO format.
 - `:somtoday` contains the platform-neutral Somtoday API adapter, pagination, response parsing, mapping, and provider errors. HTTP transport and token delivery are interfaces, not Android dependencies.
-- `:app` supplies the `HttpURLConnection` transport, AppAuth authorization-code flow, Android Keystore credential encryption, app-private snapshot cache, repository, Compose screens, and WorkManager refresh.
+- `:app` supplies the `HttpURLConnection` transport, AppAuth authorization-code flow, Android Keystore credential encryption, app-private snapshot cache, repository, WorkManager refresh, Capacitor `BridgeActivity`, and the `SomtodayBridge` plugin.
 
-The app can display timetable and homework snapshots, refresh them independently, keep the last successful snapshots when a refresh fails, and schedule a six-hour network-constrained background refresh. The manual and background refreshes currently cover today through the next 21 days. The local snapshot cache contains normalized data, not provider tokens.
+The web UI is shared between browser and Android. The Android package renders only bundled local Vite assets and does not require the hosted website. The bridge returns account status and normalized snapshots and accepts refresh/connect/disconnect requests; it never exposes access tokens, refresh tokens, authorization codes, or PKCE material to JavaScript.
+
+The app can display timetable and homework snapshots, refresh them independently, keep the last successful snapshots when a refresh fails, and schedule a six-hour network-constrained background refresh. Manual and background refreshes currently cover today through the next 21 days. The local snapshot cache contains normalized data, not provider tokens. Provider homework appears separately from local editable assignments and retains optional deadlines.
 
 ## Build and tests
 
-Install Android Studio with JDK 17 or newer and Android SDK Platform 35. From the repository root:
+Install Node.js/npm, Android Studio with JDK 21, and Android SDK Platform 35. From the repository root, build and sync the UI before Gradle:
 
 ```powershell
+npm install
+npm run android:sync
 cd android
 .\gradlew.bat :app:assembleDebug
 .\gradlew.bat :core:test :somtoday:test :app:testDebugUnitTest
@@ -22,17 +26,19 @@ cd android
 
 The debug APK is written under `app/build/outputs/apk/debug/`. Do not commit `local.properties`, which should contain only the local Android SDK path.
 
+For iterative UI work, use `npm run dev` in a browser. Android loads the packaged `dist/` output, so rerun `npm run android:sync` after web changes and rebuild the APK. `npm run android:open` opens the Android project in Android Studio.
+
 ## Somtoday connection: implementation versus verification
 
-The native flow is present, but a real account connection is **not verified**:
+The native flow has been reported working with a real account: sign-in, timetable retrieval, and homework retrieval were confirmed during development. Broader release verification is still needed:
 
 - Authorization uses the historical `somtoday-leerling-native` client ID, the documented Somtoday authorize/token endpoints, a random `state`, and PKCE S256.
 - AppAuth returns the authorization response to a non-exported in-app callback activity. The callback validates the saved, short-lived state, redirect, and issuer where supplied before exchanging the code.
 - The callback validator accepts only the historical redirect and the two documented SomWear-observed host/port variants; all variants still require the original saved OAuth request, matching state, and PKCE verifier.
-- The redirect currently requested is `somtoday://nl.topicus.somtoday.leerling/oauth/callback`. OIDC discovery confirms Somtoday's endpoints and S256 support; the authorization endpoint accepted this URI through the start of the sign-in flow. The post-login redirect and KURO's authorization to use this client/redirect have not been verified with an account.
+- The redirect currently requested is `somtoday://nl.topicus.somtoday.leerling/oauth/callback`. The working account flow demonstrates that the current user's sign-in and callback path work; it does not independently establish a public registration guarantee for all users or environments.
 - School discovery is not implemented. The first screen asks for a school name and tenant UUID; do not treat this as a user-friendly or validated school-selection flow.
 
-Do not treat the login button as evidence of a working production integration. Before release, verify the client/redirect registration and complete a real-device login, token exchange, refresh, and logout with an authorized test account. If Somtoday rejects the redirect or client, obtain a supported KURO callback/client registration rather than substituting another URI or weakening validation.
+Before release, repeat real-device login, token exchange, refresh, and logout tests with an authorized test account and verify the client/redirect registration conditions. If Somtoday rejects the redirect or client in another environment, obtain a supported KURO callback/client registration rather than substituting another URI or weakening validation.
 
 If a login attempt fails, the app identifies the stage (authorization, callback validation, token exchange, or secure credential storage) and may show a sanitized OAuth error code. It never displays or logs the authorization code, access token, refresh token, or raw OAuth error description. Share only the stage and code when reporting a failure.
 
@@ -43,10 +49,13 @@ If a login attempt fails, the app identifies the stage (authorization, callback 
 - Timetable and homework snapshots are kept separately in app-private storage. A failure in one request does not discard success from the other. On refresh failure, the last saved snapshot remains visible and is marked as cached.
 - Logout removes the credential and that account's local snapshots.
 - The timetable cache is app-private but is not encrypted. Cloud synchronization, Wear OS delivery, widgets, notifications, and multi-account management are not included.
+- `SomtodayBridge` is the only web-to-native service boundary. Its actions are `getStatus`, `getPendingLoginError`, `getTimetableRange`, `getHomeworkRange`, `refresh`, `startConnect`, `disconnect`, and `setSystemBars`. Inputs are date ranges, school UUID/name, or theme colors; no token-bearing values are accepted from JavaScript.
+- The native provider adapter is selected only when Capacitor reports Android. Standard browser builds keep the existing mock and web-provider behavior.
 
 ## Known gaps
 
-- Complete real-account OAuth/callback verification and token lifecycle testing.
+- Complete repeatable real-device OAuth/callback and token lifecycle testing across supported Android versions.
+- Test the shared UI on devices, including system bars, safe areas, route back behavior, refresh, resume, authentication return, and offline rendering.
 - Replace manual tenant UUID entry with verified Somtoday school discovery.
 - Validate the Kotlin response mappings and pagination against sanitized responses from an authorized account or authoritative API material.
 - Add Android storage/repository instrumentation tests and device-level offline/login tests.

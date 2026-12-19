@@ -1,0 +1,161 @@
+import { useEffect } from 'react'
+import { App } from '@capacitor/app'
+import { Browser } from '@capacitor/browser'
+import { useQueryClient } from '@tanstack/react-query'
+import {
+  isAndroidNative,
+  somtodayBridge,
+} from './capacitor/SomtodayBridge'
+import {
+  getActiveProviderId,
+  hasActiveProviderSelection,
+  setActiveProviderId,
+} from './activeProvider'
+
+function dateKey(date: Date) {
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0'),
+  ].join('-')
+}
+
+function refreshRange() {
+  const start = new Date()
+  const end = new Date(start)
+  end.setDate(end.getDate() + 21)
+  return { startDate: dateKey(start), endDate: dateKey(end) }
+}
+
+export function NativeRuntime() {
+  const queryClient = useQueryClient()
+
+  useEffect(() => {
+    if (!isAndroidNative()) return
+    let active = true
+
+    async function synchronize() {
+      try {
+        const loginResult = await somtodayBridge.getPendingLoginError()
+        if (loginResult.message) {
+          queryClient.setQueryData<string | null>(['native-login-result'], loginResult.message)
+        }
+        const status = await somtodayBridge.getStatus()
+        if (status.connected && !loginResult.message) {
+          queryClient.setQueryData<string | null>(['native-login-result'], null)
+        }
+        if (!active || !status.connected) return
+        if (!hasActiveProviderSelection()) setActiveProviderId('somtoday')
+        await somtodayBridge.refresh(refreshRange())
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ['schedule'] }),
+          queryClient.invalidateQueries({ queryKey: ['schedule-range'] }),
+          queryClient.invalidateQueries({ queryKey: ['native-homework'] }),
+        ])
+      } catch (error) {
+        console.warn('KURO could not synchronize native Somtoday data.', error)
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ['schedule'] }),
+          queryClient.invalidateQueries({ queryKey: ['schedule-range'] }),
+          queryClient.invalidateQueries({ queryKey: ['native-homework'] }),
+        ])
+      }
+    }
+
+    const appStateListener = App.addListener('appStateChange', ({ isActive }) => {
+      if (isActive) void synchronize()
+    })
+    const dataListener = somtodayBridge.addListener('dataUpdated', () => {
+      void Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['schedule'] }),
+        queryClient.invalidateQueries({ queryKey: ['schedule-range'] }),
+        queryClient.invalidateQueries({ queryKey: ['native-homework'] }),
+      ])
+    })
+    const connectionListener = somtodayBridge.addListener('connectionChanged', (event) => {
+      void queryClient.invalidateQueries({ queryKey: ['native-connection'] })
+      const disconnected = typeof event === 'object'
+        && event !== null
+        && 'connected' in event
+        && event.connected === false
+      if (disconnected) {
+        queryClient.removeQueries({ queryKey: ['schedule'] })
+        queryClient.removeQueries({ queryKey: ['schedule-range'] })
+        queryClient.removeQueries({ queryKey: ['native-homework'] })
+        if (getActiveProviderId() === 'somtoday') setActiveProviderId('mock')
+      }
+      void synchronize()
+    })
+    const returnListener = async () => {
+      void queryClient.invalidateQueries({ queryKey: ['native-connection'] })
+      try {
+        const status = await somtodayBridge.getStatus()
+        if (status.connected) setActiveProviderId('somtoday')
+      } catch (error) {
+        console.warn('KURO could not read the Somtoday connection state.', error)
+      }
+      void synchronize()
+    }
+    const backListener = App.addListener('backButton', () => {
+      const historyIndex = (window.history.state as { idx?: number } | null)?.idx
+      if (typeof historyIndex === 'number' && historyIndex > 0) window.history.back()
+      else void App.exitApp()
+    })
+    const externalLinkListener = (event: MouseEvent) => {
+      const target = event.target
+      if (!(target instanceof Element)) return
+      const anchor = target.closest<HTMLAnchorElement>('a[href]')
+      if (!anchor) return
+      const url = new URL(anchor.href, window.location.href)
+      if (!['http:', 'https:'].includes(url.protocol) || url.origin === window.location.origin) return
+      event.preventDefault()
+      void Browser.open({ url: url.href }).catch((error: unknown) => {
+        console.warn('KURO could not open the external link.', error)
+      })
+    }
+    window.addEventListener('kuro-native-return', returnListener)
+    document.addEventListener('click', externalLinkListener)
+    void synchronize()
+
+    return () => {
+      active = false
+      window.removeEventListener('kuro-native-return', returnListener)
+      document.removeEventListener('click', externalLinkListener)
+      void appStateListener.then((listener) => listener.remove())
+      void dataListener.then((listener) => listener.remove())
+      void connectionListener.then((listener) => listener.remove())
+      void backListener.then((listener) => listener.remove())
+    }
+  }, [queryClient])
+
+  return null
+}
+
+export function NativeSystemBars() {
+  useEffect(() => {
+    if (!isAndroidNative()) return
+    const root = document.documentElement
+    let frame = 0
+    const update = () => {
+      window.cancelAnimationFrame(frame)
+      frame = window.requestAnimationFrame(() => {
+        const color = getComputedStyle(root)
+          .getPropertyValue('--md-sys-color-surface-container-low')
+          .trim()
+        if (!/^#[\da-f]{6}$/i.test(color)) return
+        void somtodayBridge.setSystemBars({ color }).catch((error: unknown) => {
+          console.warn('KURO could not update Android system bars.', error)
+        })
+      })
+    }
+    const observer = new MutationObserver(update)
+    observer.observe(root, { attributes: true, attributeFilter: ['data-theme', 'style'] })
+    update()
+    return () => {
+      observer.disconnect()
+      window.cancelAnimationFrame(frame)
+    }
+  }, [])
+
+  return null
+}

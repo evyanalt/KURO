@@ -2,7 +2,7 @@
 
 ## Current web application
 
-The web application requires Node.js and npm. The repository has been inspected on Windows, but Node/npm was not available on the current PATH during Phase 0.
+The web application requires Node.js and npm.
 
 From the repository root:
 
@@ -40,16 +40,16 @@ The Vite entry point is `index.html`; React starts in `src/main.tsx`.
 - TanStack Query 5.
 - Lucide React.
 
-The package scripts only cover development, build, and preview. No test or lint script currently exists.
+The package scripts cover development, build, preview, Vitest tests, and Capacitor Android asset synchronization. There is not currently a lint script.
 
 ## Native Android application
 
 The Android project is in `android/` and uses:
 
-- Android Studio, JDK 17 or newer, Kotlin, Jetpack Compose, and Android SDK Platform 35.
+- Android Studio, JDK 21, Kotlin, Capacitor, and Android SDK Platform 35.
 - The checked-in Gradle wrapper in `android/`.
 
-See [Android setup and status](ANDROID_SETUP.md) for build commands and the current Somtoday callback limitation. Wear OS is not present yet and should remain a separate native target.
+The Android app bundles the same React UI locally and bridges only normalized data and safe account actions to native Kotlin services. Run `npm run android:sync` before the Gradle build. See [Android setup and status](ANDROID_SETUP.md) for exact commands and the current Somtoday callback conditions. Wear OS is not present yet and should remain a separate native target.
 
 ## Environment and secrets
 
@@ -62,7 +62,7 @@ Never commit:
 - Personal schedule payloads.
 - Private theme account identifiers.
 
-The browser and native platforms have separate credential boundaries. The native app uses Android Keystore-backed encryption; browser Somtoday login remains disabled until its callback and secure credential boundary are verified. See [Somtoday setup](SOMTODAY_SETUP.md).
+The browser and native platforms have separate credential boundaries. The native app uses Android Keystore-backed encryption; browser Somtoday login remains disabled until its callback and secure credential boundary are verified. The native bridge never passes provider tokens to JavaScript. See [Somtoday setup](SOMTODAY_SETUP.md).
 
 ## Existing assets
 

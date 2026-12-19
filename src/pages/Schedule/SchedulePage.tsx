@@ -25,6 +25,8 @@ import {
 import { getConnectedLessonEdges, layOutOverlappingLessons } from '../../lib/scheduleLayout'
 import { usePreferences } from '../../providers/PreferencesProvider'
 import { useScheduleProfiles } from '../../providers/ScheduleProfilesProvider'
+import { getActiveProviderId } from '../../providers/activeProvider'
+import { getScheduleProvider } from '../../providers/registry'
 import type { ScheduleProfile } from '../../models/scheduleProfile'
 
 function toDateKey(date: Date) {
@@ -60,6 +62,7 @@ export function SchedulePage() {
   const [selectedDate, setSelectedDate] = useState(() => toDateKey(new Date()))
   const [view, setView] = useState<'day' | 'week'>('day')
   const [now, setNow] = useState(() => new Date())
+  const [refreshFailed, setRefreshFailed] = useState(false)
   const {
     data,
     dataUpdatedAt,
@@ -107,10 +110,16 @@ export function SchedulePage() {
     if (!snapshot) return ''
     if (snapshot.kind === 'lesson') {
       const current = snapshot.currentLessons[0]
-      const period = findProfilePeriod(dayProfile, current.period)
+      const period = current.period == null
+        ? undefined
+        : findProfilePeriod(dayProfile, current.period)
       return t('schedule.pulseLesson', {
-        subject: snapshot.currentLessons.map((lesson) => lesson.subject).join(', '),
-        period: period?.name || t('lesson.period', { period: current.period }),
+        subject: snapshot.currentLessons.map((lesson) =>
+          lesson.subject ?? t('lesson.unknownSubject'),
+        ).join(', '),
+        period: period?.name || (current.period == null
+          ? t('lesson.periodUnknown')
+          : t('lesson.period', { period: current.period })),
       })
     }
     if (snapshot.kind === 'break') {
@@ -119,7 +128,7 @@ export function SchedulePage() {
     if (snapshot.kind === 'upcoming' || snapshot.kind === 'between') {
       if (snapshot.nextLesson) {
         return t('schedule.pulseNextLesson', {
-          subject: snapshot.nextLesson.subject,
+          subject: snapshot.nextLesson.subject ?? t('lesson.unknownSubject'),
           minutes: snapshot.minutesUntilNextLesson ?? 0,
         })
       }
@@ -159,6 +168,21 @@ export function SchedulePage() {
     setSelectedDate(toDateKey(next))
   }
 
+  async function refreshCurrentView() {
+    setRefreshFailed(false)
+    try {
+      const startDate = view === 'week' ? weekDates[0] : selectedDate
+      const endDate = view === 'week' ? weekDates[weekDates.length - 1] : selectedDate
+      await getScheduleProvider(getActiveProviderId()).refresh?.(startDate, endDate)
+      const result = view === 'week'
+        ? await weekScheduleQuery.refetch()
+        : await refetch()
+      setRefreshFailed(result.isError)
+    } catch {
+      setRefreshFailed(true)
+    }
+  }
+
   return (
     <section className={`schedule-page${view === 'week' ? ' schedule-page-week' : ''}`}>
       <header className="page-header">
@@ -196,6 +220,16 @@ export function SchedulePage() {
         </div>
 
         <div className="schedule-actions">
+          <button
+            className="today-button"
+            type="button"
+            onClick={() => void refreshCurrentView()}
+            disabled={isFetching || isWeekFetching}
+            aria-label={t(isFetching || isWeekFetching ? 'schedule.refreshing' : 'schedule.refresh')}
+          >
+            <RefreshCw size={15} aria-hidden="true" />
+            <span>{t(isFetching || isWeekFetching ? 'schedule.refreshing' : 'schedule.refresh')}</span>
+          </button>
           {!isToday && (
             <button className="today-button" type="button" onClick={() => setSelectedDate(toDateKey(new Date()))}>
               {t('schedule.goToToday')}
@@ -213,6 +247,12 @@ export function SchedulePage() {
           </div>
         </div>
       </div>
+
+      {refreshFailed && (
+        <p className="schedule-refresh-status schedule-refresh-status-stale" role="alert">
+          {t('schedule.loadErrorDetail')}
+        </p>
+      )}
 
       <section className="day-summary-card" aria-label={t('schedule.summaryToday')}>
         <div className="summary-icon"><Sparkles size={21} aria-hidden="true" /></div>
@@ -235,9 +275,14 @@ export function SchedulePage() {
                 ? t('schedule.refreshing')
                 : t('schedule.lastUpdated', { time: formatUpdatedTime(dataUpdatedAt, locale) })}
           </span>
-          {(isError || isCached) && <span>{t('schedule.staleDetail')}</span>}
+          {(isError || isCached) && (
+            <span>
+              {data?.warnings?.find((warning) => warning.code === 'STALE_DATA')?.message
+                ?? t('schedule.staleDetail')}
+            </span>
+          )}
           {(isError || isCached || isFetching) && (
-            <button type="button" onClick={() => void refetch()} disabled={isFetching}>
+            <button type="button" onClick={() => void refreshCurrentView()} disabled={isFetching}>
               <RefreshCw size={14} aria-hidden="true" />
               {t(isFetching ? 'schedule.refreshing' : 'schedule.refresh')}
             </button>
@@ -263,11 +308,17 @@ export function SchedulePage() {
                 : t('schedule.refreshing')}
           </span>
           {(isWeekError || weekIsCached || weekIsPartial) && weekData && (
-            <span>{weekIsPartial ? t('schedule.partialDetail') : t('schedule.staleDetail')}</span>
+            <span>
+              {weekIsPartial
+                ? t('schedule.partialDetail')
+                : weekData.flatMap((day) => day.warnings ?? [])
+                  .find((warning) => warning.code === 'STALE_DATA')?.message
+                  ?? t('schedule.staleDetail')}
+            </span>
           )}
           {isWeekError && !weekData && <span>{t('schedule.loadErrorDetail')}</span>}
           {(!isWeekLoading || weekData) && (
-            <button type="button" onClick={() => void weekScheduleQuery.refetch()} disabled={isWeekFetching}>
+            <button type="button" onClick={() => void refreshCurrentView()} disabled={isWeekFetching}>
               <RefreshCw size={14} aria-hidden="true" />
               {t(isWeekFetching ? 'schedule.refreshing' : 'schedule.refresh')}
             </button>
@@ -362,8 +413,8 @@ export function SchedulePage() {
                       }}
                     >
                       <span>{formatTime(lesson.startTime, locale)}</span>
-                      <strong>{lesson.subject}</strong>
-                      <small>{lesson.room}</small>
+                      <strong>{lesson.subject ?? t('lesson.unknownSubject')}</strong>
+                      {lesson.room && <small>{lesson.room}</small>}
                     </button>
                   )
                 })}
@@ -434,7 +485,9 @@ export function SchedulePage() {
                         return (
                           <LessonCard
                             lesson={lesson}
-                            profilePeriod={findProfilePeriod(dayProfile, lesson.period)}
+                            profilePeriod={lesson.period == null
+                              ? undefined
+                              : findProfilePeriod(dayProfile, lesson.period)}
                             className={connectedEdge}
                             key={lesson.id}
                           />

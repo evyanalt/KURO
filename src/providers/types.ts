@@ -34,6 +34,7 @@ export interface ScheduleProvider {
   getConnectionState?(): Promise<ConnectionState>
   connect?(): Promise<void>
   disconnect?(): Promise<void>
+  refresh?(startDate: string, endDate: string): Promise<void>
 }
 
 export type ProviderErrorCode =

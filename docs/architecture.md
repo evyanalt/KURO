@@ -5,7 +5,7 @@
 KURO is a cross-platform timetable ecosystem. The web, Android, and Wear OS applications are independent frontends connected by compatible data models and provider contracts, not by forced source sharing:
 
 - Web: React, TypeScript, Vite, React Router, TanStack Query, CSS variables.
-- Android: Kotlin, Jetpack Compose, Material 3, Android Glance for widgets.
+- Android: Kotlin provider/storage services with a Capacitor shell that bundles the shared React UI. Native widgets remain future work.
 - Wear OS: Kotlin, Wear Compose, Tiles, and a separately validated watch-face implementation.
 
 The repository contains a mature web prototype and the first native Android foundation. Wear OS remains deferred. Web and Android keep platform-appropriate code while aligning normalized JSON contracts; the Kotlin modules are not a Kotlin Multiplatform rewrite of the TypeScript web application.
@@ -38,20 +38,22 @@ The Android project is under `android/`:
 
 - `android/core/`: normalized Kotlin models, serialization, and provider contracts.
 - `android/somtoday/`: platform-neutral Somtoday API client and parser.
-- `android/app/`: Compose UI, Android HTTP transport, OAuth callback, secure credential storage, local snapshot repository, and scheduled refresh.
+- `android/app/`: Capacitor host, Android HTTP transport, OAuth callback, secure credential storage, local snapshot repository, and scheduled refresh.
+- `android/app/src/main/kotlin/com/evyan/kuro/nativebridge/`: narrow Capacitor bridge for normalized snapshots and safe account actions.
+- `capacitor.config.ts`: local Vite asset directory and Android app identity.
 
 The future monorepo may add `apps/`, `packages/`, and `providers/` boundaries, but it should not duplicate TypeScript or Kotlin just to mirror a conceptual diagram.
 
 ## Web runtime
 
-`index.html` mounts the Vite application. `src/main.tsx` creates the TanStack Query client, preferences provider, and browser router.
+`index.html` mounts the Vite application. `src/main.tsx` creates the TanStack Query client, preferences provider, native lifecycle integration, and browser router. The same build is bundled locally in the Android APK; the browser continues to run independently.
 
-Routes are:
+Routes include:
 
-- `/schedule`: one-day timetable prototype.
-- `/themes`: theme page placeholder.
-- `/settings`: language and light/dark appearance.
-- `/login`: account/provider linking placeholder.
+- `/schedule`: day and week timetable views.
+- `/homework` and `/grades`: local schoolwork tools, with native Somtoday homework displayed separately on Android.
+- `/themes` and `/settings`: theme and preference workflows.
+- `/login`: provider selection and native Android Somtoday account connection.
 
 The shared layout owns desktop sidebar and mobile bottom navigation.
 
@@ -125,13 +127,22 @@ Linking codes and access tokens must never be logged. Provider credentials requi
 
 ## Android implementation
 
-The Android modules keep provider logic independent of platform UI and storage:
+The Android modules keep provider logic independent of UI and storage:
 
 - `:core` owns the Kotlin representation of lessons, timetable/homework snapshots, provider results, and errors. ISO dates and instants are tested through the versioned snapshot codec.
 - `:somtoday` implements the provider contract using a suspendable `SomtodayTransport` and `SomtodayTokenProvider`. It resolves the student, fetches timetable and homework independently, handles pagination/errors, and maps responses to the normalized core models.
-- `:app` implements HTTP using `HttpURLConnection`, authorization-code PKCE using AppAuth, AES-GCM encryption of refresh credentials with Android Keystore keys, and an app-private local snapshot cache. Access tokens remain in memory. The Compose screen displays normalized lessons and homework with cached/error states. WorkManager requests network-constrained refreshes every six hours.
+- `:app` implements HTTP using `HttpURLConnection`, authorization-code PKCE using AppAuth, AES-GCM encryption of refresh credentials with Android Keystore keys, an app-private local snapshot cache, and six-hour WorkManager refreshes. Access tokens remain in memory.
+- `MainActivity` hosts Capacitor locally. `SomtodayBridgePlugin` exposes connection status, normalized timetable/homework snapshots, refresh, connect/disconnect, safe callback errors, and system-bar color. It does not expose credentials or raw provider API payloads.
+- `src/providers/capacitor/nativeSomtodayProvider.ts` implements the existing TypeScript provider contract over that bridge only on Android. Browser selection remains on its existing provider registry path.
+- Android homework is rendered as a separate read-only Somtoday section; it does not get merged into the local editable homework list or receive fabricated deadlines.
 
-The first UI currently requires the user to enter a school tenant UUID. OIDC discovery confirms Somtoday's authorization/token endpoints and S256 support, but the historical custom redirect has only been checked through the start of the authorization flow. Neither callback registration nor post-login code exchange has been validated with a real account; this is a foundation, not a verified live connection.
+The native UI currently requires the user to enter a school tenant UUID. The user has confirmed a real account can sign in and retrieve timetable/homework through the native provider; callback registration conditions and wider device/environment coverage still need release verification.
+
+### Capacitor UI and security boundary
+
+`npm run android:sync` builds `dist/` and copies it into the Android app assets. No hosted website is needed at runtime. The Kotlin bridge uses the native repository and sends only status, cache metadata, and normalized snapshots; long-lived credentials and PKCE state remain in app-private Keystore-backed storage. The UI can request a school UUID/name for native sign-in, refresh a bounded date range, and disconnect. Links to external HTTP(S) pages use Android Custom Tabs. Android back navigation uses React Router history before exiting the app.
+
+Browser builds do not require a native plugin and continue to use the normal browser router and existing web provider behavior.
 
 The Android model implementation is separate Kotlin code, not shared compiled code with TypeScript. Both sides use the same normalized concepts and ISO serialization; fixture/schema parity should be strengthened before adding another live native provider.
 

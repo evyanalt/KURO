@@ -28,6 +28,7 @@ Create a production build with `npm run build`, run `npm test` for the Vitest su
 - `src/providers/repository.ts` provides cache-first timetable and homework repositories.
 - `src/providers/cache.ts` stores normalized per-day and homework snapshots in browser local storage.
 - `src/providers/somtoday/` contains a platform-neutral Somtoday API, PKCE/auth helpers and response parser.
+- `src/providers/capacitor/` contains the Android-only bridge adapter; browser builds continue using the web provider and mock.
 - `src/lib/mockScheduleProvider.ts` supplies the schedule used by the app until integrations are implemented.
 - `src/styles/` holds the CSS-variable-based design system and responsive styles.
 - `media/` and `themes/` retain the existing brand and Somtoday theme assets.
@@ -36,23 +37,25 @@ See [docs/architecture.md](docs/architecture.md) for the initial schedule and pr
 
 ## Android app
 
-The native Android foundation lives in `android/`:
+Android uses the same React UI as the website, bundled locally in the APK through Capacitor. Native Kotlin services remain responsible for Somtoday OAuth, Keystore-backed credentials, API requests, caching, and background refresh:
 
 - `:core` contains Kotlin timetable/homework models and provider contracts.
 - `:somtoday` contains the platform-neutral Somtoday API adapter.
-- `:app` contains the Compose UI, Android transport, secure credential storage, local snapshot cache, and refresh scheduling.
+- `:app` contains the Capacitor host, a narrow JavaScript bridge, Android transport, secure credential storage, local snapshot cache, and refresh scheduling.
 
-The native sign-in path is implemented but not yet verified end-to-end with a real Somtoday account. School selection currently requires a tenant UUID. See [Android setup and status](docs/setup/ANDROID_SETUP.md) before attempting a connection.
+The bridge exposes account status and normalized timetable/homework snapshots, plus refresh, connection, and disconnection actions. Provider tokens and PKCE values never cross into JavaScript. School selection currently requires a tenant UUID. See [Android setup and status](docs/setup/ANDROID_SETUP.md).
 
-From the repository root on Windows:
+Build the bundled web assets and sync them into Android before building:
 
 ```powershell
+npm install
+npm run android:sync
 cd android
 .\gradlew.bat :app:assembleDebug
 .\gradlew.bat :core:test :somtoday:test :app:testDebugUnitTest
 ```
 
-See [Android setup and status](docs/setup/ANDROID_SETUP.md) for prerequisites and authentication limitations.
+The APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. `npm run android:sync` builds and copies the UI locally; the installed app does not depend on the public website. See [Android setup and status](docs/setup/ANDROID_SETUP.md) for prerequisites and the native/browser authentication boundary.
 
 ## Documentation
 

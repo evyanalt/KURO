@@ -1,0 +1,50 @@
+import { Capacitor, registerPlugin } from '@capacitor/core'
+import type { PluginListenerHandle } from '@capacitor/core'
+import type { HomeworkSnapshot } from '../../models/homework'
+import type { TimetableSnapshot } from '../../models/schedule'
+
+export interface NativeResource<T> {
+  snapshot?: T | null
+  freshness: 'fresh' | 'cached' | 'unavailable'
+  error?: string
+  lastSuccessfulUpdate?: string
+}
+
+export interface NativeConnectionStatus {
+  connected: boolean
+  schoolName?: string
+  providerId: 'somtoday'
+}
+
+interface SomtodayBridgePlugin {
+  getStatus(): Promise<NativeConnectionStatus>
+  getPendingLoginError(): Promise<{ message?: string }>
+  startConnect(options: { tenantUuid: string; schoolName?: string }): Promise<{ started: boolean }>
+  getTimetableRange(options: { startDate: string; endDate: string }): Promise<NativeResource<TimetableSnapshot>>
+  getHomeworkRange(options: { startDate: string; endDate: string }): Promise<NativeResource<HomeworkSnapshot>>
+  refresh(options: { startDate: string; endDate: string }): Promise<{
+    timetable: NativeResource<TimetableSnapshot>
+    homework: NativeResource<HomeworkSnapshot>
+  }>
+  disconnect(): Promise<{ connected: false }>
+  setSystemBars(options: { color: string }): Promise<void>
+  addListener(
+    eventName: 'dataUpdated' | 'connectionChanged',
+    listener: (event: unknown) => void,
+  ): Promise<PluginListenerHandle>
+}
+
+export const somtodayBridge = registerPlugin<SomtodayBridgePlugin>('SomtodayBridge')
+
+export function isAndroidNative(): boolean {
+  return Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android'
+}
+
+export function toTimetableFreshness(
+  freshness: NativeResource<unknown>['freshness'],
+): 'fresh' | 'stale' | 'unavailable' {
+  if (freshness === 'fresh') return 'fresh'
+  if (freshness === 'cached') return 'stale'
+  return 'unavailable'
+}
+

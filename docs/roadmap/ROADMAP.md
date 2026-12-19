@@ -163,20 +163,26 @@ This roadmap covers the web application, provider integrations, theme ecosystem,
 ## Phase 4 — Android application
 
 **Objectives**
-- Deliver a native Somtoday timetable/homework application, then expand to widgets and platform features.
+- Run the existing KURO web UI in Android while retaining native Somtoday authentication, storage, and synchronization; expand to widgets and platform features later.
 
 **Dependencies:** Normalized schema contracts and verified provider authentication.
 
 **Tasks**
-- [x] Scaffold Kotlin/Compose `:core`, `:somtoday`, and `:app` modules with a Gradle wrapper.
+- [x] Scaffold Kotlin `:core`, `:somtoday`, and `:app` modules with a Gradle wrapper.
 - [x] Add Kotlin normalized timetable/homework models, provider result/error contracts, and ISO snapshot serialization tests.
 - [x] Implement the platform-neutral Somtoday API adapter, student resolution, timetable/homework mapping, bounded pagination, and provider-level tests.
 - [x] Add Android authorization-code PKCE/state handling and Keystore-backed AES-GCM credential/pending-state storage.
-- [x] Add independent app-private timetable/homework snapshots, cached fallback, manual refresh, and a basic Dutch Compose timetable/homework UI.
+- [x] Add independent app-private timetable/homework snapshots, cached fallback, manual refresh, and six-hour WorkManager refresh.
 - [x] Schedule six-hour network-constrained background refreshes with WorkManager.
-- [ ] Verify Somtoday client/redirect registration and complete real-account OAuth, token-refresh, and logout tests on a device.
+- [x] Confirm real-account native sign-in and retrieval of timetable and homework during development.
+- [x] Bundle the existing React/Vite UI locally in the APK with Capacitor; the app does not depend on the hosted website.
+- [x] Replace the duplicate Compose screens with the shared responsive web UI.
+- [x] Add a narrow native bridge for status, normalized snapshots, refresh, connect/disconnect, and system-bar appearance without exposing credentials.
+- [x] Connect the shared timetable and read-only Somtoday homework views to native snapshots; retain the browser mock path.
+- [x] Add Android back handling, external-link routing, safe-area padding, and theme-aware system bars.
+- [ ] Repeat real-device OAuth/token-refresh/logout tests and verify callback registration conditions across supported environments.
 - [ ] Add verified Somtoday school discovery instead of requiring a manually entered tenant UUID.
-- [ ] Add instrumentation/device tests for credential storage, callback delivery, offline behavior, and refresh failures.
+- [ ] Add instrumentation/device tests and visual QA for device sizes, callback delivery, offline behavior, and refresh failures.
 - [ ] Add settings and notifications.
 - [ ] Add a toggle for Android system dynamic wallpaper colors on supported devices, with manual KURO seed-color fallback.
 - [ ] Implement lesson and timetable widgets.
@@ -185,7 +191,8 @@ This roadmap covers the web application, provider integrations, theme ecosystem,
 - [ ] Add widget previews and sharing.
 
 **Acceptance criteria**
-- A verified Somtoday account can connect, fetch timetable and homework, refresh, and view cached data offline.
+- The same browser UI runs from locally bundled assets on Android and independently in a normal browser.
+- A Somtoday account can connect, fetch timetable and homework, refresh, and view cached data offline.
 - Credentials use Keystore-backed storage.
 - Notifications respect permissions and deduplicate refreshes.
 - Configurable widgets update within Android limits.

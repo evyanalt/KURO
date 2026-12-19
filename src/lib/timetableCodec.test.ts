@@ -49,6 +49,33 @@ describe('timetable codec', () => {
       .toThrow('Unsupported or invalid timetable snapshot')
   })
 
+  it('accepts native lessons with unavailable optional subject and teacher fields', () => {
+    const snapshot: TimetableSnapshot = {
+      modelSchemaVersion: 1,
+      snapshotId: 'native-snapshot',
+      providerId: 'somtoday',
+      accountId: 'account-1',
+      startDate: '2026-12-21',
+      endDate: '2026-12-21',
+      fetchedAt: '2026-12-19T12:00:00.000Z',
+      revision: 'revision-1',
+      timezone: 'Europe/Amsterdam',
+      completeness: 'full',
+      warnings: [],
+      days: [{
+        date: '2026-12-21',
+        lessons: [{
+          id: 'lesson-1',
+          startTime: '09:20',
+          endTime: '10:10',
+          status: 'scheduled',
+        }],
+      }],
+    }
+
+    expect(deserializeTimetableSnapshot(serializeTimetableSnapshot(snapshot))).toEqual(snapshot)
+  })
+
   it('serializes homework with optional deadline fields', () => {
     const snapshot: HomeworkSnapshot = {
       modelSchemaVersion: 1,
