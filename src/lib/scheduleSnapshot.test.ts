@@ -50,7 +50,7 @@ describe('schedule snapshot', () => {
     const snapshot = getScheduleSnapshot(monday, [], new Date(2026, 11, 21, 10, 15))!
 
     expect(snapshot.kind).toBe('break')
-    expect(snapshot.currentBreakName).toBe('Morning break')
+    expect(snapshot.currentBreakName).toBe('Ochtendpauze')
     expect(snapshot.schoolEnd).toBe('14:15')
     expect(snapshot.schoolEndSource).toBe('profile')
   })

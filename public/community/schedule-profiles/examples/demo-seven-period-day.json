@@ -28,9 +28,9 @@
         { "number": 7, "start": "14:00", "end": "14:45" }
       ],
       "breaks": [
-        { "name": "Morning break", "start": "09:45", "end": "10:05", "type": "short" },
-        { "name": "Lunch break", "start": "11:35", "end": "12:15", "type": "lunch" },
-        { "name": "Afternoon break", "start": "13:45", "end": "14:00", "type": "short" }
+        { "name": "Ochtendpauze", "start": "09:45", "end": "10:05", "type": "short" },
+        { "name": "Lunchpauze", "start": "11:35", "end": "12:15", "type": "lunch" },
+        { "name": "Middagpauze", "start": "13:45", "end": "14:00", "type": "short" }
       ]
     },
     "tuesday": {
@@ -44,9 +44,9 @@
         { "number": 7, "start": "14:00", "end": "14:45" }
       ],
       "breaks": [
-        { "name": "Morning break", "start": "09:45", "end": "10:05", "type": "short" },
-        { "name": "Lunch break", "start": "11:35", "end": "12:15", "type": "lunch" },
-        { "name": "Afternoon break", "start": "13:45", "end": "14:00", "type": "short" }
+        { "name": "Ochtendpauze", "start": "09:45", "end": "10:05", "type": "short" },
+        { "name": "Lunchpauze", "start": "11:35", "end": "12:15", "type": "lunch" },
+        { "name": "Middagpauze", "start": "13:45", "end": "14:00", "type": "short" }
       ]
     },
     "wednesday": {
@@ -60,9 +60,9 @@
         { "number": 7, "start": "14:00", "end": "14:45" }
       ],
       "breaks": [
-        { "name": "Morning break", "start": "09:45", "end": "10:05", "type": "short" },
-        { "name": "Lunch break", "start": "11:35", "end": "12:15", "type": "lunch" },
-        { "name": "Afternoon break", "start": "13:45", "end": "14:00", "type": "short" }
+        { "name": "Ochtendpauze", "start": "09:45", "end": "10:05", "type": "short" },
+        { "name": "Lunchpauze", "start": "11:35", "end": "12:15", "type": "lunch" },
+        { "name": "Middagpauze", "start": "13:45", "end": "14:00", "type": "short" }
       ]
     },
     "thursday": {
@@ -76,9 +76,9 @@
         { "number": 7, "start": "14:00", "end": "14:45" }
       ],
       "breaks": [
-        { "name": "Morning break", "start": "09:45", "end": "10:05", "type": "short" },
-        { "name": "Lunch break", "start": "11:35", "end": "12:15", "type": "lunch" },
-        { "name": "Afternoon break", "start": "13:45", "end": "14:00", "type": "short" }
+        { "name": "Ochtendpauze", "start": "09:45", "end": "10:05", "type": "short" },
+        { "name": "Lunchpauze", "start": "11:35", "end": "12:15", "type": "lunch" },
+        { "name": "Middagpauze", "start": "13:45", "end": "14:00", "type": "short" }
       ]
     },
     "friday": {
@@ -92,9 +92,9 @@
         { "number": 7, "start": "14:00", "end": "14:45" }
       ],
       "breaks": [
-        { "name": "Morning break", "start": "09:45", "end": "10:05", "type": "short" },
-        { "name": "Lunch break", "start": "11:35", "end": "12:15", "type": "lunch" },
-        { "name": "Afternoon break", "start": "13:45", "end": "14:00", "type": "short" }
+        { "name": "Ochtendpauze", "start": "09:45", "end": "10:05", "type": "short" },
+        { "name": "Lunchpauze", "start": "11:35", "end": "12:15", "type": "lunch" },
+        { "name": "Middagpauze", "start": "13:45", "end": "14:00", "type": "short" }
       ]
     }
   }

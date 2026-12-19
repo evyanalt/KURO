@@ -28,9 +28,9 @@
         { "number": 7, "start": "14:30", "end": "15:20" }
       ],
       "breaks": [
-        { "name": "Morning break", "start": "10:10", "end": "10:30", "type": "short" },
-        { "name": "Lunch break", "start": "12:10", "end": "12:40", "type": "lunch" },
-        { "name": "Passing break", "start": "14:20", "end": "14:30", "type": "short" }
+        { "name": "Ochtendpauze", "start": "10:10", "end": "10:30", "type": "short" },
+        { "name": "Lunchpauze", "start": "12:10", "end": "12:40", "type": "lunch" },
+        { "name": "Wisselpauze", "start": "14:20", "end": "14:30", "type": "short" }
       ]
     },
     "tuesday": {
@@ -44,9 +44,9 @@
         { "number": 7, "start": "14:30", "end": "15:20" }
       ],
       "breaks": [
-        { "name": "Morning break", "start": "10:10", "end": "10:30", "type": "short" },
-        { "name": "Lunch break", "start": "12:10", "end": "12:40", "type": "lunch" },
-        { "name": "Passing break", "start": "14:20", "end": "14:30", "type": "short" }
+        { "name": "Ochtendpauze", "start": "10:10", "end": "10:30", "type": "short" },
+        { "name": "Lunchpauze", "start": "12:10", "end": "12:40", "type": "lunch" },
+        { "name": "Wisselpauze", "start": "14:20", "end": "14:30", "type": "short" }
       ]
     },
     "wednesday": {
@@ -57,7 +57,7 @@
         { "number": 4, "start": "11:00", "end": "11:45" }
       ],
       "breaks": [
-        { "name": "Short break", "start": "10:00", "end": "10:15", "type": "short" }
+        { "name": "Korte pauze", "start": "10:00", "end": "10:15", "type": "short" }
       ]
     },
     "thursday": {
@@ -71,9 +71,9 @@
         { "number": 7, "start": "14:30", "end": "15:20" }
       ],
       "breaks": [
-        { "name": "Morning break", "start": "10:10", "end": "10:30", "type": "short" },
-        { "name": "Lunch break", "start": "12:10", "end": "12:40", "type": "lunch" },
-        { "name": "Passing break", "start": "14:20", "end": "14:30", "type": "short" }
+        { "name": "Ochtendpauze", "start": "10:10", "end": "10:30", "type": "short" },
+        { "name": "Lunchpauze", "start": "12:10", "end": "12:40", "type": "lunch" },
+        { "name": "Wisselpauze", "start": "14:20", "end": "14:30", "type": "short" }
       ]
     },
     "friday": {
@@ -87,9 +87,9 @@
         { "number": 7, "start": "14:30", "end": "15:20" }
       ],
       "breaks": [
-        { "name": "Morning break", "start": "10:10", "end": "10:30", "type": "short" },
-        { "name": "Lunch break", "start": "12:10", "end": "12:40", "type": "lunch" },
-        { "name": "Passing break", "start": "14:20", "end": "14:30", "type": "short" }
+        { "name": "Ochtendpauze", "start": "10:10", "end": "10:30", "type": "short" },
+        { "name": "Lunchpauze", "start": "12:10", "end": "12:40", "type": "lunch" },
+        { "name": "Wisselpauze", "start": "14:20", "end": "14:30", "type": "short" }
       ]
     }
   }

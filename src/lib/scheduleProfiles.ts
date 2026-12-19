@@ -248,8 +248,8 @@ const genericPeriods: SchedulePeriod[] = [
 const genericDay: WeekdaySchedule = {
   periods: genericPeriods,
   breaks: [
-    { name: 'Morning break', start: '10:10', end: '10:25', type: 'short' },
-    { name: 'Lunch break', start: '12:05', end: '12:35', type: 'lunch' },
+    { name: 'Ochtendpauze', start: '10:10', end: '10:25', type: 'short' },
+    { name: 'Lunchpauze', start: '12:05', end: '12:35', type: 'lunch' },
   ],
 }
 
