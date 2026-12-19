@@ -1,22 +1,26 @@
 import { CalendarDays, Palette, Settings2 } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
+import type { TranslationKey } from '../../lib/translations'
+import { usePreferences } from '../../providers/PreferencesProvider'
 
-const navigation = [
-  { to: '/schedule', label: 'Schedule', icon: CalendarDays },
-  { to: '/themes', label: 'Themes', icon: Palette },
-  { to: '/settings', label: 'Settings', icon: Settings2 },
+const navigation: { to: string; label: TranslationKey; icon: typeof CalendarDays }[] = [
+  { to: '/schedule', label: 'nav.schedule', icon: CalendarDays },
+  { to: '/themes', label: 'nav.themes', icon: Palette },
+  { to: '/settings', label: 'nav.settings', icon: Settings2 },
 ]
 
 export function AppLayout() {
+  const { t } = usePreferences()
+
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <NavLink className="brand" to="/schedule" aria-label="KURO home">
+        <NavLink className="brand" to="/schedule" aria-label={t('app.home')}>
           <img src="/assets/kuro-logo.svg" alt="" className="brand-mark" />
           <span className="brand-name">KURO</span>
         </NavLink>
-        <div className="sidebar-label">YOUR SPACE</div>
-        <nav className="primary-nav" aria-label="Main navigation">
+        <div className="sidebar-label">{t('app.navGroup')}</div>
+        <nav className="primary-nav" aria-label={t('app.navigation')}>
           {navigation.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
@@ -25,31 +29,31 @@ export function AppLayout() {
                 `nav-link${isActive ? ' nav-link-active' : ''}`
               }
             >
-              <Icon size={20} strokeWidth={1.8} aria-hidden="true" />
-              <span>{label}</span>
+              <span className="nav-link-icon"><Icon size={19} strokeWidth={1.9} aria-hidden="true" /></span>
+              <span>{t(label)}</span>
             </NavLink>
           ))}
         </nav>
         <div className="sidebar-footer">
           <span className="connection-dot" />
-          <span>Ready for your day</span>
+          <span>{t('app.ready')}</span>
         </div>
       </aside>
 
       <div className="main-column">
         <header className="mobile-header">
-          <NavLink className="brand" to="/schedule" aria-label="KURO home">
+          <NavLink className="brand" to="/schedule" aria-label={t('app.home')}>
             <img src="/assets/kuro-logo.svg" alt="" className="brand-mark" />
             <span className="brand-name">KURO</span>
           </NavLink>
-          <span className="mobile-tagline">Your day, in focus</span>
+          <span className="mobile-tagline">{t('app.tagline')}</span>
         </header>
         <main className="main-content">
           <Outlet />
         </main>
       </div>
 
-      <nav className="mobile-nav" aria-label="Main navigation">
+      <nav className="mobile-nav" aria-label={t('app.navigation')}>
         {navigation.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
@@ -59,9 +63,9 @@ export function AppLayout() {
             }
           >
             <span className="mobile-nav-icon">
-              <Icon size={20} strokeWidth={1.8} aria-hidden="true" />
+              <Icon size={19} strokeWidth={1.9} aria-hidden="true" />
             </span>
-            <span>{label}</span>
+            <span>{t(label)}</span>
           </NavLink>
         ))}
       </nav>

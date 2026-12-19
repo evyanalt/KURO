@@ -10,4 +10,6 @@ The Vite entry point is the root `index.html`; React mounts from `src/main.tsx`.
 
 ## Styling
 
-`src/styles/index.css` defines theme tokens as CSS custom properties, with semantic roles for surfaces, text, accent and status colors, plus typography, spacing, and radii. Components use those roles so future themes can replace the token values without coupling schedule UI to one palette.
+`src/styles/index.css` defines light and dark Material-style color roles as CSS custom properties, alongside typography, spacing, and expressive radii. Components use semantic roles so future themes or generated colors can replace the palette without coupling schedule UI to one scheme.
+
+`src/lib/translations.ts` contains the Dutch and English UI strings. `PreferencesProvider` defaults to Dutch, persists language and theme choices in local storage, and updates the document locale and title. Provider-returned lesson data remains unchanged.
