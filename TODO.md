@@ -72,7 +72,10 @@
 - [x] Generate a full Material 3 light/dark scheme from the saved seed color and apply its semantic roles throughout the web app.
 - [x] Add manual and image-based KURO seed-color generation.
 - [x] Add KURO application-theme JSON import/export and light/dark CSS export.
+- [x] Import safe KURO Material 3 CSS variables into the theme builder.
 - [x] Save/import custom KURO themes persistently and list them separately from presets.
+- [x] Generate Somtoday Mod light/dark ZIP packages from the active KURO palette.
+- [x] Add Matugen templates, setup instructions, and separate AI prompts for KURO and Somtoday Mod themes.
 - [ ] Add standalone Somtoday Mod CSS import.
 - [ ] Add community theme contribution validation.
 - [x] Create the first web theme builder with generated and editable Material 3 colors, image backgrounds, previews, import/export, and apply-to-KURO.

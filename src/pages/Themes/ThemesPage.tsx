@@ -1,4 +1,4 @@
-import { ArrowUpRight, Check, FilePenLine, Palette, Sparkles, Trash2, Upload } from 'lucide-react'
+import { ArrowUpRight, BookOpen, Check, Download, ExternalLink, FilePenLine, Palette, Sparkles, Trash2, Upload } from 'lucide-react'
 import { useRef, useState, type ChangeEvent, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { parseThemeArchive } from '../../lib/themeConfig'
@@ -173,6 +173,44 @@ export function ThemesPage() {
             ))}
           </div>
         )}
+      </section>
+      <section className="theme-library-section theme-resources">
+        <header className="theme-library-section-heading">
+          <div><h2>{t('themes.resources.title')}</h2><p>{t('themes.resources.description')}</p></div>
+          <BookOpen size={20} aria-hidden="true" />
+        </header>
+        <div className="theme-resource-grid">
+          <article className="theme-resource-card">
+            <h3>{t('themes.resources.guide')}</h3>
+            <a href="/theme-resources/theme-building-guide.md" download>
+              <Download size={15} aria-hidden="true" />{t('themes.resources.guide')}
+            </a>
+          </article>
+          <article className="theme-resource-card">
+            <h3>Matugen</h3>
+            <a href="/theme-resources/matugen/kuro-theme.css" download>
+              <Download size={15} aria-hidden="true" />{t('themes.resources.kuroTemplate')}
+            </a>
+            <a href="/theme-resources/matugen/somtoday-mod.css" download>
+              <Download size={15} aria-hidden="true" />{t('themes.resources.somtodayTemplate')}
+            </a>
+            <a href="/theme-resources/matugen/config.example.toml" download>
+              <Download size={15} aria-hidden="true" />{t('themes.resources.matugenConfig')}
+            </a>
+            <a href="https://iniox.github.io/docs/matugen/templates/" target="_blank" rel="noreferrer">
+              <ExternalLink size={15} aria-hidden="true" />{t('themes.resources.matugenDocs')}
+            </a>
+          </article>
+          <article className="theme-resource-card">
+            <h3>AI</h3>
+            <a href="/theme-resources/prompts/kuro-theme.txt" download>
+              <Download size={15} aria-hidden="true" />{t('themes.resources.kuroPrompt')}
+            </a>
+            <a href="/theme-resources/prompts/somtoday-mod-theme.txt" download>
+              <Download size={15} aria-hidden="true" />{t('themes.resources.somtodayPrompt')}
+            </a>
+          </article>
+        </div>
       </section>
       <p className="theme-action-feedback" role="status" aria-live="polite">{feedback}</p>
     </section>

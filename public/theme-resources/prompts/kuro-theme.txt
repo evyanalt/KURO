@@ -1,0 +1,33 @@
+Create an original KURO Material 3 theme. Do not copy an existing theme.
+
+Return two deliverables in separate code blocks named `theme.kuro-theme.json` and `theme.css`. The JSON can be imported into KURO's builder; the CSS can be imported with its **Import KURO CSS** button.
+
+The JSON must be one valid object using this exact format:
+{
+  "format": "kuro-theme",
+  "schemaVersion": 1,
+  "id": "lowercase-hyphenated-id",
+  "name": "Theme name",
+  "author": { "name": "Author name" },
+  "description": "A short description",
+  "seedColor": "#RRGGBB",
+  "palettes": { "light": { ... }, "dark": { ... } },
+  "backgrounds": { "light": null, "dark": null }
+}
+
+Each light and dark palette must contain exactly these Material 3 color roles, each set to a six-digit #RRGGBB value:
+primary, on-primary, primary-container, on-primary-container,
+secondary, on-secondary, secondary-container, on-secondary-container,
+tertiary, on-tertiary, tertiary-container, on-tertiary-container,
+error, on-error, error-container, on-error-container,
+background, on-background, surface, on-surface, surface-variant,
+on-surface-variant, outline, outline-variant, shadow, scrim,
+inverse-surface, inverse-on-surface, inverse-primary,
+surface-container-lowest, surface-container-low, surface-container,
+surface-container-high, surface-container-highest.
+
+Keep text/background and on-color/color pairs readable in both modes. Use darker surfaces and lighter foregrounds in dark mode. The JSON block must contain only the object: no comments, extra keys, or base64 images.
+
+The CSS must contain exactly two blocks: `:root` for light mode and `:root[data-theme="dark"]` for dark mode. In each block, include all 34 `--md-sys-color-*` roles listed above, using values identical to the JSON palettes, plus `--kuro-background-image: none;`. Do not include any other selectors, at-rules, properties, external URLs, comments, or executable content. KURO parses these values as data and never executes imported CSS.
+
+Return only the two labeled code blocks. The JSON code block may include JSON; the CSS code block may include CSS.

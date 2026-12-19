@@ -18,6 +18,12 @@ export interface KuroThemeDocument extends KuroThemeAppearance {
   seedColor: string
 }
 
+export interface KuroThemeCssImportResult {
+  appearance: KuroThemeAppearance
+  importedModes: ResolvedTheme[]
+  importedColorCount: number
+}
+
 const COLOR_ROLES = Object.keys(getSeedThemeColors(defaultSeedColor, 'light'))
 const BACKGROUND_DATA_URL = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/
 const MAX_BACKGROUND_LENGTH = 800_000
@@ -139,5 +145,75 @@ export function createKuroThemeCss(theme: KuroThemeDocument, mode: ResolvedTheme
   const image = parsed.backgrounds[mode] ? `url("${parsed.backgrounds[mode]}")` : 'none'
   variables.push(`  --kuro-background-image: ${image};`)
   return `${mode === 'dark' ? ':root[data-theme="dark"]' : ':root'} {\n${variables.join('\n')}\n}\n`
+}
+
+export function parseKuroThemeCss(
+  css: string,
+  baseAppearance: KuroThemeAppearance,
+): KuroThemeCssImportResult {
+  if (css.length === 0 || css.length > 1_000_000) {
+    throw new Error('KURO CSS is empty or exceeds the supported 1 MB limit.')
+  }
+  const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '')
+  if (withoutComments.includes('/*') || withoutComments.includes('*/')) {
+    throw new Error('KURO CSS contains an unclosed or invalid comment.')
+  }
+
+  const blockPattern = /([^{}]+)\{([^{}]*)\}/g
+  const blocks = [...withoutComments.matchAll(blockPattern)]
+  if (blocks.length === 0 || withoutComments.replace(blockPattern, '').trim() !== '') {
+    throw new Error('KURO CSS must contain only :root color-variable blocks.')
+  }
+
+  const appearance = parseKuroThemeAppearance(baseAppearance)
+  const palettes: KuroThemePalettes = {
+    light: { ...appearance.palettes.light },
+    dark: { ...appearance.palettes.dark },
+  }
+  const backgrounds: KuroThemeBackgrounds = { ...appearance.backgrounds }
+  const seenModes = new Set<ResolvedTheme>()
+  const importedModes: ResolvedTheme[] = []
+  let importedColorCount = 0
+
+  for (const block of blocks) {
+    const selector = block[1].trim()
+    const mode: ResolvedTheme | undefined = selector === ':root'
+      ? 'light'
+      : /^:root\[\s*data-theme\s*=\s*(?:"dark"|'dark'|dark)\s*\]$/.test(selector)
+        ? 'dark'
+        : undefined
+    if (!mode || seenModes.has(mode)) {
+      throw new Error('KURO CSS may contain one :root light block and one :root[data-theme="dark"] block.')
+    }
+
+    const declarationPattern = /(--md-sys-color-([a-z-]+)|--kuro-background-image)\s*:\s*(#[0-9a-fA-F]{6}|none|url\("data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}"\))\s*;/g
+    const declarations = [...block[2].matchAll(declarationPattern)]
+    if (declarations.length === 0 || block[2].replace(declarationPattern, '').trim() !== '') {
+      throw new Error('KURO CSS supports only Material 3 color variables and local raster backgrounds.')
+    }
+
+    for (const declaration of declarations) {
+      const property = declaration[1]
+      const value = declaration[3]
+      if (property === '--kuro-background-image') {
+        backgrounds[mode] = value === 'none' ? null : parseBackground(value.slice(5, -2))
+        continue
+      }
+
+      const role = declaration[2]
+      if (!COLOR_ROLES.includes(role)) throw new Error(`Unknown KURO color role "${role}".`)
+      palettes[mode][role] = value.toUpperCase()
+      importedColorCount += 1
+    }
+
+    seenModes.add(mode)
+    importedModes.push(mode)
+  }
+
+  return {
+    appearance: { palettes, backgrounds },
+    importedModes,
+    importedColorCount,
+  }
 }
 

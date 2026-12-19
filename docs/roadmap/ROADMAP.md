@@ -127,7 +127,10 @@ This roadmap covers the web application, provider integrations, theme ecosystem,
 - [x] Generate a complete Material 3 light/dark color scheme from the selected seed color for the web app.
 - [x] Add manual and image-based seed editing.
 - [x] Add KURO application-theme JSON import/export and light/dark CSS export.
+- [x] Import safe KURO Material 3 CSS variables into the theme builder.
 - [x] Persist saved/imported custom KURO themes in a section separate from presets.
+- [x] Generate Somtoday Mod light/dark ZIP packages from the active KURO palette.
+- [x] Publish Matugen templates, setup instructions, and separate AI prompts for both theme targets.
 - [ ] Add standalone Somtoday Mod CSS import.
 - [x] Build the first web theme editor with palette editing, image backgrounds, previews, and applying to KURO.
 - [ ] Add community theme contribution documentation.

@@ -1,0 +1,28 @@
+<* if {{ is_dark_mode }} *>
+:root[data-theme="dark"] {
+<* else *>
+:root {
+<* endif *>
+  --md-sys-color-primary: {{ colors.primary.default.hex }};
+  --md-sys-color-on-primary: {{ colors.on_primary.default.hex }};
+  --md-sys-color-primary-container: {{ colors.primary_container.default.hex }};
+  --md-sys-color-on-primary-container: {{ colors.on_primary_container.default.hex }};
+  --md-sys-color-secondary: {{ colors.secondary.default.hex }};
+  --md-sys-color-on-secondary: {{ colors.on_secondary.default.hex }};
+  --md-sys-color-secondary-container: {{ colors.secondary_container.default.hex }};
+  --md-sys-color-on-secondary-container: {{ colors.on_secondary_container.default.hex }};
+  --md-sys-color-tertiary: {{ colors.tertiary.default.hex }};
+  --md-sys-color-on-tertiary: {{ colors.on_tertiary.default.hex }};
+  --md-sys-color-tertiary-container: {{ colors.tertiary_container.default.hex }};
+  --md-sys-color-on-tertiary-container: {{ colors.on_tertiary_container.default.hex }};
+  --md-sys-color-error: {{ colors.error.default.hex }};
+  --md-sys-color-on-error: {{ colors.on_error.default.hex }};
+  --md-sys-color-background: {{ colors.background.default.hex }};
+  --md-sys-color-on-background: {{ colors.on_background.default.hex }};
+  --md-sys-color-surface: {{ colors.surface.default.hex }};
+  --md-sys-color-on-surface: {{ colors.on_surface.default.hex }};
+  --md-sys-color-surface-variant: {{ colors.surface_variant.default.hex }};
+  --md-sys-color-on-surface-variant: {{ colors.on_surface_variant.default.hex }};
+  --md-sys-color-outline: {{ colors.outline.default.hex }};
+  --md-sys-color-outline-variant: {{ colors.outline_variant.default.hex }};
+}

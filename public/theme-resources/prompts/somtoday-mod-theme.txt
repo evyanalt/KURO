@@ -1,0 +1,22 @@
+Create an original light/dark theme for Somtoday Mod. Do not copy an existing theme.
+
+Return three files as separate code blocks with filenames: theme.json, light.css, and dark.css. Their contents must form a KURO-compatible Somtoday Mod theme package that can be zipped and imported into KURO's theme library.
+
+theme.json must be valid JSON with exactly this structure:
+{
+  "schemaVersion": 1,
+  "id": "lowercase-hyphenated-id",
+  "name": "Theme name",
+  "author": { "name": "Author name" },
+  "description": "A short description",
+  "seedColor": "#RRGGBB",
+  "assets": {
+    "target": "somtoday-mod",
+    "light": "light.css",
+    "dark": "dark.css"
+  }
+}
+
+Write original CSS custom-property overrides for the Somtoday Mod tokens. Use :root blocks and the same token names in both files, with contrasting values appropriate to each mode. Include common tokens such as --primary, --background, --surface, --text, --success, --error, --bg-neutral-*, --bg-primary-*, --action-primary-*, --fg-on-primary-*, --border-neutral-*, and --text-*. Use accessible foreground/background pairs. Somtoday-specific semantic colors are editable; do not assume success and warning are native Material 3 roles.
+
+Do not include @import, scripts, remote URLs, CSS rules that target page elements, or properties outside the theme custom properties. Return only the three labeled code blocks.

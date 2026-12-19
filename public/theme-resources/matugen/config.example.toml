@@ -1,0 +1,10 @@
+# Copy these files next to your Matugen config or update the paths below.
+# Relative paths are resolved from the directory containing config.toml.
+
+[templates.kuro]
+input_path = "./kuro-theme.css"
+output_path = "./generated/kuro-theme.css"
+
+[templates.somtoday_mod]
+input_path = "./somtoday-mod.css"
+output_path = "./generated/somtoday-mod.css"

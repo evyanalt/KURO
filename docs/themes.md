@@ -43,3 +43,13 @@ The web theme builder uses a separate format described by [`schemas/kuro-applica
 The builder supports manual seed colors, extracting a seed from an image, role-by-role palette editing, separate light/dark backgrounds, live previews, KURO application, JSON import/export, and light/dark CSS downloads. Save a draft to add it to the persistent **My themes** section, or import a downloaded `name.kuro-theme.json` file to validate and save it there. Existing IDs are not silently overwritten during import; open the saved theme to edit/update it. Presets and custom themes are listed separately, and custom entries can be edited, applied, or deleted. It warns when manually edited foreground/background pairs fall below 4.5:1 contrast. Image processing stays in the browser; background images are resized and stored as bounded PNG/JPEG/WebP data URLs. KURO validates these fields and applies the palette through its own preference provider. Imported Somtoday Mod CSS stays inert and is not executed or applied to KURO.
 
 The interface credits Somtoday Mod as inspiration for the customization workflow. KURO is an independent implementation; it does not copy or execute the extension's builder code.
+
+### KURO CSS import
+
+The builder's **Import KURO CSS** action accepts CSS containing a `:root` light block, a `:root[data-theme="dark"]` block, or both. It imports recognized `--md-sys-color-*` values and optional local PNG/JPEG/WebP data-image backgrounds; omitted roles retain their current palette values. The parser rejects arbitrary selectors, at-rules, external URLs, and unrelated declarations. Imported CSS is parsed as data and is never executed or injected into KURO.
+
+### Somtoday Mod generation
+
+Choose **Download Somtoday Mod ZIP** in the builder to create a versioned package from the current Material 3 palette. It exports `theme.json`, `light.css`, and `dark.css` in the same format as the existing theme library. The generator maps primary, secondary, tertiary, error, and surface roles to Somtoday Mod tokens. Since Material 3 has no dedicated success or warning roles, it maps success to secondary and warning to tertiary; review those approximate mappings before use. This CSS is only for Somtoday Mod and is never applied by KURO.
+
+The theme library's **Theme resources** section provides Matugen templates, a configuration example, a build guide, and separate AI prompts for KURO and Somtoday Mod. The resources are also available in [`public/theme-resources/`](../public/theme-resources/). Matugen template syntax and configuration are based on its [official template](https://iniox.github.io/docs/matugen/templates/) and [configuration](https://iniox.github.io/docs/matugen/configuration/) documentation.

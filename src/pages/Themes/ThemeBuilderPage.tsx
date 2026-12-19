@@ -2,15 +2,17 @@ import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties } fro
 import { ArrowLeft, Check, Download, FileUp, ImagePlus, Palette, Save, Sparkles } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { defaultSeedColor, getContrastRatio, getSeedThemeColors, type ResolvedTheme } from '../../lib/theme'
-import { parseThemeArchive, parseThemeConfiguration } from '../../lib/themeConfig'
+import { createThemeArchive, parseThemeArchive, parseThemeConfiguration } from '../../lib/themeConfig'
 import {
   createKuroThemeCss,
   parseKuroThemeDocument,
+  parseKuroThemeCss,
   serializeKuroTheme,
   type KuroThemeBackgrounds,
   type KuroThemeDocument,
   type KuroThemePalettes,
 } from '../../lib/kuroTheme'
+import { createSomtodayModThemePackage } from '../../lib/somtodayTheme'
 import { usePreferences } from '../../providers/PreferencesProvider'
 import { useThemeLibrary } from '../../providers/ThemeLibraryProvider'
 
@@ -54,6 +56,17 @@ function downloadFile(filename: string, contents: string, type: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
+function downloadBytes(filename: string, contents: Uint8Array, type: string) {
+  const bytes = new Uint8Array(contents.byteLength)
+  bytes.set(contents)
+  const url = URL.createObjectURL(new Blob([bytes.buffer], { type }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.click()
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
 function filenameFromName(value: string) {
   const slug = value.normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -88,6 +101,7 @@ export function ThemeBuilderPage() {
   const { themeId } = useParams()
   const { getKuroTheme, importKuroTheme, saveKuroTheme } = useThemeLibrary()
   const importInput = useRef<HTMLInputElement>(null)
+  const importCssInput = useRef<HTMLInputElement>(null)
   const seedImageInput = useRef<HTMLInputElement>(null)
   const backgroundInput = useRef<HTMLInputElement>(null)
   const [id, setId] = useState('my-kuro-theme')
@@ -231,6 +245,27 @@ export function ThemeBuilderPage() {
     }
   }
 
+  async function handleCssImport(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0]
+    event.currentTarget.value = ''
+    if (!file) return
+    setBusy(true)
+    try {
+      if (file.size > 1_000_000) throw new Error(t('themes.builder.cssImportTooLarge'))
+      const imported = parseKuroThemeCss(await file.text(), { palettes, backgrounds })
+      setPalettes(imported.appearance.palettes)
+      setBackgrounds(imported.appearance.backgrounds)
+      if (imported.importedModes.length === 1) setMode(imported.importedModes[0])
+      setFeedback(t('themes.builder.importCssSuccess', { count: imported.importedColorCount }))
+    } catch (error) {
+      setFeedback(t('themes.builder.error', {
+        error: error instanceof Error ? error.message : t('themes.builder.failed'),
+      }))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   function exportJson() {
     try {
       const document = currentDocument()
@@ -252,6 +287,22 @@ export function ThemeBuilderPage() {
       setFeedback(t('themes.builder.error', {
         error: error instanceof Error ? error.message : t('themes.builder.failed'),
       }))
+    }
+  }
+
+  async function exportSomtodayModTheme() {
+    setBusy(true)
+    try {
+      const themePackage = createSomtodayModThemePackage(currentDocument())
+      const archive = await createThemeArchive(themePackage)
+      downloadBytes(`${themePackage.config.id}-somtoday-mod.zip`, archive, 'application/zip')
+      setFeedback(t('themes.builder.somtodayExportSuccess'))
+    } catch (error) {
+      setFeedback(t('themes.builder.error', {
+        error: error instanceof Error ? error.message : t('themes.builder.failed'),
+      }))
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -316,9 +367,21 @@ export function ThemeBuilderPage() {
           aria-label={t('themes.builder.import')}
           onChange={(event) => void handleImport(event)}
         />
+        <input
+          ref={importCssInput}
+          className="theme-import-input"
+          type="file"
+          accept=".css,text/css"
+          aria-label={t('themes.builder.importCss')}
+          onChange={(event) => void handleCssImport(event)}
+        />
         <button type="button" className="theme-import-button" onClick={() => importInput.current?.click()} disabled={busy}>
           <FileUp size={16} aria-hidden="true" />
           {t('themes.builder.import')}
+        </button>
+        <button type="button" className="theme-builder-action" onClick={() => importCssInput.current?.click()} disabled={busy}>
+          <FileUp size={16} aria-hidden="true" />
+          {t('themes.builder.importCss')}
         </button>
         <button type="button" className="theme-builder-action" onClick={exportJson}>
           <Download size={16} aria-hidden="true" />
@@ -410,6 +473,16 @@ export function ThemeBuilderPage() {
             <div className="theme-builder-actions">
               <button type="button" className="theme-builder-action" onClick={() => exportCss('light')}>{t('themes.builder.downloadCss', { mode: t('themes.light') })}</button>
               <button type="button" className="theme-builder-action" onClick={() => exportCss('dark')}>{t('themes.builder.downloadCss', { mode: t('themes.dark') })}</button>
+            </div>
+          </section>
+          <section className="theme-builder-card">
+            <header><Download size={18} aria-hidden="true" /><h2>{t('themes.builder.somtodayGenerator')}</h2></header>
+            <p className="theme-builder-hint">{t('themes.builder.somtodayGeneratorHint')}</p>
+            <div className="theme-builder-actions">
+              <button type="button" className="theme-builder-action theme-builder-primary" onClick={() => void exportSomtodayModTheme()} disabled={busy}>
+                <Download size={16} aria-hidden="true" />
+                {t('themes.builder.somtodayGeneratorExport')}
+              </button>
             </div>
           </section>
         </div>
