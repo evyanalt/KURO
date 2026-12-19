@@ -19,6 +19,24 @@
 - [ ] Add automated component and integration tests.
 - [ ] Add accessibility and keyboard-navigation checks.
 
+## Schedule Profiles
+
+- [x] Define a versioned cross-platform Schedule Profile format and machine-readable JSON Schema.
+- [x] Validate profile structure, times, period numbers, and overlapping periods/breaks.
+- [x] Add an editable generic built-in profile.
+- [x] Persist selected and custom profiles in browser storage.
+- [x] Add searchable built-in/community/custom profile selection.
+- [x] Add custom profile editor for general settings, weekdays, periods, and breaks.
+- [x] Add live day timeline preview and school-day duration.
+- [x] Add JSON import/export with runtime validation.
+- [x] Add static community catalogue and explicitly unverified Harens Lyceum profile based on existing notes.
+- [x] Use profile context for lesson names, matching break labels, and provider-time mismatch hints.
+- [x] Add focused tests for parsing, validation, serialization, community catalogue entries, and schedule calculations.
+- [ ] Add profile-aware current-period and time-until-next-period display.
+- [ ] Add date-specific special/shortened day schedules.
+- [ ] Add profile import/export and synchronization to Android and Wear OS.
+- [ ] Add UI persistence tests and accessibility coverage.
+
 ## Schedule providers
 
 - [ ] Verify current Somtoday OAuth/PKCE parameters and callback behavior.
@@ -77,7 +95,7 @@
 ## Infrastructure
 
 - [ ] Install or document the required Node.js toolchain for clean builds.
-- [ ] Add a test runner only when testable behavior exists.
+- [x] Add Vitest for profile parsing, validation, serialization, and calculation tests.
 - [ ] Add CI for build, tests, and formatting.
 - [ ] Add generated or manually maintained license/third-party notice output.
 

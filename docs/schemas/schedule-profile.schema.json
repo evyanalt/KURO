@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/evyanalt/KURO/blob/main/docs/schemas/schedule-profile.schema.json",
+  "title": "KURO Schedule Profile",
+  "description": "Provider-independent structure of a school's day. This is not a student's timetable.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "name", "provenance", "settings", "weekdays"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "name": { "type": "string", "minLength": 1 },
+    "school": { "type": "string" },
+    "description": { "type": "string" },
+    "author": {
+      "type": "object",
+      "required": ["name"],
+      "properties": { "name": { "type": "string", "minLength": 1 } },
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["origin", "verification"],
+      "properties": {
+        "origin": { "enum": ["builtin", "community", "custom"] },
+        "verification": { "enum": ["unverified", "community-reviewed", "school-confirmed"] },
+        "note": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "settings": {
+      "type": "object",
+      "required": ["defaultLessonDuration"],
+      "properties": {
+        "defaultLessonDuration": { "type": "integer", "minimum": 1, "maximum": 240 },
+        "schoolStart": { "$ref": "#/$defs/time" },
+        "schoolEnd": { "$ref": "#/$defs/time" }
+      },
+      "additionalProperties": false
+    },
+    "weekdays": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "enum": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+      },
+      "additionalProperties": { "$ref": "#/$defs/day" }
+    },
+    "extensions": { "type": "object" }
+  },
+  "$defs": {
+    "time": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+    "period": {
+      "type": "object",
+      "required": ["number", "start", "end"],
+      "properties": {
+        "number": { "type": "integer", "minimum": 1 },
+        "start": { "$ref": "#/$defs/time" },
+        "end": { "$ref": "#/$defs/time" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "optional": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "break": {
+      "type": "object",
+      "required": ["name", "start", "end"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "start": { "$ref": "#/$defs/time" },
+        "end": { "$ref": "#/$defs/time" },
+        "description": { "type": "string" },
+        "type": { "enum": ["short", "lunch", "other"] }
+      },
+      "additionalProperties": false
+    },
+    "day": {
+      "type": "object",
+      "required": ["periods"],
+      "properties": {
+        "periods": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/period" } },
+        "breaks": { "type": "array", "items": { "$ref": "#/$defs/break" } }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

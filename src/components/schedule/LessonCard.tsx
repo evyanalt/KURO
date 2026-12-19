@@ -1,13 +1,16 @@
 import { Clock3, MapPin, UserRound } from 'lucide-react'
 import type { Lesson } from '../../models/schedule'
+import type { SchedulePeriod } from '../../models/scheduleProfile'
+import { hasProfileTimeConflict } from '../../lib/scheduleProfiles'
 import { durationInMinutes, formatTime } from '../../lib/formatting'
 import { usePreferences } from '../../providers/PreferencesProvider'
 
 interface LessonCardProps {
   lesson: Lesson
+  profilePeriod?: SchedulePeriod
 }
 
-export function LessonCard({ lesson }: LessonCardProps) {
+export function LessonCard({ lesson, profilePeriod }: LessonCardProps) {
   const { locale, t } = usePreferences()
   const startTime = formatTime(lesson.startTime, locale)
   const endTime = formatTime(lesson.endTime, locale)
@@ -37,7 +40,7 @@ export function LessonCard({ lesson }: LessonCardProps) {
       </div>
       <div className="lesson-main">
         <div className="lesson-title-row">
-          <span>{t('lesson.period', { period: lesson.period })}</span>
+          <span>{profilePeriod?.name || t('lesson.period', { period: lesson.period })}</span>
           <div className={`lesson-status status-${lesson.status}`}>{t(statusKey)}</div>
         </div>
         <h3>{lesson.subject}</h3>
@@ -46,6 +49,14 @@ export function LessonCard({ lesson }: LessonCardProps) {
           <span><MapPin size={15} aria-hidden="true" />{lesson.room}</span>
           <span><Clock3 size={15} aria-hidden="true" />{duration} {t('schedule.minutes')}</span>
         </div>
+        {profilePeriod && hasProfileTimeConflict(profilePeriod, lesson.startTime, lesson.endTime) && (
+          <p className="profile-time-conflict">
+            {t('profiles.profileMismatch', {
+              start: formatTime(profilePeriod.start, locale),
+              end: formatTime(profilePeriod.end, locale),
+            })}
+          </p>
+        )}
         {lesson.note && <p className="lesson-note">{lesson.note}</p>}
       </div>
     </article>

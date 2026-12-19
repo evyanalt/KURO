@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "id": "haren-lyceum",
+  "name": "Harens Lyceum",
+  "school": "Harens Lyceum",
+  "description": "Onderbouw weekindeling, overgenomen uit de repositorynotities.",
+  "provenance": {
+    "origin": "community",
+    "verification": "unverified",
+    "note": "User-provided schedule notes in docs/schoolinfo.md; not independently verified or confirmed by the school."
+  },
+  "settings": {
+    "defaultLessonDuration": 50,
+    "schoolStart": "08:30",
+    "schoolEnd": "16:15"
+  },
+  "weekdays": {
+    "monday": {
+      "periods": [
+        { "number": 1, "start": "08:30", "end": "09:20" },
+        { "number": 2, "start": "09:20", "end": "10:10" },
+        { "number": 3, "start": "10:30", "end": "11:20" },
+        { "number": 4, "start": "11:20", "end": "12:10" },
+        { "number": 5, "start": "12:40", "end": "13:30" },
+        { "number": 6, "start": "13:30", "end": "14:20" },
+        { "number": 7, "start": "14:35", "end": "15:25" },
+        { "number": 8, "start": "15:25", "end": "16:15" }
+      ],
+      "breaks": [
+        { "name": "Morning break", "start": "10:10", "end": "10:30", "type": "short" },
+        { "name": "Lunch break", "start": "12:10", "end": "12:40", "type": "lunch" },
+        { "name": "Afternoon break", "start": "14:20", "end": "14:35", "type": "short" }
+      ]
+    },
+    "tuesday": {
+      "periods": [
+        { "number": 1, "start": "08:30", "end": "09:20" },
+        { "number": 2, "start": "09:20", "end": "10:10" },
+        { "number": 3, "start": "10:30", "end": "11:20" },
+        { "number": 4, "start": "11:20", "end": "12:10" },
+        { "number": 5, "start": "12:40", "end": "13:30" },
+        { "number": 6, "start": "13:30", "end": "14:20" },
+        { "number": 7, "start": "14:35", "end": "15:25" },
+        { "number": 8, "start": "15:25", "end": "16:15" }
+      ],
+      "breaks": [
+        { "name": "Morning break", "start": "10:10", "end": "10:30", "type": "short" },
+        { "name": "Lunch break", "start": "12:10", "end": "12:40", "type": "lunch" },
+        { "name": "Afternoon break", "start": "14:20", "end": "14:35", "type": "short" }
+      ]
+    },
+    "wednesday": {
+      "periods": [
+        { "number": 1, "start": "08:30", "end": "09:20" },
+        { "number": 2, "start": "09:20", "end": "10:10" },
+        { "number": 3, "start": "10:30", "end": "11:20" },
+        { "number": 4, "start": "11:20", "end": "12:10" },
+        { "number": 5, "start": "12:40", "end": "13:30" },
+        { "number": 6, "start": "13:30", "end": "14:20" },
+        { "number": 7, "start": "14:35", "end": "15:25" },
+        { "number": 8, "start": "15:25", "end": "16:15" }
+      ],
+      "breaks": [
+        { "name": "Morning break", "start": "10:10", "end": "10:30", "type": "short" },
+        { "name": "Lunch break", "start": "12:10", "end": "12:40", "type": "lunch" },
+        { "name": "Afternoon break", "start": "14:20", "end": "14:35", "type": "short" }
+      ]
+    },
+    "thursday": {
+      "periods": [
+        { "number": 1, "start": "08:30", "end": "09:20" },
+        { "number": 2, "start": "09:20", "end": "10:10" },
+        { "number": 3, "start": "10:30", "end": "11:20" },
+        { "number": 4, "start": "11:20", "end": "12:10" },
+        { "number": 5, "start": "12:40", "end": "13:30" },
+        { "number": 6, "start": "13:30", "end": "14:20" },
+        { "number": 7, "start": "14:35", "end": "15:25" },
+        { "number": 8, "start": "15:25", "end": "16:15" }
+      ],
+      "breaks": [
+        { "name": "Morning break", "start": "10:10", "end": "10:30", "type": "short" },
+        { "name": "Lunch break", "start": "12:10", "end": "12:40", "type": "lunch" },
+        { "name": "Afternoon break", "start": "14:20", "end": "14:35", "type": "short" }
+      ]
+    },
+    "friday": {
+      "periods": [
+        { "number": 1, "start": "08:30", "end": "09:20" },
+        { "number": 2, "start": "09:20", "end": "10:10" },
+        { "number": 3, "start": "10:30", "end": "11:20" },
+        { "number": 4, "start": "11:20", "end": "12:10" },
+        { "number": 5, "start": "12:40", "end": "13:30" },
+        { "number": 6, "start": "13:30", "end": "14:20" },
+        { "number": 7, "start": "14:35", "end": "15:25" },
+        { "number": 8, "start": "15:25", "end": "16:15" }
+      ],
+      "breaks": [
+        { "name": "Morning break", "start": "10:10", "end": "10:30", "type": "short" },
+        { "name": "Lunch break", "start": "12:10", "end": "12:40", "type": "lunch" },
+        { "name": "Afternoon break", "start": "14:20", "end": "14:35", "type": "short" }
+      ]
+    }
+  }
+}

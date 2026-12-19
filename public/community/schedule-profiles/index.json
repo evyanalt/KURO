@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "profiles": [
+    {
+      "id": "haren-lyceum",
+      "name": "Harens Lyceum",
+      "school": "Harens Lyceum",
+      "path": "/community/schedule-profiles/netherlands/haren-lyceum.json"
+    }
+  ]
+}

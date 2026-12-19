@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "example-school",
+  "name": "Example school",
+  "description": "Replace this template with sourced timetable information.",
+  "provenance": {
+    "origin": "community",
+    "verification": "unverified",
+    "note": "Template timings below are examples, not school-confirmed."
+  },
+  "settings": {
+    "defaultLessonDuration": 50,
+    "schoolStart": "08:30",
+    "schoolEnd": "10:20"
+  },
+  "weekdays": {
+    "monday": {
+      "periods": [
+        { "number": 1, "start": "08:30", "end": "09:20" },
+        { "number": 2, "start": "09:30", "end": "10:20" }
+      ],
+      "breaks": [
+        { "name": "Break", "start": "09:20", "end": "09:30", "type": "short" }
+      ]
+    }
+  }
+}

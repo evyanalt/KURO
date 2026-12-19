@@ -22,8 +22,11 @@ The current web repository uses this layout:
 - `src/pages/`: route-level pages.
 - `src/hooks/`: React Query and application hooks.
 - `src/models/`: provider-independent timetable data types.
+- `src/models/scheduleProfile.ts`: cross-platform school-day structure model.
 - `src/providers/`: provider contracts and provider implementations.
+- `src/providers/ScheduleProfilesProvider.tsx`: browser persistence for selected and custom profiles.
 - `src/lib/`: formatting, translations, and temporary mock data.
+- `src/lib/scheduleProfiles.ts`: profile parser, validator, built-in template, and schedule calculations.
 - `src/styles/`: semantic theme tokens and application CSS.
 - `themes/somtoday/`: existing community theme assets for the Somtoday Mod.
 - `media/brand/` and `public/assets/`: KURO brand assets.
@@ -119,6 +122,12 @@ Somtoday theme assets are separate from KURO application themes:
 
 The existing `themes/somtoday/` assets preserve Nord and Vesper theme work and must not be overwritten or silently reformatted.
 
+## Schedule Profiles
+
+Schedule Profiles are provider-independent definitions of lesson periods and breaks. The versioned JSON Schema is in `docs/schemas/schedule-profile.schema.json`; runtime validation, parsing, serialization, weekday lookup, schedule span calculation, and conflict detection are in `src/lib/scheduleProfiles.ts`.
+
+The Settings page loads the static community index and validates each profile. The selected profile ID and custom/imported profiles persist in browser local storage. A profile can inform period names, exact break labels, and visible mismatch warnings; it never replaces actual provider appointment times. The editor supports weekday-specific schedules but not date-specific special days. Native platform storage/synchronization is not implemented yet.
+
 ## Localization
 
 `src/lib/translations.ts` provides Dutch and English keys. Dutch is the default and all interface copy must use translation keys. Dates and times use the selected locale. Provider lesson names and personal timetable data are not translated.
@@ -140,6 +149,10 @@ Implemented:
 - Light and dark appearance.
 - Mock schedule provider.
 - Provider registry, capability metadata, connection-state contract, and range query boundary.
+- Schedule Profile schema, runtime validation, built-in template, and static community catalogue.
+- Persistent web profile selection and custom profile editor with live preview and JSON import/export.
+- Profile-aware period labels, exact break labels, and provider-time discrepancy warnings.
+- Focused parser, validation, serialization, and schedule calculation tests.
 - One-day timetable UI.
 - Desktop and mobile week timetable controls.
 - Horizontal overlap-column assignment for simultaneous appointments.
@@ -150,9 +163,9 @@ Implemented:
 Not implemented:
 
 - Real provider authentication or API calls.
-- Week view and overlap layout.
 - Offline schedule cache.
 - Theme library or theme builder.
 - Android and Wear OS applications.
 - Notifications.
 - Widget and watch-face implementations.
+- Calendar-date-specific special schedules and cross-device profile synchronization.

@@ -17,6 +17,12 @@ Production build:
 npm run build
 ```
 
+Run focused tests:
+
+```sh
+npm test
+```
+
 Preview a build:
 
 ```sh

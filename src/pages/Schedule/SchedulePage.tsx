@@ -11,9 +11,18 @@ import {
 import { Link } from 'react-router-dom'
 import { LessonCard } from '../../components/schedule/LessonCard'
 import { useSchedule, useScheduleRange } from '../../hooks/useSchedule'
+import { useCommunityScheduleProfiles } from '../../hooks/useCommunityScheduleProfiles'
 import { formatTime } from '../../lib/formatting'
+import {
+  findProfileBreak,
+  findProfilePeriod,
+  genericScheduleProfile,
+  getWeekdaySchedule,
+} from '../../lib/scheduleProfiles'
 import { layOutOverlappingLessons } from '../../lib/scheduleLayout'
 import { usePreferences } from '../../providers/PreferencesProvider'
+import { useScheduleProfiles } from '../../providers/ScheduleProfilesProvider'
+import type { ScheduleProfile } from '../../models/scheduleProfile'
 
 function toDateKey(date: Date) {
   const year = date.getFullYear()
@@ -52,6 +61,14 @@ export function SchedulePage() {
     return toDateKey(date)
   })
   const weekScheduleQuery = useScheduleRange(weekDates[0], weekDates[weekDates.length - 1])
+  const { customProfiles, selectedProfileId } = useScheduleProfiles()
+  const communityProfilesQuery = useCommunityScheduleProfiles()
+  const activeProfile: ScheduleProfile = [
+    ...customProfiles,
+    ...(communityProfilesQuery.data ?? []),
+    genericScheduleProfile,
+  ].find((profile) => profile.id === selectedProfileId) ?? genericScheduleProfile
+  const dayProfile = getWeekdaySchedule(activeProfile, selected)
   const weekScheduleByDate = new Map(
     (weekScheduleQuery.data ?? []).map((day) => [day.date, day]),
   )
@@ -233,6 +250,9 @@ export function SchedulePage() {
                 const gap = previous
                   ? minutesFromTime(first.startTime) - minutesFromTime(previous.endTime)
                   : 0
+                const profileBreak = previous && gap > 0
+                  ? findProfileBreak(dayProfile, previous.endTime, first.startTime)
+                  : undefined
 
                 return (
                   <div className="timeline-entry" key={groupId}>
@@ -240,7 +260,7 @@ export function SchedulePage() {
                       <div className="free-period">
                         <span>{previous ? formatTime(previous.endTime, locale) : ''}</span>
                         <i />
-                        <strong>{gap >= 30 ? t('schedule.freePeriod') : t('schedule.passingPeriod')}</strong>
+                        <strong>{profileBreak?.name ?? (gap >= 30 ? t('schedule.freePeriod') : t('schedule.passingPeriod'))}</strong>
                         <small>{gap} {t('schedule.minutes')}</small>
                       </div>
                     )}
@@ -248,7 +268,13 @@ export function SchedulePage() {
                       className="lesson-row"
                       style={group.length > 1 ? { gridTemplateColumns: `repeat(${group[0].columnCount}, minmax(0, 1fr))` } : undefined}
                     >
-                      {group.map(({ lesson }) => <LessonCard lesson={lesson} key={lesson.id} />)}
+                      {group.map(({ lesson }) => (
+                        <LessonCard
+                          lesson={lesson}
+                          profilePeriod={findProfilePeriod(dayProfile, lesson.period)}
+                          key={lesson.id}
+                        />
+                      ))}
                     </div>
                   </div>
                 )

@@ -1,5 +1,6 @@
 import { Languages, Moon, Palette, Sun } from 'lucide-react'
 import { usePreferences } from '../../providers/PreferencesProvider'
+import { ScheduleProfilesPanel } from './ScheduleProfilesPanel'
 
 export function SettingsPage() {
   const { language, setLanguage, setTheme, t, theme } = usePreferences()
@@ -52,6 +53,8 @@ export function SettingsPage() {
           </button>
         </div>
       </section>
+
+      <ScheduleProfilesPanel />
     </section>
   )
 }

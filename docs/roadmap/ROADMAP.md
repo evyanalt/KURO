@@ -46,6 +46,12 @@ This roadmap covers the web application, provider integrations, theme ecosystem,
 - [x] Implement overlap-column layout.
 - [x] Add desktop week grid.
 - [x] Add mobile day view and optional week view.
+- [x] Define the versioned Schedule Profile format and runtime validation.
+- [x] Add persistent web profile selection, custom editing, preview, and JSON import/export.
+- [x] Add the static community profile catalogue and contribution guide.
+- [x] Use profiles for period labels, matching break names, and time-conflict hints.
+- [ ] Add profile-aware current-period and school-day countdown calculations.
+- [ ] Add calendar-date-specific special schedules.
 - [ ] Improve cancelled, changed, added, free-period, and empty states.
 - [ ] Add deterministic mock schedules and fixtures.
 - [ ] Preserve Dutch/English and light/dark behavior.

@@ -32,5 +32,6 @@ See [docs/architecture.md](docs/architecture.md) for the initial schedule and pr
 - [Architecture](docs/architecture.md)
 - [Project setup](docs/setup/PROJECT_SETUP.md)
 - [Provider research](docs/integrations/PROVIDER_RESEARCH.md)
+- [Schedule Profiles](docs/schedule-profiles.md)
 - [Project roadmap](docs/roadmap/ROADMAP.md)
 - [TODO](TODO.md)
