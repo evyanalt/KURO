@@ -1,54 +1,132 @@
-# Cloudflare Pages Somtoday web sync
+# Cloudflare Pages Somtoday web sync setup
 
 ## Status and prerequisites
 
 KURO includes a same-origin Cloudflare Pages Functions backend for Somtoday OAuth, token custody, timetable, homework, refresh, and disconnect. It is not live-ready until all of these are true:
 
-1. Somtoday approves a web OAuth client and the exact HTTPS callback for the chosen Pages hostname.
-2. The Pages project is deployed on that hostname.
-3. A D1 database is created and its ID is set in `wrangler.toml`.
-4. The D1 migration is applied.
-5. The required runtime variables and encryption secret are configured.
+1. The repository is deployed as a **Cloudflare Pages project**, not a standalone Worker.
+2. A D1 database is created and its ID is set in `wrangler.toml`.
+3. The D1 migration is applied.
+4. The required Pages runtime variables and encryption secret are configured.
+5. Somtoday approves a web OAuth client and the exact HTTPS callback for the chosen Pages hostname.
 
 Do not use the historical `somtoday-leerling-native` client ID for web unless Somtoday confirms it is registered for the KURO callback. Do not invent a client secret or share credentials with KURO maintainers.
 
-## Cloudflare project setup
+## 1. Prepare the repository
 
-1. Create a Cloudflare Pages project connected to this repository. Use `npm run build` as the build command and `dist` as the output directory.
-2. Create a D1 database:
+Cloudflare builds the code that has been pushed to GitHub; it cannot see uncommitted local changes. Push only the branch and code you want to test. Never commit `.dev.vars`, tokens, OAuth client secrets, or the encryption key.
+
+The provided build was confirmed working with Node.js 24 and npm 10. Run these checks locally first:
+
+```powershell
+npm ci
+npm test -- --maxWorkers=2
+npm run build
+```
+
+The Vite build writes static assets to `dist`. The `functions/` directory contains the separate Pages Functions API routes.
+
+## 2. Create a Pages project (not a Worker)
+
+The deployment log showing `npx wrangler deploy` is using the **Workers** deploy command. This repository is configured for Pages (`pages_build_output_dir` in `wrangler.toml`) and Pages Functions. `wrangler deploy` expects a Worker entry point or Workers Static Assets configuration, which KURO does not currently have.
+
+For the safest test-only setup, create a **Direct Upload Pages project** with Wrangler. This leaves the production URL empty until you explicitly deploy to it:
+
+```powershell
+npx wrangler login
+npx wrangler pages project create
+```
+
+Choose a distinct name such as `kuro-web-test` and the repository's normal production branch when prompted. Project creation alone does not upload the site. This is still a public Pages project once a deployment is made.
+
+> **Direct Upload limitation:** Cloudflare does not let a Direct Upload project later switch to Git integration. This is a good test-only option. When you want automatic Git builds, create a second Pages project connected to Git.
+
+To deploy a preview without deploying the production branch, first build and then deploy from the repository root:
+
+```powershell
+npm run build
+npx wrangler pages deploy dist --project-name kuro-web-test --branch kuro-preview
+```
+
+Use your project name in place of `kuro-web-test`. The `kuro-preview` branch name should differ from the production branch. Wrangler reports the preview URL after deployment. Run the command from the repository root so it includes `functions/` alongside `dist`.
+
+**The preview is public unless you configure Cloudflare deployment protection.** It contains the whole built KURO UI; a preview branch prevents it becoming the production deployment, but does not make it private.
+
+If you instead choose **Git integration**, create a **Pages** project (not a Worker), set repository root `/`, build command `npm run build`, and output directory `dist`. Pages handles deployments itself; there is no separate `npx wrangler deploy` command. A push to the configured production branch deploys to the production URL, so use Git integration only when that is acceptable.
+
+## 3. Create and bind a D1 database
+
+The current `wrangler.toml` deliberately contains `REPLACE_WITH_D1_DATABASE_ID`. Wrangler deployments that load this binding will not be ready until you replace it with a real D1 database ID.
+
+1. From the repository root, log into Wrangler and create a database:
 
    ```sh
+   npx wrangler login
    npm run cf:d1:create
    ```
 
-3. Copy the returned database ID into `wrangler.toml`, replacing `REPLACE_WITH_D1_DATABASE_ID`.
-4. Apply the migration to the linked database:
+2. Copy the database ID from Wrangler's output into `wrangler.toml`, replacing `REPLACE_WITH_D1_DATABASE_ID`. Keep the binding name exactly `KURO_DB`.
+3. In the Pages project's **Settings → Functions → D1 database bindings**, bind `KURO_DB` to the database. Configure the Preview environment first; avoid binding a production database while still testing.
+4. Apply the schema migration to that database:
 
    ```sh
    npx wrangler d1 migrations apply KURO_DB --remote
    ```
 
-5. In the Pages project settings, configure:
+Use `--remote` only for the Cloudflare D1 database. Wrangler's local D1 database is separate.
 
-   | Name | Value |
-   | --- | --- |
-   | `KURO_PUBLIC_ORIGIN` | Exact public HTTPS origin, e.g. `https://kuro.pages.dev` |
-   | `SOMTODAY_WEB_CLIENT_ID` | Client ID approved for KURO's web callback |
-   | `SOMTODAY_WEB_REDIRECT_URI` | Exactly `${KURO_PUBLIC_ORIGIN}/api/somtoday/callback` |
-   | `SOMTODAY_TOKEN_ENCRYPTION_KEY` | Secret: base64 encoding of 32 cryptographically random bytes |
+## 4. Configure Preview variables and secrets
 
-   Bind the D1 database to the Pages project with the binding name `KURO_DB`. The repository's `wrangler.toml` defines this binding for Wrangler-based environments; verify the binding is also present in the Pages dashboard.
+In **Pages → Settings → Variables and Secrets**, add these to the **Preview** environment:
 
-6. Ask Somtoday to register the final callback URI exactly as deployed. Do not enable web connection until Somtoday confirms the client and redirect registration.
-7. Deploy, then confirm `/api/somtoday/status` returns valid JSON and `canConnect: true` before testing an authorized account.
+| Name | Value |
+| --- | --- |
+| `KURO_PUBLIC_ORIGIN` | Exact HTTPS origin for the preview deployment, with no trailing slash |
+| `SOMTODAY_WEB_CLIENT_ID` | Client ID Somtoday approves for this callback |
+| `SOMTODAY_WEB_REDIRECT_URI` | Exactly `${KURO_PUBLIC_ORIGIN}/api/somtoday/callback` |
+| `SOMTODAY_TOKEN_ENCRYPTION_KEY` | Secret containing base64-encoded 32 cryptographically random bytes |
 
-Generate a candidate encryption key locally with Node.js:
+For a branch preview, the origin is usually `https://<branch>.<project>.pages.dev`. Copy the actual preview URL shown by Cloudflare rather than guessing it. Set `KURO_PUBLIC_ORIGIN` to just the origin (for example `https://kuro-preview.kuro.pages.dev`) and `SOMTODAY_WEB_REDIRECT_URI` to that origin plus `/api/somtoday/callback`.
+
+Generate the encryption key on your own computer with Node.js:
 
 ```sh
 node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
 ```
 
-Set it directly as a Cloudflare secret. Do not put the value in source control, paste it into chat, or commit a `.dev.vars` file. Rotating this key invalidates the ability to decrypt existing sessions; users must reconnect after rotation.
+Paste the result directly into Cloudflare as a **Secret**, not a regular variable. Do not put it in source control, paste it into chat, or commit a `.dev.vars` file. Rotating the key makes existing encrypted sessions unreadable; users must reconnect after rotation.
+
+Initially, leave `SOMTODAY_WEB_CLIENT_ID` and `SOMTODAY_WEB_REDIRECT_URI` unset if Somtoday has not approved the web app. KURO will keep web login disabled until the required configuration is present. Do not set a fabricated callback or reuse the Android client ID without approval.
+
+## 5. Request Somtoday callback approval
+
+Once Cloudflare has given you the final preview URL, ask Somtoday to approve:
+
+```text
+https://<your-preview-origin>/api/somtoday/callback
+```
+
+Also ask which client ID KURO should use for this web application. Preview and production hostnames are different callbacks; if you later use a custom domain or production hostname, that exact callback may need separate approval.
+
+Do not attempt real login until Somtoday confirms both the client and callback registration.
+
+## 6. Deploy and verify
+
+For manual preview deployment:
+
+```powershell
+npm run build
+npx wrangler pages deploy dist --project-name <YOUR_PAGES_PROJECT> --branch kuro-preview
+```
+
+Then open the Pages preview URL and check:
+
+1. `https://<preview-origin>/api/somtoday/status` returns JSON.
+2. Before OAuth configuration, it should report `connected: false` and `canConnect: false`.
+3. After the approved client, callback, D1 binding, migration, and variables are configured, it should report `canConnect: true`.
+4. Only then test login with your own account. The callback should return to KURO and show the Somtoday connection.
+
+If Git integration is enabled, pushing a non-production branch triggers a preview deployment; pushing the configured production branch deploys the public production site. Do not push to the production branch while you only intend to test.
 
 ## Local development
 
@@ -59,7 +137,7 @@ npm run build
 npm run cf:dev
 ```
 
-Set local-only variables in an ignored `.dev.vars` file and use Wrangler's local D1 database. Never reuse production credentials or production encryption secrets in local development.
+The local Pages runtime uses Wrangler configuration and local D1. Replace the placeholder D1 ID first, then use an ignored `.dev.vars` file for local-only configuration. Never reuse production credentials or production encryption secrets in local development. Live OAuth requires a registered HTTPS callback and is not expected to work on a plain local HTTP URL.
 
 ## Security and behavior
 

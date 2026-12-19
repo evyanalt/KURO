@@ -5,5 +5,5 @@ pages_build_output_dir = "./dist"
 [[d1_databases]]
 binding = "KURO_DB"
 database_name = "kuro-somtoday"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "fa4fc298-28a9-4ade-aec7-be5de286c61a"
 migrations_dir = "migrations"
