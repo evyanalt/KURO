@@ -115,9 +115,10 @@ This roadmap covers the web application, provider integrations, theme ecosystem,
 **Tasks**
 - [ ] Define KURO application theme and Somtoday theme schemas.
 - [ ] Validate JSON themes before applying.
-- [ ] Catalog Nord, Vesper, and community themes.
-- [ ] Credit the Somtoday Mod.
-- [ ] Add theme previews and metadata.
+- [x] Catalog the existing Nord and Vesper themes with detail pages, previews, and author metadata.
+- [x] Identify the bundled CSS as Somtoday Mod CSS and preserve existing assets.
+- [x] Add copy/download actions for both light and dark Somtoday Mod CSS files.
+- [x] Allow applying a theme accent to KURO using its native Material 3 palette.
 - [x] Generate a complete Material 3 light/dark color scheme from the selected seed color for the web app.
 - [ ] Add manual and image-based seed editing.
 - [ ] Add JSON/CSS import and export.

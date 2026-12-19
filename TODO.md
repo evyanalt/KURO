@@ -10,6 +10,8 @@
 - [x] Implement desktop week grid.
 - [x] Implement mobile one-day and weekly views.
 - [x] Implement overlap layout for simultaneous appointments.
+- [ ] Add a little space between consecutive lessons so cards do not feel stuck together.
+- [ ] Use reduced inner corner radii on adjacent/nearby lesson cards, keeping their outer corners fuller in the M3 Expressive style.
 - [x] Add deterministic mock fixtures for changed, cancelled, added, and overlapping lessons.
 - [ ] Improve timetable loading, error, stale, and empty states.
 - [x] Add provider-aware query keys and range-based schedule fetching.
@@ -59,8 +61,10 @@
 - [ ] Create a versioned KURO theme schema.
 - [ ] Separate JSON configuration themes from CSS-only themes.
 - [ ] Add JSON validation and safe import.
-- [ ] Build theme library metadata and previews.
-- [ ] Credit Somtoday Mod and preserve existing assets.
+- [x] Add Nord and Vesper theme detail pages with previews and author metadata.
+- [x] Apply a selected theme's accent to KURO's Material 3 appearance.
+- [x] Add copy and download actions for light/dark Somtoday Mod CSS, clearly labeled for that target.
+- [x] Credit the existing theme author and preserve the original CSS assets.
 - [x] Generate a full Material 3 light/dark scheme from the saved seed color and apply its semantic roles throughout the web app.
 - [ ] Add image-based color generation.
 - [ ] Add JSON/CSS import and export.

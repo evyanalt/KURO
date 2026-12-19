@@ -1,13 +1,11 @@
 import { ArrowUpRight, Palette } from 'lucide-react'
 import type { CSSProperties } from 'react'
+import { Link } from 'react-router-dom'
+import { themeLibrary } from '../../lib/themeLibrary'
 import { usePreferences } from '../../providers/PreferencesProvider'
 
 export function ThemesPage() {
   const { t } = usePreferences()
-  const themes = [
-    { name: 'Nord', color: '#4A7A94', description: 'A cool Nordic palette with quiet contrast.' },
-    { name: 'Vesper', color: '#8D7CBA', description: 'Warm expressive colors for a softer schedule.' },
-  ]
 
   return (
     <section className="themes-page">
@@ -20,19 +18,19 @@ export function ThemesPage() {
       </header>
       <p className="page-subtitle">{t('themes.description')}</p>
       <div className="theme-library">
-        {themes.map((theme) => (
+        {themeLibrary.map((theme) => (
           <article className="theme-card" key={theme.name}>
-            <div className="theme-preview" style={{ '--theme-preview': theme.color } as CSSProperties}>
+            <div className="theme-preview" style={{ '--theme-preview': theme.lightAccent } as CSSProperties}>
               <span /><span /><span />
             </div>
             <div className="theme-card-copy">
               <div>
                 <h2>{theme.name}</h2>
-                <p>{theme.description}</p>
+                <p>{t(theme.descriptionKey)}</p>
               </div>
-              <button type="button" aria-label={theme.name}>
+              <Link to={`/themes/${theme.id}`} aria-label={t('themes.openDetails', { name: theme.name })}>
                 <ArrowUpRight size={17} aria-hidden="true" />
-              </button>
+              </Link>
             </div>
           </article>
         ))}
