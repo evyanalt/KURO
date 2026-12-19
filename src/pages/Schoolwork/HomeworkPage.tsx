@@ -4,10 +4,12 @@ import { BookOpenCheck, Check, Circle, Plus, RefreshCw, Trash2 } from 'lucide-re
 import { usePreferences } from '../../providers/PreferencesProvider'
 import { useSchoolwork } from '../../providers/SchoolworkProvider'
 import {
-  getNativeHomeworkResource,
-} from '../../providers/capacitor/nativeSomtodayProvider'
-import { isAndroidNative, somtodayBridge } from '../../providers/capacitor/SomtodayBridge'
+  isAndroidNative,
+  somtodayBridge,
+} from '../../providers/capacitor/SomtodayBridge'
 import { getSomtodayWebStatus } from '../../providers/somtoday/webProvider'
+import { getNativeHomeworkResource } from '../../providers/capacitor/nativeSomtodayProvider'
+import { getActiveProviderId } from '../../providers/activeProvider'
 import { createScheduleRepository } from '../../hooks/useSchedule'
 
 type HomeworkFilter = 'open' | 'completed'
@@ -29,6 +31,7 @@ export function HomeworkPage() {
   const [homeworkRefreshError, setHomeworkRefreshError] = useState('')
   const nowKey = todayKey()
   const nativeAndroid = isAndroidNative()
+  const activeProviderId = getActiveProviderId()
   const connectionQuery = useQuery({
     queryKey: ['somtoday-connection'],
     queryFn: async () => nativeAndroid
@@ -134,6 +137,10 @@ export function HomeworkPage() {
       </div>
 
       {storageError && <p className="theme-library-error" role="alert">{t('schoolwork.storageError', { error: storageError })}</p>}
+
+      {activeProviderId === 'zermelo' && (
+        <p className="login-status-note" role="note">{t('login.zermeloHomeworkUnsupported')}</p>
+      )}
 
       {connectionQuery.data?.connected && (
         <section className="schoolwork-panel somtoday-homework-panel">

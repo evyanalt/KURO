@@ -6,11 +6,11 @@ The Android project uses the existing React/Vite application as its UI, bundled 
 
 - `:core` defines the normalized timetable, lesson, homework, cache metadata, and provider result/error contracts. Dates and timestamps use `kotlinx-datetime` and serialize in ISO format.
 - `:somtoday` contains the platform-neutral Somtoday API adapter, pagination, response parsing, mapping, and provider errors. HTTP transport and token delivery are interfaces, not Android dependencies.
-- `:app` supplies the `HttpURLConnection` transport, AppAuth authorization-code flow, Android Keystore credential encryption, app-private snapshot cache, repository, WorkManager refresh, Capacitor `BridgeActivity`, and the `SomtodayBridge` plugin.
+- `:app` supplies the `HttpURLConnection` transports, Somtoday AppAuth authorization-code flow, Android Keystore credential encryption for both providers, app-private snapshot cache, provider repositories, WorkManager refresh, Capacitor `BridgeActivity`, and native Somtoday/Zermelo bridge plugins.
 
 The web UI is shared between browser and Android. The Android package renders only bundled local Vite assets and does not require the hosted website. The bridge returns account status and normalized snapshots and accepts refresh/connect/disconnect requests; it never exposes access tokens, refresh tokens, authorization codes, or PKCE material to JavaScript.
 
-The app can display timetable and homework snapshots, refresh them independently, keep the last successful snapshots when a refresh fails, and schedule a six-hour network-constrained background refresh. Manual and background refreshes currently cover today through the next 21 days. The local snapshot cache contains normalized data, not provider tokens. Provider homework appears separately from local editable assignments and retains optional deadlines.
+The app can display Somtoday and Zermelo timetable snapshots, keep the last successful snapshot when a refresh fails, and schedule a six-hour network-constrained background refresh for connected providers. Manual and background refreshes currently cover today through the next 21 days. The local snapshot cache contains normalized data, not provider tokens. Somtoday homework appears separately from local editable assignments and retains optional deadlines; Zermelo homework is not implemented.
 
 ## Build and tests
 
@@ -45,12 +45,13 @@ If a login attempt fails, the app identifies the stage (authorization, callback 
 ## Credential and cache boundaries
 
 - Refresh tokens and pending OAuth state are encrypted with AES-GCM using keys held by Android Keystore. They are stored in app-private preferences; the access token stays in process memory.
+- Zermelo's access token is encrypted in app-private preferences using a separate Android Keystore key. Its linking code is submitted directly to Zermelo from native networking and is never passed through the JavaScript bridge.
 - Token-bearing requests are not logged. Provider tokens are not serialized into snapshots or sent to Wear OS.
 - Timetable and homework snapshots are kept separately in app-private storage. A failure in one request does not discard success from the other. On refresh failure, the last saved snapshot remains visible and is marked as cached.
 - Logout removes the credential and that account's local snapshots.
 - The timetable cache is app-private but is not encrypted. Cloud synchronization, Wear OS delivery, widgets, notifications, and multi-account management are not included.
-- `SomtodayBridge` is the only web-to-native service boundary. Its actions are `getStatus`, `getPendingLoginError`, `getTimetableRange`, `getHomeworkRange`, `refresh`, `startConnect`, `disconnect`, and `setSystemBars`. Inputs are date ranges, school UUID/name, or theme colors; no token-bearing values are accepted from JavaScript.
-- The native provider adapter is selected only when Capacitor reports Android. Standard browser builds keep the existing mock and web-provider behavior.
+- `SomtodayBridge` and `ZermeloBridge` are the web-to-native service boundaries. The Zermelo bridge accepts only a portal identifier and one-time linking code; no token-bearing values are returned to JavaScript.
+- The native provider adapters are selected only when Capacitor reports Android. Standard browser builds use same-origin Pages Functions for provider access.
 
 ## Known gaps
 
@@ -60,6 +61,7 @@ If a login attempt fails, the app identifies the stage (authorization, callback 
 - Validate the Kotlin response mappings and pagination against sanitized responses from an authorized account or authoritative API material.
 - Add Android storage/repository instrumentation tests and device-level offline/login tests.
 - Confirm background-refresh timing on supported Android versions.
-- Add Zermelo, cloud synchronization, Wear OS, and widgets in later milestones.
+- Verify Zermelo request parameters, token lifetime, and response mapping against a consenting real portal; current evidence is community-derived.
+- Add Zermelo homework, cloud synchronization, Wear OS, and widgets in later milestones.
 
 SomWear documentation was used as historical reference for PKCE, local caching, and independent homework failures. Its source implementation is not present for verification; the Android code does not reproduce its storage or synchronization architecture.

@@ -76,6 +76,14 @@ This flow is a requirement summary, not proof of exact current parameters. Imple
 - Verify appointment version and replacement semantics.
 - Do not treat `valid=true` as the only cancellation/replacement signal.
 
+### KURO implementation status
+
+The current TypeScript and Android clients implement a first timetable-only adapter using the community-observed linking-code exchange, `users/~me`, and weekly `liveschedule` shapes. These are compatibility hypotheses, not a confirmed provider contract. The clients normalize appointment timestamps, subjects, teachers, locations, groups, slot names, remarks, explicit `cancelled` flags, and provider IDs/versions. They do not infer replacements or changed lessons.
+
+The browser sends the linking code to KURO's same-origin Pages Function; the function exchanges it and stores the access token encrypted in D1. The browser only receives connection metadata. Android exchanges natively and encrypts the access token using an Android Keystore-backed key. Neither route sends credentials to JavaScript. Token refresh/expiry behavior is not established; an HTTP 401 currently asks the user to reconnect. Homework and grades are explicitly unsupported by this adapter.
+
+Before calling the integration verified, test with a consenting account on a real school portal, preserve only sanitized fixtures, confirm all request/response fields and token lifetime, and update this section if portal variants require different behavior.
+
 ## Shared provider contract
 
 Both providers must map their data into a normalized timetable model and expose:

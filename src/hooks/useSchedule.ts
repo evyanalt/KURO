@@ -8,10 +8,12 @@ import { isAndroidNative } from '../providers/capacitor/SomtodayBridge'
 
 export function createScheduleRepository(providerId: ScheduleProviderId) {
   const provider = getScheduleProvider(providerId)
-  const cache = providerId === 'somtoday' && isAndroidNative()
+  const cache = (providerId === 'somtoday' || providerId === 'zermelo') && isAndroidNative()
     ? new TimetableCache(null)
     : undefined
-  const accountId = providerId === 'somtoday' ? 'somtoday-account' : 'demo-account'
+  const accountId = providerId === 'somtoday'
+    ? 'somtoday-account'
+    : providerId === 'zermelo' ? 'zermelo-account' : 'demo-account'
   return new TimetableRepository(provider, cache, accountId)
 }
 

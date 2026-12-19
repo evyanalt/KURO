@@ -5,7 +5,7 @@ const storageKey = 'kuro.activeProvider'
 export function getActiveProviderId(): ScheduleProviderId {
   if (typeof window === 'undefined') return 'mock'
   const value = window.localStorage.getItem(storageKey)
-  return value === 'somtoday' || value === 'mock' ? value : 'mock'
+  return value === 'somtoday' || value === 'zermelo' || value === 'mock' ? value : 'mock'
 }
 
 export function hasActiveProviderSelection(): boolean {

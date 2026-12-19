@@ -14,11 +14,13 @@ import {
   isAndroidNative,
   somtodayBridge,
 } from '../../providers/capacitor/SomtodayBridge'
+import { zermeloBridge } from '../../providers/capacitor/ZermeloBridge'
 import { connectNativeSomtoday } from '../../providers/capacitor/nativeSomtodayProvider'
 import {
   getSomtodayWebStatus,
   startSomtodayWebConnect,
 } from '../../providers/somtoday/webProvider'
+import { connectZermeloWeb, getZermeloWebStatus } from '../../providers/zermelo/webProvider'
 
 export function LoginPage() {
   const { t } = usePreferences()
@@ -26,6 +28,10 @@ export function LoginPage() {
   const [activeProvider, setActiveProvider] = useState<ScheduleProviderId>(getActiveProviderId)
   const [tenantUuid, setTenantUuid] = useState('')
   const [schoolName, setSchoolName] = useState('')
+  const [zermeloPortal, setZermeloPortal] = useState('')
+  const [zermeloLinkingCode, setZermeloLinkingCode] = useState('')
+  const [zermeloError, setZermeloError] = useState('')
+  const [zermeloReconnecting, setZermeloReconnecting] = useState(false)
   const [connectError, setConnectError] = useState('')
   const [connecting, setConnecting] = useState(false)
   const [searchParams, setSearchParams] = useSearchParams()
@@ -39,6 +45,13 @@ export function LoginPage() {
     },
     retry: false,
   })
+  const zermeloConnectionQuery = useQuery({
+    queryKey: ['zermelo-connection'],
+    queryFn: async () => nativeAndroid
+      ? zermeloBridge.getStatus()
+      : getZermeloWebStatus(),
+    retry: false,
+  })
   const loginResultQuery = useQuery<string | null>({
     queryKey: ['native-login-result'],
     queryFn: async () => null,
@@ -47,13 +60,24 @@ export function LoginPage() {
   })
   const connected = Boolean(connectionQuery.data?.connected)
   const canConnect = nativeAndroid || connectionQuery.data?.canConnect === true
+  const zermeloConnected = Boolean(zermeloConnectionQuery.data?.connected)
+  const canConnectZermelo = nativeAndroid || (
+    zermeloConnectionQuery.data !== undefined
+    && 'canConnect' in zermeloConnectionQuery.data
+    && zermeloConnectionQuery.data.canConnect === true
+  )
 
   useEffect(() => {
-    if (connected && !hasActiveProviderSelection()) {
-      setActiveProvider('somtoday')
-      setActiveProviderId('somtoday')
+    if (!hasActiveProviderSelection()) {
+      if (connected) {
+        setActiveProvider('somtoday')
+        setActiveProviderId('somtoday')
+      } else if (zermeloConnected) {
+        setActiveProvider('zermelo')
+        setActiveProviderId('zermelo')
+      }
     }
-  }, [connected])
+  }, [connected, zermeloConnected])
 
   useEffect(() => {
     const result = searchParams.get('somtoday')
@@ -119,6 +143,46 @@ export function LoginPage() {
       await queryClient.invalidateQueries({ queryKey: ['somtoday-connection'] })
     } catch (error) {
       setConnectError(error instanceof Error ? error.message : t('login.disconnectError'))
+    }
+  }
+
+  async function connectZermelo(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setZermeloError('')
+    setConnecting(true)
+    try {
+      if (nativeAndroid) {
+        await zermeloBridge.connect({
+          portal: zermeloPortal.trim(),
+          linkingCode: zermeloLinkingCode.trim(),
+        })
+      } else {
+        await connectZermeloWeb(zermeloPortal.trim(), zermeloLinkingCode.trim())
+      }
+      setZermeloLinkingCode('')
+      setZermeloReconnecting(false)
+      await queryClient.invalidateQueries({ queryKey: ['zermelo-connection'] })
+      queryClient.removeQueries({ queryKey: ['schedule'] })
+      queryClient.removeQueries({ queryKey: ['schedule-range'] })
+      selectProvider('zermelo')
+    } catch (error) {
+      setZermeloError(error instanceof Error ? error.message : t('login.zermeloConnectError'))
+    } finally {
+      setConnecting(false)
+    }
+  }
+
+  async function disconnectZermelo() {
+    setZermeloError('')
+    try {
+      if (nativeAndroid) await zermeloBridge.disconnect()
+      else await getScheduleProvider('zermelo').disconnect?.()
+      queryClient.removeQueries({ queryKey: ['schedule'] })
+      queryClient.removeQueries({ queryKey: ['schedule-range'] })
+      selectProvider('mock')
+      await queryClient.invalidateQueries({ queryKey: ['zermelo-connection'] })
+    } catch (error) {
+      setZermeloError(error instanceof Error ? error.message : t('login.zermeloDisconnectError'))
     }
   }
 
@@ -217,12 +281,66 @@ export function LoginPage() {
           <div>
             <h2>Zermelo</h2>
             <p>{t('login.zermeloDetail')}</p>
-            <span className="provider-status-badge">{t('settings.notConnected')}</span>
+            <span className="provider-status-badge">
+              {zermeloConnected
+                ? zermeloConnectionQuery.data?.portal || zermeloConnectionQuery.data?.displayName || t('login.connected')
+                : zermeloConnectionQuery.isLoading
+                  ? t('login.checking')
+                  : t('settings.notConnected')}
+            </span>
           </div>
-          <button type="button" disabled>
-            <span>{t('login.connect')}</span>
-            <ArrowRight size={17} aria-hidden="true" />
-          </button>
+          {zermeloConnected ? (
+            <>
+              <button type="button" onClick={() => selectProvider('zermelo')}>
+                <span>{activeProvider === 'zermelo' ? t('login.active') : t('login.useZermelo')}</span>
+                <ArrowRight size={17} aria-hidden="true" />
+              </button>
+              <button type="button" onClick={() => setZermeloReconnecting((value) => !value)}>
+                <span>{t(zermeloReconnecting ? 'login.cancelReconnect' : 'login.reconnect')}</span>
+                <ArrowRight size={17} aria-hidden="true" />
+              </button>
+              <button type="button" onClick={() => void disconnectZermelo()}>
+                <span>{t('login.disconnect')}</span>
+                <ArrowRight size={17} aria-hidden="true" />
+              </button>
+            </>
+          ) : null}
+          {(!zermeloConnected || zermeloReconnecting) && canConnectZermelo ? (
+            <form className="native-connect-form" onSubmit={(event) => void connectZermelo(event)}>
+              <label className="builder-field">
+                <span>{t('login.zermeloPortal')}</span>
+                <input
+                  required
+                  value={zermeloPortal}
+                  onChange={(event) => setZermeloPortal(event.target.value)}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  autoComplete="off"
+                />
+              </label>
+              <label className="builder-field">
+                <span>{t('login.zermeloLinkingCode')}</span>
+                <input
+                  required
+                  value={zermeloLinkingCode}
+                  onChange={(event) => setZermeloLinkingCode(event.target.value)}
+                  autoCapitalize="characters"
+                  autoCorrect="off"
+                  autoComplete="off"
+                />
+              </label>
+              <button type="submit" disabled={connecting}>
+                <span>{t(connecting ? 'login.connecting' : 'login.connect')}</span>
+                <ArrowRight size={17} aria-hidden="true" />
+              </button>
+            </form>
+          ) : !zermeloConnected && (
+            <button type="button" disabled>
+              <span>{t('login.connect')}</span>
+              <ArrowRight size={17} aria-hidden="true" />
+            </button>
+          )}
+          {zermeloError && <p className="login-status-note" role="alert">{zermeloError}</p>}
         </article>
       </div>
       <a className="provider-reference" href="https://github.com/evyanalt/KURO" target="_blank" rel="noreferrer">

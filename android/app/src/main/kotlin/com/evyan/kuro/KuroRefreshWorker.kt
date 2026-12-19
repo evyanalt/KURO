@@ -21,17 +21,21 @@ class KuroRefreshWorker(
 ) : CoroutineWorker(appContext, params) {
     override suspend fun doWork(): Result {
         val kuro = applicationContext as KuroApplication
-        val accountId = kuro.credentials.read()?.accountId ?: return Result.success()
+        val somtodayAccountId = kuro.credentials.read()?.accountId
+        val hasZermelo = kuro.zermeloCredentials.read() != null
+        if (somtodayAccountId == null && !hasZermelo) return Result.success()
         val start = Clock.System.todayIn(TimeZone.currentSystemDefault())
         val end = start.plus(DatePeriod(days = 21))
-        val result = kuro.repository.refresh(accountId, start, end)
-        return if (
-            result.timetableUpdated && result.homeworkUpdated
-        ) {
-            Result.success()
-        } else {
-            Result.retry()
+        var refreshSucceeded = true
+        if (somtodayAccountId != null) {
+            val result = kuro.repository.refresh(somtodayAccountId, start, end)
+            refreshSucceeded = result.timetableUpdated && result.homeworkUpdated
         }
+        if (hasZermelo) {
+            val result = kuro.zermeloRepository.refresh(start, end)
+            refreshSucceeded = refreshSucceeded && result.freshness == com.evyan.kuro.androiddata.DataFreshness.fresh
+        }
+        return if (refreshSucceeded) Result.success() else Result.retry()
     }
 }
 

@@ -4,7 +4,10 @@ import android.app.Application
 import androidx.work.Configuration
 import com.evyan.kuro.androiddata.AndroidSnapshotStore
 import com.evyan.kuro.androiddata.EncryptedSomtodayCredentialStore
+import com.evyan.kuro.androiddata.EncryptedZermeloCredentialStore
 import com.evyan.kuro.androiddata.KuroRepository
+import com.evyan.kuro.androiddata.ZermeloApi
+import com.evyan.kuro.androiddata.ZermeloRepository
 import com.evyan.kuro.somtoday.AndroidHttpTransport
 import com.evyan.kuro.somtoday.SomtodayApi
 import kotlinx.coroutines.CoroutineScope
@@ -22,11 +25,20 @@ class KuroApplication : Application(), Configuration.Provider {
         private set
     lateinit var repository: KuroRepository
         private set
+    lateinit var zermeloCredentials: EncryptedZermeloCredentialStore
+        private set
+    lateinit var zermeloApi: ZermeloApi
+        private set
+    lateinit var zermeloRepository: ZermeloRepository
+        private set
 
     override fun onCreate() {
         super.onCreate()
         credentials = EncryptedSomtodayCredentialStore(this)
+        zermeloCredentials = EncryptedZermeloCredentialStore(this)
         snapshots = AndroidSnapshotStore(this)
+        zermeloApi = ZermeloApi(zermeloCredentials)
+        zermeloRepository = ZermeloRepository(zermeloCredentials, snapshots, zermeloApi)
         auth = SomtodayAuthManager(this, credentials)
         repository = KuroRepository(
             credentialStore = credentials,

@@ -6,6 +6,7 @@ import {
   isAndroidNative,
   somtodayBridge,
 } from './capacitor/SomtodayBridge'
+import { zermeloBridge } from './capacitor/ZermeloBridge'
 import {
   getActiveProviderId,
   hasActiveProviderSelection,
@@ -40,17 +41,26 @@ export function NativeRuntime() {
         if (loginResult.message) {
           queryClient.setQueryData<string | null>(['native-login-result'], loginResult.message)
         }
-        const status = await somtodayBridge.getStatus()
+        const [status, zermeloStatus] = await Promise.all([
+          somtodayBridge.getStatus(),
+          zermeloBridge.getStatus(),
+        ])
         if (status.connected && !loginResult.message) {
           queryClient.setQueryData<string | null>(['native-login-result'], null)
         }
-        if (!active || !status.connected) return
-        if (!hasActiveProviderSelection()) setActiveProviderId('somtoday')
-        await somtodayBridge.refresh(refreshRange())
+        if (!active || (!status.connected && !zermeloStatus.connected)) return
+        if (!hasActiveProviderSelection()) {
+          setActiveProviderId(status.connected ? 'somtoday' : 'zermelo')
+        }
+        await Promise.all([
+          ...(status.connected ? [somtodayBridge.refresh(refreshRange())] : []),
+          ...(zermeloStatus.connected ? [zermeloBridge.refresh(refreshRange())] : []),
+        ])
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: ['schedule'] }),
           queryClient.invalidateQueries({ queryKey: ['schedule-range'] }),
           queryClient.invalidateQueries({ queryKey: ['somtoday-homework'] }),
+          queryClient.invalidateQueries({ queryKey: ['zermelo-connection'] }),
         ])
       } catch (error) {
         console.warn('KURO could not synchronize native Somtoday data.', error)
@@ -58,6 +68,7 @@ export function NativeRuntime() {
           queryClient.invalidateQueries({ queryKey: ['schedule'] }),
           queryClient.invalidateQueries({ queryKey: ['schedule-range'] }),
           queryClient.invalidateQueries({ queryKey: ['somtoday-homework'] }),
+          queryClient.invalidateQueries({ queryKey: ['zermelo-connection'] }),
         ])
       }
     }
@@ -86,13 +97,39 @@ export function NativeRuntime() {
       }
       void synchronize()
     })
+    const zermeloDataListener = zermeloBridge.addListener('dataUpdated', () => {
+      void Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['schedule'] }),
+        queryClient.invalidateQueries({ queryKey: ['schedule-range'] }),
+      ])
+    })
+    const zermeloConnectionListener = zermeloBridge.addListener('connectionChanged', (event) => {
+      void queryClient.invalidateQueries({ queryKey: ['zermelo-connection'] })
+      const disconnected = typeof event === 'object'
+        && event !== null
+        && 'connected' in event
+        && event.connected === false
+      if (disconnected) {
+        queryClient.removeQueries({ queryKey: ['schedule'] })
+        queryClient.removeQueries({ queryKey: ['schedule-range'] })
+        if (getActiveProviderId() === 'zermelo') setActiveProviderId('mock')
+      }
+      void synchronize()
+    })
     const returnListener = async () => {
-      void queryClient.invalidateQueries({ queryKey: ['somtoday-connection'] })
+      void Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['somtoday-connection'] }),
+        queryClient.invalidateQueries({ queryKey: ['zermelo-connection'] }),
+      ])
       try {
-        const status = await somtodayBridge.getStatus()
-        if (status.connected) setActiveProviderId('somtoday')
+        const [status, zermeloStatus] = await Promise.all([
+          somtodayBridge.getStatus(),
+          zermeloBridge.getStatus(),
+        ])
+        if (status.connected && !hasActiveProviderSelection()) setActiveProviderId('somtoday')
+        else if (zermeloStatus.connected && !hasActiveProviderSelection()) setActiveProviderId('zermelo')
       } catch (error) {
-        console.warn('KURO could not read the Somtoday connection state.', error)
+        console.warn('KURO could not read a provider connection state.', error)
       }
       void synchronize()
     }
@@ -124,6 +161,8 @@ export function NativeRuntime() {
       void appStateListener.then((listener) => listener.remove())
       void dataListener.then((listener) => listener.remove())
       void connectionListener.then((listener) => listener.remove())
+      void zermeloDataListener.then((listener) => listener.remove())
+      void zermeloConnectionListener.then((listener) => listener.remove())
       void backListener.then((listener) => listener.remove())
     }
   }, [queryClient])

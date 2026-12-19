@@ -2,12 +2,12 @@
 
 ## Status and prerequisites
 
-KURO includes a same-origin Cloudflare Pages Functions backend for Somtoday OAuth, token custody, timetable, homework, refresh, and disconnect. It is not live-ready until all of these are true:
+KURO includes a same-origin Cloudflare Pages Functions backend for Somtoday and Zermelo connection flows, token custody, and timetable access. Somtoday web OAuth additionally requires approval of its web client and callback. It is not live-ready until all of these are true:
 
 1. The repository is deployed as a **Cloudflare Pages project**, not a standalone Worker.
 2. A D1 database is created and its ID is set in `wrangler.toml`.
-3. The D1 migration is applied.
-4. The required Pages runtime variables and encryption secret are configured.
+3. All D1 migrations are applied.
+4. The required Pages runtime variables and provider encryption secrets are configured.
 5. Somtoday approves a web OAuth client and the exact HTTPS callback for the chosen Pages hostname.
 
 Do not use the historical `somtoday-leerling-native` client ID for web unless Somtoday confirms it is registered for the KURO callback. Do not invent a client secret or share credentials with KURO maintainers.
@@ -85,6 +85,7 @@ In **Pages → Settings → Variables and Secrets**, add these to the **Preview*
 | `SOMTODAY_WEB_CLIENT_ID` | Client ID Somtoday approves for this callback |
 | `SOMTODAY_WEB_REDIRECT_URI` | Exactly `${KURO_PUBLIC_ORIGIN}/api/somtoday/callback` |
 | `SOMTODAY_TOKEN_ENCRYPTION_KEY` | Secret containing base64-encoded 32 cryptographically random bytes |
+| `ZERMELO_TOKEN_ENCRYPTION_KEY` | Separate Secret containing base64-encoded 32 cryptographically random bytes |
 
 For a branch preview, the origin is usually `https://<branch>.<project>.pages.dev`. Copy the actual preview URL shown by Cloudflare rather than guessing it. Set `KURO_PUBLIC_ORIGIN` to just the origin (for example `https://kuro-preview.kuro.pages.dev`) and `SOMTODAY_WEB_REDIRECT_URI` to that origin plus `/api/somtoday/callback`.
 
@@ -94,9 +95,9 @@ Generate the encryption key on your own computer with Node.js:
 node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
 ```
 
-Paste the result directly into Cloudflare as a **Secret**, not a regular variable. Do not put it in source control, paste it into chat, or commit a `.dev.vars` file. Rotating the key makes existing encrypted sessions unreadable; users must reconnect after rotation.
+Run the command separately for each provider encryption secret and paste each result directly into Cloudflare as a **Secret**, not a regular variable. Do not put keys in source control, paste them into chat, or commit a `.dev.vars` file. Rotating a provider key makes its existing encrypted sessions unreadable; those users must reconnect.
 
-Initially, leave `SOMTODAY_WEB_CLIENT_ID` and `SOMTODAY_WEB_REDIRECT_URI` unset if Somtoday has not approved the web app. KURO will keep web login disabled until the required configuration is present. Do not set a fabricated callback or reuse the Android client ID without approval.
+Initially, leave `SOMTODAY_WEB_CLIENT_ID` and `SOMTODAY_WEB_REDIRECT_URI` unset if Somtoday has not approved the web app. KURO will keep Somtoday web login disabled until the required configuration is present. Zermelo uses its separate encryption secret; it does not use Somtoday's client ID or callback. Its endpoint assumptions are community-derived and require real-portal verification before public release.
 
 ## 5. Request Somtoday callback approval
 
@@ -141,11 +142,11 @@ The local Pages runtime uses Wrangler configuration and local D1. Replace the pl
 
 ## Security and behavior
 
-- The browser calls same-origin `/api/somtoday/*` routes. Provider access and refresh tokens stay in the BFF and are AES-GCM encrypted in D1.
+- The browser calls same-origin `/api/somtoday/*` or `/api/zermelo/*` routes. Provider tokens stay in the BFF and are AES-GCM encrypted in D1 with separate encryption keys.
 - The browser receives a random opaque session cookie with `Secure`, `HttpOnly`, `SameSite=Lax`, and `__Host-` protections. OAuth state is stored hashed; PKCE material is encrypted while the attempt is pending.
-- Only normalized schedule/homework models are returned to JavaScript. No provider token is stored in browser local storage.
+- Only normalized schedule models and connection metadata are returned to JavaScript. No provider token is returned to or stored in browser local storage.
 - Normalized timetable and homework snapshots may be cached locally for offline viewing. Disconnect clears the corresponding snapshots as well as the server-side credential record.
-- Timetable and homework requests are independent. Failure of one endpoint must not discard a successful response from the other.
+- Somtoday timetable and homework requests are independent. Zermelo currently exposes timetable only; homework and grades are explicitly unsupported.
 - The BFF and OAuth integration have unit checks for callback state/expiry validation and authenticated encryption, but there has been no live Somtoday web callback, deployment, or real-account verification yet.
 
 ## Checks
