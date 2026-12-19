@@ -196,9 +196,6 @@ export function LoginPage() {
         <span className="header-icon"><LogIn size={21} aria-hidden="true" /></span>
       </header>
       <p className="page-subtitle">{t('login.description')}</p>
-      {!nativeAndroid && !canConnect && (
-        <p className="login-status-note" role="note">{t('login.notAvailable')}</p>
-      )}
       {nativeAndroid && loginResultQuery.data && (
         <p className="login-status-note" role="alert">{loginResultQuery.data}</p>
       )}
@@ -274,6 +271,9 @@ export function LoginPage() {
               <ArrowRight size={17} aria-hidden="true" />
             </button>
           )}
+          {!connected && !canConnect && (
+            <p className="login-status-note" role="note">{t('login.notAvailable')}</p>
+          )}
           {connectError && <p className="login-status-note" role="alert">{connectError}</p>}
         </article>
         <article className="provider-card">
@@ -305,7 +305,7 @@ export function LoginPage() {
               </button>
             </>
           ) : null}
-          {(!zermeloConnected || zermeloReconnecting) && canConnectZermelo ? (
+          {(!zermeloConnected || zermeloReconnecting) && (
             <form className="native-connect-form" onSubmit={(event) => void connectZermelo(event)}>
               <label className="builder-field">
                 <span>{t('login.zermeloPortal')}</span>
@@ -334,11 +334,13 @@ export function LoginPage() {
                 <ArrowRight size={17} aria-hidden="true" />
               </button>
             </form>
-          ) : !zermeloConnected && (
-            <button type="button" disabled>
-              <span>{t('login.connect')}</span>
-              <ArrowRight size={17} aria-hidden="true" />
-            </button>
+          )}
+          {!nativeAndroid && !canConnectZermelo && !zermeloConnectionQuery.isLoading && (
+            <p className="login-status-note" role="note">
+              {t(zermeloConnectionQuery.isError
+                ? 'login.zermeloBackendUnavailable'
+                : 'login.zermeloBackendNotConfigured')}
+            </p>
           )}
           {zermeloError && <p className="login-status-note" role="alert">{zermeloError}</p>}
         </article>
