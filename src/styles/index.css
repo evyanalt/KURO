@@ -182,10 +182,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .timeline-heading { display: flex; align-items: baseline; justify-content: space-between; margin: 28px 2px 12px; }
 .timeline-heading h2 { margin: 0; font: 820 18px var(--font-display); letter-spacing: -.02em; }
 .timeline-heading span { color: var(--color-ink-soft); font-size: 10px; }
-.timeline { display: grid; gap: 8px; }
+.timeline { display: grid; gap: 12px; }
 .timeline-entry { display: grid; gap: 8px; }
-.lesson-row { display: grid; gap: 8px; }
+.lesson-row { display: grid; gap: 12px; }
 .lesson-card { position: relative; display: grid; grid-template-columns: 82px minmax(0, 1fr); min-height: 128px; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-1); }
+.lesson-card-connected-left { border-top-right-radius: var(--radius-md); border-bottom-right-radius: var(--radius-md); }
+.lesson-card-connected-right { border-top-left-radius: var(--radius-md); border-bottom-left-radius: var(--radius-md); }
 .lesson-accent { position: absolute; inset: 18px auto 18px 0; width: 5px; border-radius: 0 6px 6px 0; background: var(--md-sys-color-secondary); }
 .lesson-card-changed .lesson-accent { background: var(--color-warning); }
 .lesson-card-cancelled .lesson-accent { background: var(--color-danger); }
@@ -229,9 +231,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .week-time-axis { display: grid; grid-template-rows: repeat(8, 72px); border-right: 1px solid var(--color-border); }
 .week-time-axis span { padding: 7px 8px 0 0; border-bottom: 1px solid var(--color-border); color: var(--color-ink-soft); font-size: 8px; text-align: right; }
 .week-day { position: relative; min-width: 112px; height: 576px; border-right: 1px solid var(--color-border); background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 71px, var(--color-border) 71px, var(--color-border) 72px); }
-.week-lesson { position: absolute; z-index: 2; display: grid; align-content: start; gap: 2px; overflow: hidden; padding: 7px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); text-align: left; }
+.week-lesson { position: absolute; z-index: 2; display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 2px; overflow: hidden; padding: 7px; border: 1px solid var(--color-border); border-radius: 18px; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); text-align: left; }
+.week-lesson-connected-before { border-top-left-radius: 7px; border-top-right-radius: 7px; }
+.week-lesson-connected-after { border-bottom-left-radius: 7px; border-bottom-right-radius: 7px; }
+.week-lesson-overlap-left { border-top-left-radius: 7px; border-bottom-left-radius: 7px; }
+.week-lesson-overlap-right { border-top-right-radius: 7px; border-bottom-right-radius: 7px; }
+.week-lesson span, .week-lesson small, .week-lesson strong { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .week-lesson span, .week-lesson small { font-size: 8px; }
-.week-lesson strong { overflow: hidden; font-size: 10px; text-overflow: ellipsis; }
+.week-lesson strong { font-size: 10px; }
 .week-lesson-changed { background: var(--color-warning-soft); color: var(--color-warning-ink); }
 .week-lesson-cancelled { background: var(--color-danger-soft); color: var(--color-danger-ink); text-decoration: line-through; }
 .week-lesson-added { background: var(--color-accent-soft); color: var(--color-accent-strong); }

@@ -21,7 +21,7 @@ import {
   genericScheduleProfile,
   getWeekdaySchedule,
 } from '../../lib/scheduleProfiles'
-import { layOutOverlappingLessons } from '../../lib/scheduleLayout'
+import { getConnectedLessonEdges, layOutOverlappingLessons } from '../../lib/scheduleLayout'
 import { usePreferences } from '../../providers/PreferencesProvider'
 import { useScheduleProfiles } from '../../providers/ScheduleProfilesProvider'
 import type { ScheduleProfile } from '../../models/scheduleProfile'
@@ -256,35 +256,51 @@ export function SchedulePage() {
             ))}
           </div>
 
-          {weekDates.map((date, dayIndex) => (
-            <div className="week-day" key={weekDates[dayIndex]}>
-              {layOutOverlappingLessons(weekScheduleByDate.get(date)?.lessons ?? []).map(({ lesson, column, columnCount }) => {
-                const top = ((minutesFromTime(lesson.startTime) - 480) / 60) * 72
-                const height = ((minutesFromTime(lesson.endTime) - minutesFromTime(lesson.startTime)) / 60) * 72
-                return (
-                  <button
-                    type="button"
-                    className={`week-lesson week-lesson-${lesson.status}`}
-                    style={{
-                      top: `${Math.max(0, top)}px`,
-                      height: `${Math.max(44, height)}px`,
-                      left: `calc(${column * (100 / columnCount)}% + 3px)`,
-                      width: `calc(${100 / columnCount}% - 6px)`,
-                    }}
-                    key={lesson.id}
-                    onClick={() => {
-                      setSelectedDate(weekDates[dayIndex])
-                      setView('day')
-                    }}
-                  >
-                    <span>{formatTime(lesson.startTime, locale)}</span>
-                    <strong>{lesson.subject}</strong>
-                    <small>{lesson.room}</small>
-                  </button>
-                )
-              })}
-            </div>
-          ))}
+          {weekDates.map((date, dayIndex) => {
+            const dayLessons = weekScheduleByDate.get(date)?.lessons ?? []
+            const connectedEdges = getConnectedLessonEdges(dayLessons)
+
+            return (
+              <div className="week-day" key={date}>
+                {layOutOverlappingLessons(dayLessons).map(({ lesson, column, columnCount }) => {
+                  const connectedBefore = connectedEdges.top.has(lesson.id)
+                  const connectedAfter = connectedEdges.bottom.has(lesson.id)
+                  const topInset = connectedBefore ? 2 : 0
+                  const bottomInset = connectedAfter ? 2 : 0
+                  const top = ((minutesFromTime(lesson.startTime) - 480) / 60) * 72
+                  const height = ((minutesFromTime(lesson.endTime) - minutesFromTime(lesson.startTime)) / 60) * 72
+                  const connectedClasses = [
+                    connectedBefore && 'week-lesson-connected-before',
+                    connectedAfter && 'week-lesson-connected-after',
+                    connectedEdges.left.has(lesson.id) && 'week-lesson-overlap-left',
+                    connectedEdges.right.has(lesson.id) && 'week-lesson-overlap-right',
+                  ].filter(Boolean).join(' ')
+
+                  return (
+                    <button
+                      type="button"
+                      className={`week-lesson week-lesson-${lesson.status}${connectedClasses ? ` ${connectedClasses}` : ''}`}
+                      style={{
+                        top: `${Math.max(0, top + topInset)}px`,
+                        height: `${Math.max(40, height - topInset - bottomInset)}px`,
+                        left: `calc(${column * (100 / columnCount)}% + 3px)`,
+                        width: `calc(${100 / columnCount}% - 6px)`,
+                      }}
+                      key={lesson.id}
+                      onClick={() => {
+                        setSelectedDate(weekDates[dayIndex])
+                        setView('day')
+                      }}
+                    >
+                      <span>{formatTime(lesson.startTime, locale)}</span>
+                      <strong>{lesson.subject}</strong>
+                      <small>{lesson.room}</small>
+                    </button>
+                  )
+                })}
+              </div>
+            )
+          })}
         </section>
       ) : (
         <>
@@ -339,13 +355,22 @@ export function SchedulePage() {
                       className="lesson-row"
                       style={group.length > 1 ? { gridTemplateColumns: `repeat(${group[0].columnCount}, minmax(0, 1fr))` } : undefined}
                     >
-                      {group.map(({ lesson }) => (
-                        <LessonCard
-                          lesson={lesson}
-                          profilePeriod={findProfilePeriod(dayProfile, lesson.period)}
-                          key={lesson.id}
-                        />
-                      ))}
+                      {group.map(({ lesson, column }) => {
+                        const connectedEdge = group.length === 2
+                          ? column === 0
+                            ? 'lesson-card-connected-left'
+                            : 'lesson-card-connected-right'
+                          : undefined
+
+                        return (
+                          <LessonCard
+                            lesson={lesson}
+                            profilePeriod={findProfilePeriod(dayProfile, lesson.period)}
+                            className={connectedEdge}
+                            key={lesson.id}
+                          />
+                        )
+                      })}
                     </div>
                   </div>
                 )

@@ -8,9 +8,10 @@ import { usePreferences } from '../../providers/PreferencesProvider'
 interface LessonCardProps {
   lesson: Lesson
   profilePeriod?: SchedulePeriod
+  className?: string
 }
 
-export function LessonCard({ lesson, profilePeriod }: LessonCardProps) {
+export function LessonCard({ lesson, profilePeriod, className }: LessonCardProps) {
   const { locale, t } = usePreferences()
   const startTime = formatTime(lesson.startTime, locale)
   const endTime = formatTime(lesson.endTime, locale)
@@ -25,7 +26,7 @@ export function LessonCard({ lesson, profilePeriod }: LessonCardProps) {
 
   return (
     <article
-      className={`lesson-card lesson-card-${lesson.status}`}
+      className={['lesson-card', `lesson-card-${lesson.status}`, className].filter(Boolean).join(' ')}
       aria-label={t('lesson.accessibleLabel', {
         subject: lesson.subject,
         startTime,

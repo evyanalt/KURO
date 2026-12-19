@@ -10,8 +10,8 @@
 - [x] Implement desktop week grid.
 - [x] Implement mobile one-day and weekly views.
 - [x] Implement overlap layout for simultaneous appointments.
-- [ ] Add a little space between consecutive lessons so cards do not feel stuck together.
-- [ ] Use reduced inner corner radii on adjacent/nearby lesson cards, keeping their outer corners fuller in the M3 Expressive style.
+- [x] Add a little space between consecutive lessons in day and week views.
+- [x] Use reduced inner corner radii on adjacent lesson cards in day and week views, keeping their outer corners fuller in the M3 Expressive style.
 - [x] Add deterministic mock fixtures for changed, cancelled, added, and overlapping lessons.
 - [ ] Improve timetable loading, error, stale, and empty states.
 - [x] Add provider-aware query keys and range-based schedule fetching.
@@ -21,6 +21,7 @@
 - [ ] Add notification settings UI.
 - [ ] Add automated component and integration tests.
 - [ ] Add accessibility and keyboard-navigation checks.
+- [ ] Add user profile picture settings with the notice that it's local only, and does not sync between browsers and devices.
 
 ## Schedule Profiles
 

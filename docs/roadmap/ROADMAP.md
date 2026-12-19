@@ -46,6 +46,7 @@ This roadmap covers the web application, provider integrations, theme ecosystem,
 - [x] Implement overlap-column layout.
 - [x] Add desktop week grid.
 - [x] Add mobile day view and optional week view.
+- [x] Add breathing room between day/week lessons and M3 Expressive connected corners for adjacent lessons.
 - [x] Define the versioned Schedule Profile format and runtime validation.
 - [x] Add persistent web profile selection, custom editing, preview, and JSON import/export.
 - [x] Add the static community profile catalogue and contribution guide.
