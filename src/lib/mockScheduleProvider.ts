@@ -1,5 +1,6 @@
+import type { HomeworkSnapshot } from '../models/homework'
 import type { ScheduleDay, Lesson } from '../models/schedule'
-import type { ScheduleProvider } from '../providers/types'
+import type { ProviderResult, ScheduleProvider } from '../providers/types'
 
 const schoolWeek: Lesson[] = [
   {
@@ -69,13 +70,18 @@ const schoolWeek: Lesson[] = [
 export const mockScheduleProvider: ScheduleProvider = {
   id: 'mock',
   capabilities: {
-    homework: false,
+    homework: true,
     lessonDetails: true,
     liveSchedule: false,
+    timetableRange: true,
+    cancellation: true,
+    replacement: true,
+    versions: true,
+    grades: false,
   },
-  async getSchedule(date): Promise<ScheduleDay> {
+  async getSchedule(date): Promise<ProviderResult<ScheduleDay>> {
     const weekday = new Date(`${date}T12:00:00`).getDay()
-    await new Promise((resolve) => window.setTimeout(resolve, 280))
+    await new Promise((resolve) => setTimeout(resolve, 280))
 
     const lessons = weekday === 1
       ? [
@@ -95,13 +101,16 @@ export const mockScheduleProvider: ScheduleProvider = {
         ].sort((a, b) => a.startTime.localeCompare(b.startTime))
       : schoolWeek
 
-    return {
+    return { ok: true, data: {
       date,
       lessons: (weekday === 0 || weekday === 6 ? [] : lessons).map((lesson) => ({
         ...lesson,
         source: lesson.source ?? 'mock',
       })),
-    }
+      freshness: 'fresh',
+      lastSuccessfulUpdate: new Date().toISOString(),
+      providerId: 'mock',
+    } }
   },
   async getScheduleRange(startDate, endDate) {
     const dates: string[] = []
@@ -117,9 +126,64 @@ export const mockScheduleProvider: ScheduleProvider = {
       current.setDate(current.getDate() + 1)
     }
 
-    return Promise.all(dates.map((date) => mockScheduleProvider.getSchedule(date)))
+    const results = await Promise.all(dates.map((date) => mockScheduleProvider.getSchedule(date)))
+    const failed = results.find((result) => !result.ok)
+    if (failed && !failed.ok) return failed
+    return {
+      ok: true,
+      data: results
+        .filter((result): result is Extract<typeof result, { ok: true }> => result.ok)
+        .map((result) => result.data),
+    }
   },
   async getConnectionState() {
     return 'unavailable'
+  },
+  async getHomeworkRange(startDate, endDate): Promise<ProviderResult<HomeworkSnapshot>> {
+    await new Promise((resolve) => setTimeout(resolve, 180))
+    const start = new Date(`${startDate}T12:00:00`)
+    const end = new Date(`${endDate}T12:00:00`)
+    const assignments = []
+    for (let index = 0; start <= end; index += 1, start.setDate(start.getDate() + 1)) {
+      const weekday = start.getDay()
+      if (weekday === 0 || weekday === 6) continue
+      const date = [
+        start.getFullYear(),
+        String(start.getMonth() + 1).padStart(2, '0'),
+        String(start.getDate()).padStart(2, '0'),
+      ].join('-')
+      if (weekday === 1 || weekday === 3 || weekday === 5) {
+        assignments.push({
+          id: `demo-homework-${date}`,
+          providerId: 'mock' as const,
+          accountId: 'demo-account',
+          providerAssignmentId: `demo-assignment-${date}`,
+          title: weekday === 1 ? 'Biology vocabulary' : weekday === 3 ? 'Dutch reading' : 'Physics exercises',
+          description: 'Demo assignment with a provider-neutral deadline.',
+          subject: weekday === 1 ? 'Biology' : weekday === 3 ? 'Dutch' : 'Physics',
+          dueDate: date,
+          dueAt: `${date}T16:00:00+01:00`,
+          completed: false,
+          completionSource: 'local' as const,
+          updatedAt: new Date().toISOString(),
+        })
+      }
+    }
+    return {
+      ok: true,
+      data: {
+        modelSchemaVersion: 1,
+        snapshotId: `demo-homework-${startDate}-${endDate}`,
+        providerId: 'mock',
+        accountId: 'demo-account',
+        startDate,
+        endDate,
+        fetchedAt: new Date().toISOString(),
+        revision: `demo-homework-${startDate}-${endDate}-${assignments.length}`,
+        completeness: 'full',
+        warnings: [],
+        assignments,
+      },
+    }
   },
 }

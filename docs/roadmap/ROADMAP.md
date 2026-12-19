@@ -13,11 +13,14 @@ This roadmap covers the web application, provider integrations, theme ecosystem,
 **Dependencies:** None.
 
 **Tasks**
-- [ ] Audit the existing web prototype and assets.
-- [ ] Document provider contracts and platform boundaries.
+- [x] Audit the existing web prototype and assets.
+- [x] Document provider contracts and platform boundaries.
 - [ ] Verify Somtoday and Zermelo authentication facts.
 - [ ] Define theme schemas and validation requirements.
 - [ ] Establish build and test conventions.
+- [x] Establish normalized timetable and homework foundation types.
+- [x] Establish provider result/error contracts and mock provider parity.
+- [x] Establish cache-first repository behavior and browser cache foundation.
 
 **Acceptance criteria**
 - Repository architecture and provider boundaries are documented.
@@ -42,7 +45,7 @@ This roadmap covers the web application, provider integrations, theme ecosystem,
 **Dependencies:** Phase 0.
 
 **Tasks**
-- [ ] Add normalized lesson arrays and source metadata.
+- [x] Add normalized lesson arrays and source metadata.
 - [x] Implement overlap-column layout.
 - [x] Add desktop week grid.
 - [x] Add mobile day view and optional week view.
@@ -62,8 +65,8 @@ This roadmap covers the web application, provider integrations, theme ecosystem,
 - [x] Add local-only profile picture selection and removal.
 - [ ] Connect homework and grade records to provider synchronization.
 - [ ] Add calendar-date-specific special schedules.
-- [ ] Improve cancelled, changed, added, free-period, and empty states.
-- [ ] Add deterministic mock schedules and fixtures.
+- [x] Improve cancelled, changed, added, moved, free-period, and empty states.
+- [x] Add deterministic mock schedules and fixtures.
 - [ ] Preserve Dutch/English and light/dark behavior.
 - [x] Allow the web theme to follow the operating system light/dark preference.
 - [x] Add a persistent, user-selectable accent seed color with contrast-aware primary tones.

@@ -10,6 +10,8 @@ KURO is a cross-platform timetable ecosystem. The web, Android, and Wear OS appl
 
 The repository starts with a web application prototype. Android and Wear OS are deferred until the web schedule, provider contracts, and shared schemas are stable.
 
+For the detailed provider, normalization, cache, Wear OS, cloud, and migration proposal, see [Provider, cache, and synchronization architecture](provider-sync-architecture.md).
+
 ## Repository layout
 
 The current web repository uses this layout:
@@ -80,6 +82,29 @@ The UI is not a provider. `useSchedule` resolves providers through the registry 
 
 Supported providers are independently selectable. Both may exist in settings, and the future data layer may support later simultaneous-provider selection. Until merge semantics are verified, do not merge timetable sources without clear source tracking and conflict rules.
 
+### Implemented foundation modules
+
+- `src/models/schedule.ts`: provider-independent timetable and snapshot compatibility types.
+- `src/models/homework.ts`: provider-independent homework snapshot types.
+- `src/providers/types.ts`: provider capabilities, authentication state, account, standardized provider errors, and success/error result types.
+- `src/providers/repository.ts`: provider-independent cache-first timetable and homework operations.
+- `src/providers/cache.ts`: browser local-storage cache with per-provider, per-account, per-day records and account invalidation.
+- `src/lib/mockScheduleProvider.ts`: realistic demo provider implementing the shared contract.
+- `src/lib/timetableCodec.ts`: versioned snapshot serialization and validation.
+
+The mock provider is explicitly identified by `providerId: 'mock'` and account `demo-account`. Real Somtoday and Zermelo providers are not registered and do not perform network authentication.
+
+### Adding a provider
+
+1. Implement `ScheduleProvider` from `src/providers/types.ts`.
+2. Return `ProviderResult<T>` for every supported schedule or homework operation.
+3. Keep provider API fields and raw response parsing inside the provider adapter.
+4. Map provider records into `ScheduleDay`, `Lesson`, and `HomeworkSnapshot`.
+5. Use one stable provider/account record ID and expose provider-specific IDs through `providerReference` or provider assignment IDs.
+6. Declare supported capabilities explicitly; omit unsupported operations instead of fabricating behavior.
+7. Register the provider in `src/providers/registry.ts` only after fixtures and normalization tests pass.
+8. Use `TimetableRepository` for caching and stale fallback rather than storing provider payloads in React state.
+
 ### Somtoday
 
 Somtoday integration is community-documented rather than officially documented. It needs verification of OAuth/PKCE behavior, school selection, callback behavior, API mappings, refresh behavior, and web/native security constraints.
@@ -94,12 +119,21 @@ Linking codes and access tokens must never be logged. Provider credentials requi
 
 ## Schedule fetching and caching
 
-TanStack Query currently supplies in-memory fetching and caching for mock data. The production web implementation should add:
+TanStack Query supplies schedule query state for the web application. The implemented foundation adds:
+
+- A provider-independent `TimetableRepository`.
+- Per-provider, per-account, per-day browser cache records.
+- Cache-first day and range reads.
+- Explicit `fresh`, `stale`, and `unavailable` results.
+- Cached fallback after provider refresh failures.
+- Independent homework cache snapshots and refresh operations.
+- Provider-level standardized success/error results.
+- Mock timetable and homework data for the same contract used by future providers.
+
+The production provider implementation should still add:
 
 - Range-based schedule queries.
-- Offline persistence appropriate to browser capabilities.
-- Explicit stale/refresh states.
-- Retry and error states.
+- Provider-specific retry and throttling policies.
 - Cancellation and replacement checks.
 - Independent provider query keys.
 - Deduplicated notifications and refreshes.
@@ -150,6 +184,11 @@ Implemented:
 - Dutch and English interface strings.
 - Light and dark appearance.
 - Mock schedule provider.
+- Provider-independent normalized timetable, homework, snapshot, result and error types.
+- Cache-first `TimetableRepository` with per-provider/per-account/per-day browser cache entries.
+- Mock timetable and homework provider with changed, cancelled, added, overlapping and empty states.
+- Fresh, stale and unavailable schedule states in the web schedule experience.
+- Timetable serialization and provider/repository/cache tests.
 - Provider registry, capability metadata, connection-state contract, and range query boundary.
 - Schedule Profile schema, runtime validation, built-in template, and static community catalogue.
 - Persistent web profile selection and custom profile editor with live preview and JSON import/export.
@@ -165,8 +204,6 @@ Implemented:
 Not implemented:
 
 - Real provider authentication or API calls.
-- Offline schedule cache.
-- Theme library or theme builder.
 - Android and Wear OS applications.
 - Notifications.
 - Widget and watch-face implementations.

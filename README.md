@@ -17,7 +17,7 @@ npm install
 npm run dev
 ```
 
-Create a production build with `npm run build`, or preview one with `npm run preview`.
+Create a production build with `npm run build`, run `npm test` for the Vitest suite, or preview with `npm run preview`.
 
 ### Project map
 
@@ -25,6 +25,8 @@ Create a production build with `npm run build`, or preview one with `npm run pre
 - `src/components/` contains shared layout and schedule UI.
 - `src/models/schedule.ts` defines the provider-independent timetable model.
 - `src/providers/` defines the shared provider contract and provider-specific extension points.
+- `src/providers/repository.ts` provides cache-first timetable and homework repositories.
+- `src/providers/cache.ts` stores normalized per-day and homework snapshots in browser local storage.
 - `src/lib/mockScheduleProvider.ts` supplies the schedule used by the app until integrations are implemented.
 - `src/styles/` holds the CSS-variable-based design system and responsive styles.
 - `media/` and `themes/` retain the existing brand and Somtoday theme assets.

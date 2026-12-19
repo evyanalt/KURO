@@ -96,6 +96,9 @@ export function SchedulePage() {
   const positionedLessons = layOutOverlappingLessons(lessons)
   const isToday = selectedDate === toDateKey(new Date())
   const lessonLabel = lessons.length === 1 ? t('schedule.lesson') : t('schedule.lessons')
+  const isCached = data?.freshness === 'stale'
+  const weekIsCached = Boolean(weekData?.some((day) => day.freshness === 'stale'))
+  const weekIsPartial = Boolean(weekData?.some((day) => day.partial))
   const snapshot = isToday && !isLoading && (!isError || Boolean(data))
     ? getScheduleSnapshot(dayProfile, lessons, now)
     : undefined
@@ -224,16 +227,16 @@ export function SchedulePage() {
       </section>
 
       {view === 'day' && data && (
-        <div className={`schedule-refresh-status${isError ? ' schedule-refresh-status-stale' : ''}`} role="status">
+        <div className={`schedule-refresh-status${isError || isCached ? ' schedule-refresh-status-stale' : ''}`} role="status">
           <span>
-            {isError
+            {isError || isCached
               ? t('schedule.staleUpdatedAt', { time: formatUpdatedTime(dataUpdatedAt, locale) })
               : isFetching
                 ? t('schedule.refreshing')
                 : t('schedule.lastUpdated', { time: formatUpdatedTime(dataUpdatedAt, locale) })}
           </span>
-          {isError && <span>{t('schedule.staleDetail')}</span>}
-          {(isError || isFetching) && (
+          {(isError || isCached) && <span>{t('schedule.staleDetail')}</span>}
+          {(isError || isCached || isFetching) && (
             <button type="button" onClick={() => void refetch()} disabled={isFetching}>
               <RefreshCw size={14} aria-hidden="true" />
               {t(isFetching ? 'schedule.refreshing' : 'schedule.refresh')}
@@ -242,8 +245,8 @@ export function SchedulePage() {
         </div>
       )}
 
-      {view === 'week' && (isWeekLoading || isWeekError || isWeekFetching) && (
-        <div className={`schedule-refresh-status${isWeekError ? ' schedule-refresh-status-stale' : ''}`} role={isWeekError && !weekData ? 'alert' : 'status'}>
+      {view === 'week' && (isWeekLoading || isWeekError || isWeekFetching || weekIsCached || weekIsPartial) && (
+        <div className={`schedule-refresh-status${isWeekError || weekIsCached ? ' schedule-refresh-status-stale' : ''}`} role={isWeekError && !weekData ? 'alert' : 'status'}>
           <span>
             {isWeekError
               ? weekData
@@ -251,11 +254,17 @@ export function SchedulePage() {
                   time: formatUpdatedTime(weekScheduleQuery.dataUpdatedAt, locale),
                 })
                 : t('schedule.loadError')
+              : weekIsCached
+                ? t('schedule.weekStaleUpdatedAt', {
+                  time: formatUpdatedTime(weekScheduleQuery.dataUpdatedAt, locale),
+                })
               : isWeekLoading
                 ? t('schedule.weekLoading')
                 : t('schedule.refreshing')}
           </span>
-          {isWeekError && weekData && <span>{t('schedule.staleDetail')}</span>}
+          {(isWeekError || weekIsCached || weekIsPartial) && weekData && (
+            <span>{weekIsPartial ? t('schedule.partialDetail') : t('schedule.staleDetail')}</span>
+          )}
           {isWeekError && !weekData && <span>{t('schedule.loadErrorDetail')}</span>}
           {(!isWeekLoading || weekData) && (
             <button type="button" onClick={() => void weekScheduleQuery.refetch()} disabled={isWeekFetching}>

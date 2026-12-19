@@ -56,11 +56,13 @@
 - [ ] Verify the Zermelo token endpoint and authorization-code parameters against real responses.
 - [ ] Document Zermelo `appointments`, `liveschedule`, cancellation, replacement, and version behavior.
 - [ ] Implement provider-independent normalized lesson mapping.
+- [x] Implement normalized timetable, homework, snapshot, result and provider error foundation types.
 - [x] Define common provider identity, capability, connection-state, and range-fetch contracts.
 - [ ] Add provider selection and independent cache keys.
-- [ ] Implement offline schedule caching and stale-data indicators.
+- [x] Implement local browser cache foundation and stale-data indicators for the mock provider.
 - [ ] Implement secure credential storage and re-link flows.
 - [ ] Add provider request/response fixtures and tests.
+- [x] Add mock provider, data codec, repository, cache and partial-failure tests.
 
 ## Themes
 
@@ -126,6 +128,6 @@
 
 - [ ] Confirm why Node/npm is missing from the current Windows PATH.
 - [ ] The current mock provider has no weekend state transitions beyond empty days.
-- [ ] The timetable currently assumes one appointment per period and no overlaps.
+- [ ] The provider timetable view is deterministic mock foundation data; real provider fixtures and mappings remain future work.
 - [ ] Zermelo developer documentation link in the original requirements returns 404 and needs a replacement or verification source.
 - [ ] Somtoday official and community API behavior must be checked before implementation.

@@ -22,7 +22,9 @@ export function LessonCard({ lesson, profilePeriod, className }: LessonCardProps
       ? 'lesson.changed'
       : lesson.status === 'added'
         ? 'lesson.added'
-        : 'lesson.scheduled'
+        : lesson.status === 'moved'
+          ? 'lesson.moved'
+          : 'lesson.scheduled'
 
   return (
     <article

@@ -1,13 +1,22 @@
 import { useQuery } from '@tanstack/react-query'
 import { getScheduleProvider } from '../providers/registry'
 import type { ScheduleProviderId } from '../providers/types'
+import { TimetableRepository } from '../providers/repository'
+
+function getRepository(providerId: ScheduleProviderId) {
+  return new TimetableRepository(getScheduleProvider(providerId))
+}
 
 export function useSchedule(date: string, providerId: ScheduleProviderId = 'mock') {
-  const provider = getScheduleProvider(providerId)
+  const repository = getRepository(providerId)
 
   return useQuery({
-    queryKey: ['schedule', provider.id, date],
-    queryFn: () => provider.getSchedule(date),
+    queryKey: ['schedule', providerId, date],
+    queryFn: async () => {
+      const result = await repository.getDay(date)
+      if (result.data) return result.data
+      throw new Error(result.error?.message ?? 'The timetable is unavailable')
+    },
   })
 }
 
@@ -16,29 +25,14 @@ export function useScheduleRange(
   endDate: string,
   providerId: ScheduleProviderId = 'mock',
 ) {
-  const provider = getScheduleProvider(providerId)
+  const repository = getRepository(providerId)
 
   return useQuery({
-    queryKey: ['schedule-range', provider.id, startDate, endDate],
+    queryKey: ['schedule-range', providerId, startDate, endDate],
     queryFn: async () => {
-      if (provider.getScheduleRange) {
-        return provider.getScheduleRange(startDate, endDate)
-      }
-
-      const start = new Date(`${startDate}T12:00:00`)
-      const end = new Date(`${endDate}T12:00:00`)
-      const dates: string[] = []
-
-      while (start <= end) {
-        dates.push([
-          start.getFullYear(),
-          String(start.getMonth() + 1).padStart(2, '0'),
-          String(start.getDate()).padStart(2, '0'),
-        ].join('-'))
-        start.setDate(start.getDate() + 1)
-      }
-
-      return Promise.all(dates.map((date) => provider.getSchedule(date)))
+      const result = await repository.getRange(startDate, endDate)
+      if (result.data) return result.data
+      throw new Error(result.error?.message ?? 'The timetable is unavailable')
     },
   })
 }

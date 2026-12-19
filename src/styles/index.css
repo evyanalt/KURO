@@ -215,6 +215,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .lesson-card-connected-right { border-top-left-radius: var(--radius-inner); border-bottom-left-radius: var(--radius-inner); }
 .lesson-accent { position: absolute; inset: 18px auto 18px 0; width: 5px; border-radius: 0 6px 6px 0; background: var(--md-sys-color-secondary); }
 .lesson-card-changed .lesson-accent { background: var(--color-warning); }
+.lesson-card-moved .lesson-accent { background: var(--color-warning); }
 .lesson-card-cancelled .lesson-accent { background: var(--color-danger); }
 .lesson-card-added .lesson-accent { background: var(--color-accent); }
 .lesson-time { display: grid; align-content: start; justify-items: end; gap: 5px; padding: 24px 16px 18px 18px; border-right: 1px solid var(--color-border); font-variant-numeric: tabular-nums; }
@@ -226,6 +227,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .lesson-main h3 { margin: 5px 0 15px; font: 820 18px/1.2 var(--font-display); letter-spacing: -.025em; }
 .lesson-status { padding: 5px 9px; border-radius: var(--radius-pill); background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); font-size: 9px; font-weight: 850; }
 .status-changed { background: var(--color-warning-soft); color: var(--color-warning-ink); }
+.status-moved { background: var(--color-warning-soft); color: var(--color-warning-ink); }
 .status-cancelled { background: var(--color-danger-soft); color: var(--color-danger-ink); }
 .status-added { background: var(--color-accent-soft); color: var(--color-accent-strong); }
 .lesson-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--color-ink-muted); font-size: 11px; }
