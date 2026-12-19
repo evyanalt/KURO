@@ -94,6 +94,8 @@ This roadmap covers the web application, provider integrations, theme ecosystem,
 **Dependencies:** Phase 1 and provider API verification.
 
 **Tasks**
+- [x] Implement a reusable Somtoday API client and normalized response parser.
+- [ ] Complete a verified Somtoday browser/native credential flow.
 - [ ] Implement provider registry and selection.
 - [ ] Document and implement Somtoday authentication.
 - [ ] Implement Somtoday schedule and homework mappings.
@@ -161,13 +163,20 @@ This roadmap covers the web application, provider integrations, theme ecosystem,
 ## Phase 4 — Android application
 
 **Objectives**
-- Create a native Android timetable and widget ecosystem.
+- Deliver a native Somtoday timetable/homework application, then expand to widgets and platform features.
 
-**Dependencies:** Stable provider and normalized schema contracts.
+**Dependencies:** Normalized schema contracts and verified provider authentication.
 
 **Tasks**
-- [ ] Scaffold Kotlin/Compose application.
-- [ ] Integrate providers and secure storage.
+- [x] Scaffold Kotlin/Compose `:core`, `:somtoday`, and `:app` modules with a Gradle wrapper.
+- [x] Add Kotlin normalized timetable/homework models, provider result/error contracts, and ISO snapshot serialization tests.
+- [x] Implement the platform-neutral Somtoday API adapter, student resolution, timetable/homework mapping, bounded pagination, and provider-level tests.
+- [x] Add Android authorization-code PKCE/state handling and Keystore-backed AES-GCM credential/pending-state storage.
+- [x] Add independent app-private timetable/homework snapshots, cached fallback, manual refresh, and a basic Dutch Compose timetable/homework UI.
+- [x] Schedule six-hour network-constrained background refreshes with WorkManager.
+- [ ] Verify Somtoday client/redirect registration and complete real-account OAuth, token-refresh, and logout tests on a device.
+- [ ] Add verified Somtoday school discovery instead of requiring a manually entered tenant UUID.
+- [ ] Add instrumentation/device tests for credential storage, callback delivery, offline behavior, and refresh failures.
 - [ ] Add settings and notifications.
 - [ ] Add a toggle for Android system dynamic wallpaper colors on supported devices, with manual KURO seed-color fallback.
 - [ ] Implement lesson and timetable widgets.
@@ -176,12 +185,13 @@ This roadmap covers the web application, provider integrations, theme ecosystem,
 - [ ] Add widget previews and sharing.
 
 **Acceptance criteria**
-- Android schedule stays synchronized with provider data.
+- A verified Somtoday account can connect, fetch timetable and homework, refresh, and view cached data offline.
 - Credentials use Keystore-backed storage.
 - Notifications respect permissions and deduplicate refreshes.
 - Configurable widgets update within Android limits.
 
 **Known risks**
+- The native callback/client registration and school discovery are unverified.
 - Background refresh restrictions vary by Android version.
 - Widget layouts and providers have platform constraints.
 - OAuth callback and secure storage setup.

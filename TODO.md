@@ -51,7 +51,9 @@
 
 ## Schedule providers
 
-- [ ] Verify current Somtoday OAuth/PKCE parameters and callback behavior.
+- [ ] Verify a KURO-registered Somtoday OAuth callback and browser callback custody.
+- [x] Implement reusable Somtoday PKCE/state, token refresh, API pagination and response mapping foundations.
+- [ ] Complete secure platform credential handoff and live end-user connection.
 - [ ] Decide whether the web Somtoday flow requires a backend/proxy and document it.
 - [ ] Verify the Zermelo token endpoint and authorization-code parameters against real responses.
 - [ ] Document Zermelo `appointments`, `liveschedule`, cancellation, replacement, and version behavior.

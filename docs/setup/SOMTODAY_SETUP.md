@@ -1,0 +1,119 @@
+# Somtoday integration status and setup
+
+## Current status
+
+KURO has a reusable Somtoday API foundation:
+
+- OAuth PKCE and state generation
+- Strict callback validation helpers
+- Access-token expiry and refresh handling
+- A web credential-store boundary that does not persist provider tokens in local storage
+- Paginated `/rest/v1/afspraken` fetching
+- Student resolution
+- Homework fetching from all three documented Somtoday endpoints
+- Independent timetable and homework results
+- Normalized lesson and homework mapping
+- Mockable HTTP and sanitized fixture tests
+
+The API adapters and a native Android authentication implementation now exist, but **no production Somtoday connection has been verified**. See [Android setup and status](ANDROID_SETUP.md).
+
+## Verified facts
+
+Somtoday exposes live OIDC discovery metadata at:
+
+- `https://inloggen.somtoday.nl/.well-known/openid-configuration`
+
+The discovery document confirms:
+
+- Authorization endpoint: `https://inloggen.somtoday.nl/oauth2/authorize`
+- Token endpoint: `https://inloggen.somtoday.nl/oauth2/token`
+- Issuer: `https://somtoday.nl`
+- Supported PKCE methods include `S256`
+- Refresh-token grant support
+
+Community-documented timetable and homework mappings remain subject to real-response verification.
+
+## Browser authentication blocker
+
+The historical native redirect URI is a custom deep link:
+
+```text
+somtoday://nl.topicus.somtoday.leerling/oauth/callback
+```
+
+That URI belongs to an app/native callback model. It is not evidence that a current KURO web deployment is registered with Somtoday as an OAuth redirect target.
+
+Consequently, the web provider does not:
+
+- Open a fabricated callback flow
+- Accept a user-provided password
+- Store refresh tokens in `localStorage`
+- Store access or refresh tokens in provider snapshots
+- Impersonate the Somtoday app
+
+The web provider connection action stays unavailable until one of these options is implemented and verified:
+
+1. **KURO secure backend**
+   - Register a KURO-owned HTTPS callback.
+   - Exchange and store provider credentials server-side or in a dedicated credential vault.
+   - Give the browser only a KURO session/device token.
+   - Verify the redirect and client registration with Somtoday before deployment.
+
+Do not assume the historical native client ID is registered for a new KURO callback.
+
+## Native Android status
+
+The Android app implements the documented native authorization-code flow with PKCE S256 and state validation, an AppAuth callback handoff, Android Keystore-backed AES-GCM credential encryption, token refresh, and logout. It stores refresh tokens encrypted and keeps access tokens in memory. The app asks the user to enter a tenant UUID because no verified school-directory endpoint is available in this repository.
+
+This is implementation scaffolding, not verified account connectivity. The historical redirect URI was observed reaching the Somtoday login page, but its post-login callback, client/redirect registration for KURO, and token exchange have not been tested with a real account. Do not claim or release the Android app as a working Somtoday login until those steps pass on a real device with an authorized test account. The implementation and setup constraints are documented in [Android setup and status](ANDROID_SETUP.md).
+
+## API behavior
+
+The implementation maps:
+
+- `/rest/v1/leerlingen`
+- `/rest/v1/afspraken`
+- `/rest/v1/studiewijzeritemafspraaktoekenningen`
+- `/rest/v1/studiewijzeritemdagtoekenningen`
+- `/rest/v1/studiewijzeritemweektoekenningen`
+
+The API client:
+
+- Requests 100-item pages and bounds pagination at 20 pages.
+- Reads `Content-Range` when available.
+- Limits timetable ranges to 31 days.
+- Retries a 401 once through the refresh-token path.
+- Maps 429 responses to rate-limit results.
+- Returns explicit `unauthorized`, `network`, `API`, `parsing`, and `pagination` failures.
+- Keeps homework failures independent from timetable success.
+- Exposes partial homework warnings without discarding valid assignments.
+
+## Credential custody
+
+The web provider uses a `SomtodayCredentialStore` interface:
+
+- Access and refresh tokens stay outside normalized timetable/homework snapshots.
+- The web implementation must not use ordinary `localStorage` for refresh tokens.
+- Future cloud storage requires a separate credential-vault design and explicit opt-in.
+- Logout removes the platform credential record and connected account cache.
+
+The Android app separately encrypts refresh credentials and short-lived OAuth state with AES-GCM keys held by Android Keystore. Access tokens stay in process memory. Android timetable/homework snapshots are app-private local data and are not encrypted; no provider credentials are included in those snapshots or transmitted to Wear OS.
+
+## Tests
+
+Run the web suites:
+
+```sh
+npm test
+npm run build
+```
+
+The Somtoday tests use in-memory credentials and mocked HTTP responses only. They include PKCE generation, callback/state validation, refresh and 401 behavior, response parsing, pagination, empty days, cancellation/change states, and independent homework failures.
+
+Run the Android suites from `android/`:
+
+```powershell
+.\gradlew.bat :core:test :somtoday:test :app:testDebugUnitTest :app:assembleDebug
+```
+
+Android unit tests cover normalized snapshot serialization, provider mapping/pagination/partial homework behavior, and PKCE/state/callback-shape helpers. Live OAuth, Android Keystore behavior, and actual account API responses still require device/instrumentation verification.

@@ -42,14 +42,14 @@ The Vite entry point is `index.html`; React starts in `src/main.tsx`.
 
 The package scripts only cover development, build, and preview. No test or lint script currently exists.
 
-## Future native applications
+## Native Android application
 
-Android and Wear OS are not present yet. They should use separate native projects and tooling:
+The Android project is in `android/` and uses:
 
-- Android: Android Studio, JDK, Kotlin, Jetpack Compose, Android SDK.
-- Wear OS: Android Studio, Wear OS SDK, target-device tooling.
+- Android Studio, JDK 17 or newer, Kotlin, Jetpack Compose, and Android SDK Platform 35.
+- The checked-in Gradle wrapper in `android/`.
 
-Do not add these projects until their web/provider contracts are stable.
+See [Android setup and status](ANDROID_SETUP.md) for build commands and the current Somtoday callback limitation. Wear OS is not present yet and should remain a separate native target.
 
 ## Environment and secrets
 
@@ -62,7 +62,7 @@ Never commit:
 - Personal schedule payloads.
 - Private theme account identifiers.
 
-The browser and native platforms require separate credential-handling decisions. See `docs/integrations/PROVIDER_RESEARCH.md` once it is expanded.
+The browser and native platforms have separate credential boundaries. The native app uses Android Keystore-backed encryption; browser Somtoday login remains disabled until its callback and secure credential boundary are verified. See [Somtoday setup](SOMTODAY_SETUP.md).
 
 ## Existing assets
 

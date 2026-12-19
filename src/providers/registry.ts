@@ -1,8 +1,10 @@
 import { mockScheduleProvider } from '../lib/mockScheduleProvider'
+import { somtodayProvider } from './somtoday'
 import type { ScheduleProvider, ScheduleProviderId } from './types'
 
 const providers: Partial<Record<ScheduleProviderId, ScheduleProvider>> = {
   mock: mockScheduleProvider,
+  somtoday: somtodayProvider,
 }
 
 export function getScheduleProvider(id: ScheduleProviderId): ScheduleProvider {

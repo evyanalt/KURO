@@ -23,6 +23,16 @@ The community documentation describes:
 
 These are community reference facts, not a complete official contract. They need live verification before implementation.
 
+KURO currently confirms the authorization and token endpoints through Somtoday's live OIDC discovery document:
+
+- `https://inloggen.somtoday.nl/.well-known/openid-configuration`
+- Authorization: `https://inloggen.somtoday.nl/oauth2/authorize`
+- Token: `https://inloggen.somtoday.nl/oauth2/token`
+- Issuer: `https://somtoday.nl`
+- PKCE: `S256` is advertised
+
+This discovery evidence does not confirm that `somtoday-leerling-native` or the historical native callback URI is registered for a KURO web application. Until a KURO-owned callback is verified, KURO must not expose a working-looking browser login or store provider credentials in browser storage.
+
 ### Requirements before implementation
 
 - Confirm current authorization and token parameters.

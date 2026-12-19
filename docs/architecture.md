@@ -8,7 +8,7 @@ KURO is a cross-platform timetable ecosystem. The web, Android, and Wear OS appl
 - Android: Kotlin, Jetpack Compose, Material 3, Android Glance for widgets.
 - Wear OS: Kotlin, Wear Compose, Tiles, and a separately validated watch-face implementation.
 
-The repository starts with a web application prototype. Android and Wear OS are deferred until the web schedule, provider contracts, and shared schemas are stable.
+The repository contains a mature web prototype and the first native Android foundation. Wear OS remains deferred. Web and Android keep platform-appropriate code while aligning normalized JSON contracts; the Kotlin modules are not a Kotlin Multiplatform rewrite of the TypeScript web application.
 
 For the detailed provider, normalization, cache, Wear OS, cloud, and migration proposal, see [Provider, cache, and synchronization architecture](provider-sync-architecture.md).
 
@@ -33,6 +33,12 @@ The current web repository uses this layout:
 - `themes/somtoday/`: existing community theme assets for the Somtoday Mod.
 - `media/brand/` and `public/assets/`: KURO brand assets.
 - `docs/`: project requirements, architecture, setup, and roadmap.
+
+The Android project is under `android/`:
+
+- `android/core/`: normalized Kotlin models, serialization, and provider contracts.
+- `android/somtoday/`: platform-neutral Somtoday API client and parser.
+- `android/app/`: Compose UI, Android HTTP transport, OAuth callback, secure credential storage, local snapshot repository, and scheduled refresh.
 
 The future monorepo may add `apps/`, `packages/`, and `providers/` boundaries, but it should not duplicate TypeScript or Kotlin just to mirror a conceptual diagram.
 
@@ -66,7 +72,7 @@ Overlapping appointments require a layout calculation that assigns horizontal co
 
 ## Provider architecture
 
-`src/providers/types.ts` defines the schedule-provider contract. `src/providers/registry.ts` is the UI-facing lookup boundary; only the mock provider is currently registered. Provider modules should own:
+`src/providers/types.ts` defines the web schedule-provider contract. `src/providers/registry.ts` is the web UI-facing lookup boundary. The mock provider is the default; Somtoday API support is registered, but web authorization remains unavailable pending a verified browser callback and secure credential boundary. Provider modules should own:
 
 - Authentication and credential lifecycle.
 - API endpoint access.
@@ -92,7 +98,7 @@ Supported providers are independently selectable. Both may exist in settings, an
 - `src/lib/mockScheduleProvider.ts`: realistic demo provider implementing the shared contract.
 - `src/lib/timetableCodec.ts`: versioned snapshot serialization and validation.
 
-The mock provider is explicitly identified by `providerId: 'mock'` and account `demo-account`. Real Somtoday and Zermelo providers are not registered and do not perform network authentication.
+The mock provider is explicitly identified by `providerId: 'mock'` and account `demo-account`. The web mock provider is the default. Somtoday exposes its API foundation and provider registration, but does not offer a verified browser login. Zermelo remains unimplemented.
 
 ### Adding a provider
 
@@ -116,6 +122,20 @@ Native credentials must remain in platform-secure storage. Never place refresh o
 Zermelo uses its school portal external-application linking flow. The implementation must verify authorization-code exchange parameters, bearer usage, endpoint variants, and appointment version semantics against real API responses.
 
 Linking codes and access tokens must never be logged. Provider credentials require secure storage and a re-link path.
+
+## Android implementation
+
+The Android modules keep provider logic independent of platform UI and storage:
+
+- `:core` owns the Kotlin representation of lessons, timetable/homework snapshots, provider results, and errors. ISO dates and instants are tested through the versioned snapshot codec.
+- `:somtoday` implements the provider contract using a suspendable `SomtodayTransport` and `SomtodayTokenProvider`. It resolves the student, fetches timetable and homework independently, handles pagination/errors, and maps responses to the normalized core models.
+- `:app` implements HTTP using `HttpURLConnection`, authorization-code PKCE using AppAuth, AES-GCM encryption of refresh credentials with Android Keystore keys, and an app-private local snapshot cache. Access tokens remain in memory. The Compose screen displays normalized lessons and homework with cached/error states. WorkManager requests network-constrained refreshes every six hours.
+
+The first UI currently requires the user to enter a school tenant UUID. OIDC discovery confirms Somtoday's authorization/token endpoints and S256 support, but the historical custom redirect has only been checked through the start of the authorization flow. Neither callback registration nor post-login code exchange has been validated with a real account; this is a foundation, not a verified live connection.
+
+The Android model implementation is separate Kotlin code, not shared compiled code with TypeScript. Both sides use the same normalized concepts and ISO serialization; fixture/schema parity should be strengthened before adding another live native provider.
+
+The local Android cache keeps timetable and homework in separate records. A successful resource refresh is persisted even when the other resource fails; failed refreshes retain the last snapshot for offline display. Snapshot data is app-private but not encrypted. Credentials and OAuth pending state are Keystore-key-encrypted; no provider credentials are included in normalized snapshots or sent to Wear OS.
 
 ## Schedule fetching and caching
 
@@ -187,6 +207,8 @@ Implemented:
 - Provider-independent normalized timetable, homework, snapshot, result and error types.
 - Cache-first `TimetableRepository` with per-provider/per-account/per-day browser cache entries.
 - Mock timetable and homework provider with changed, cancelled, added, overlapping and empty states.
+- Somtoday API foundation with OIDC discovery-compatible endpoints, PKCE helpers, strict callback validation, access/refresh token lifecycle, pagination, response parsing and independent homework warnings.
+- Somtoday provider registration; browser connection remains intentionally blocked until a verified callback and secure credential boundary exist.
 - Fresh, stale and unavailable schedule states in the web schedule experience.
 - Timetable serialization and provider/repository/cache tests.
 - Provider registry, capability metadata, connection-state contract, and range query boundary.
@@ -200,11 +222,17 @@ Implemented:
 - Mock added, changed, and cancelled lesson states.
 - Basic loading, empty, error, and changed/cancelled lesson states.
 - Provider extension interfaces and type placeholders.
+- Android `:core`, `:somtoday`, and `:app` Gradle modules with a Compose timetable/homework screen.
+- Kotlin snapshot serialization tests, Somtoday adapter tests, PKCE/state/callback-shape helper tests, and a successful debug APK build.
+- Android app-private independent timetable/homework caches, manual refresh, and network-constrained periodic refresh.
+- Android Keystore-backed AES-GCM storage for refresh credentials and pending login state; access tokens remain memory-only.
 
 Not implemented:
 
-- Real provider authentication or API calls.
-- Android and Wear OS applications.
+- Verified end-user Somtoday browser or Android authentication, callback registration, and live credential exchange.
+- Somtoday school discovery; Android currently requires a tenant UUID.
+- Android instrumentation/device tests for credential storage, offline mode, and OAuth callback delivery.
+- Wear OS applications.
 - Notifications.
 - Widget and watch-face implementations.
 - Calendar-date-specific special schedules and cross-device profile synchronization.

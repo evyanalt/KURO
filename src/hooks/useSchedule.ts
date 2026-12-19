@@ -2,12 +2,13 @@ import { useQuery } from '@tanstack/react-query'
 import { getScheduleProvider } from '../providers/registry'
 import type { ScheduleProviderId } from '../providers/types'
 import { TimetableRepository } from '../providers/repository'
+import { getActiveProviderId } from '../providers/activeProvider'
 
 function getRepository(providerId: ScheduleProviderId) {
   return new TimetableRepository(getScheduleProvider(providerId))
 }
 
-export function useSchedule(date: string, providerId: ScheduleProviderId = 'mock') {
+export function useSchedule(date: string, providerId: ScheduleProviderId = getActiveProviderId()) {
   const repository = getRepository(providerId)
 
   return useQuery({
@@ -23,7 +24,7 @@ export function useSchedule(date: string, providerId: ScheduleProviderId = 'mock
 export function useScheduleRange(
   startDate: string,
   endDate: string,
-  providerId: ScheduleProviderId = 'mock',
+  providerId: ScheduleProviderId = getActiveProviderId(),
 ) {
   const repository = getRepository(providerId)
 

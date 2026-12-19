@@ -1,0 +1,25 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:name=".KuroApplication"
+        android:allowBackup="false"
+        android:label="KURO"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Kuro">
+        <activity
+            android:name=".SomtodayCallbackActivity"
+            android:exported="false"
+            android:noHistory="true">
+        </activity>
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

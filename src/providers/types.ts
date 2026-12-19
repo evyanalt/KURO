@@ -23,6 +23,11 @@ export interface ProviderCapabilities {
 export interface ScheduleProvider {
   readonly id: ScheduleProviderId
   readonly capabilities: ProviderCapabilities
+  auth?: {
+    getState(accountId?: string): Promise<ProviderAuthState>
+    startConnect(): Promise<{ type: 'blocked'; message: string }>
+    refresh(accountId: string): Promise<ProviderAuthState>
+  }
   getSchedule(date: string): Promise<ProviderResult<ScheduleDay>>
   getScheduleRange?(startDate: string, endDate: string): Promise<ProviderResult<ScheduleDay[]>>
   getHomeworkRange?(startDate: string, endDate: string): Promise<ProviderResult<HomeworkSnapshot>>
@@ -39,6 +44,7 @@ export type ProviderErrorCode =
   | 'RATE_LIMITED'
   | 'INVALID_RESPONSE'
   | 'PARTIAL_DATA'
+  | 'PAGINATION_LIMIT'
   | 'UNAVAILABLE'
 
 export interface ProviderError {
