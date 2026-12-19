@@ -6,6 +6,7 @@ import {
   Columns3,
   Clock3,
   List,
+  RefreshCw,
   Sparkles,
   UserRound,
 } from 'lucide-react'
@@ -49,12 +50,24 @@ function minutesFromTime(time: string) {
   return hours * 60 + minutes
 }
 
+function formatUpdatedTime(timestamp: number, locale: string) {
+  return new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' })
+    .format(new Date(timestamp))
+}
+
 export function SchedulePage() {
   const { locale, t } = usePreferences()
   const [selectedDate, setSelectedDate] = useState(() => toDateKey(new Date()))
   const [view, setView] = useState<'day' | 'week'>('day')
   const [now, setNow] = useState(() => new Date())
-  const { data, isLoading, isError, refetch } = useSchedule(selectedDate)
+  const {
+    data,
+    dataUpdatedAt,
+    isError,
+    isFetching,
+    isLoading,
+    refetch,
+  } = useSchedule(selectedDate)
 
   const selected = dateFromKey(selectedDate)
   const weekStart = startOfWeek(selected)
@@ -64,6 +77,10 @@ export function SchedulePage() {
     return toDateKey(date)
   })
   const weekScheduleQuery = useScheduleRange(weekDates[0], weekDates[weekDates.length - 1])
+  const weekData = weekScheduleQuery.data
+  const isWeekLoading = weekScheduleQuery.isLoading
+  const isWeekError = weekScheduleQuery.isError
+  const isWeekFetching = weekScheduleQuery.isFetching
   const { customProfiles, selectedProfileId } = useScheduleProfiles()
   const communityProfilesQuery = useCommunityScheduleProfiles()
   const activeProfile: ScheduleProfile = [
@@ -79,7 +96,7 @@ export function SchedulePage() {
   const positionedLessons = layOutOverlappingLessons(lessons)
   const isToday = selectedDate === toDateKey(new Date())
   const lessonLabel = lessons.length === 1 ? t('schedule.lesson') : t('schedule.lessons')
-  const snapshot = isToday && !isLoading && !isError
+  const snapshot = isToday && !isLoading && (!isError || Boolean(data))
     ? getScheduleSnapshot(dayProfile, lessons, now)
     : undefined
 
@@ -206,6 +223,49 @@ export function SchedulePage() {
         </div>
       </section>
 
+      {view === 'day' && data && (
+        <div className={`schedule-refresh-status${isError ? ' schedule-refresh-status-stale' : ''}`} role="status">
+          <span>
+            {isError
+              ? t('schedule.staleUpdatedAt', { time: formatUpdatedTime(dataUpdatedAt, locale) })
+              : isFetching
+                ? t('schedule.refreshing')
+                : t('schedule.lastUpdated', { time: formatUpdatedTime(dataUpdatedAt, locale) })}
+          </span>
+          {isError && <span>{t('schedule.staleDetail')}</span>}
+          {(isError || isFetching) && (
+            <button type="button" onClick={() => void refetch()} disabled={isFetching}>
+              <RefreshCw size={14} aria-hidden="true" />
+              {t(isFetching ? 'schedule.refreshing' : 'schedule.refresh')}
+            </button>
+          )}
+        </div>
+      )}
+
+      {view === 'week' && (isWeekLoading || isWeekError || isWeekFetching) && (
+        <div className={`schedule-refresh-status${isWeekError ? ' schedule-refresh-status-stale' : ''}`} role={isWeekError && !weekData ? 'alert' : 'status'}>
+          <span>
+            {isWeekError
+              ? weekData
+                ? t('schedule.weekStaleUpdatedAt', {
+                  time: formatUpdatedTime(weekScheduleQuery.dataUpdatedAt, locale),
+                })
+                : t('schedule.loadError')
+              : isWeekLoading
+                ? t('schedule.weekLoading')
+                : t('schedule.refreshing')}
+          </span>
+          {isWeekError && weekData && <span>{t('schedule.staleDetail')}</span>}
+          {isWeekError && !weekData && <span>{t('schedule.loadErrorDetail')}</span>}
+          {(!isWeekLoading || weekData) && (
+            <button type="button" onClick={() => void weekScheduleQuery.refetch()} disabled={isWeekFetching}>
+              <RefreshCw size={14} aria-hidden="true" />
+              {t(isWeekFetching ? 'schedule.refreshing' : 'schedule.refresh')}
+            </button>
+          )}
+        </div>
+      )}
+
       {snapshot && (
         <aside className="schedule-pulse">
           <div className="schedule-pulse-icon"><Clock3 size={19} aria-hidden="true" /></div>
@@ -313,7 +373,7 @@ export function SchedulePage() {
             <div className="timeline-loading" aria-label={t('schedule.loading')} aria-busy="true">
               {[0, 1, 2].map((item) => <div className="lesson-skeleton" key={item} />)}
             </div>
-          ) : isError ? (
+          ) : isError && !data ? (
             <div className="empty-state">
               <h3>{t('schedule.loadError')}</h3>
               <p>{t('schedule.loadErrorDetail')}</p>

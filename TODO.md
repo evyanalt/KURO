@@ -13,10 +13,11 @@
 - [x] Add a little space between consecutive lessons in day and week views.
 - [x] Use reduced inner corner radii on adjacent lesson cards in day and week views, keeping their outer corners fuller in the M3 Expressive style.
 - [x] Add deterministic mock fixtures for changed, cancelled, added, and overlapping lessons.
-- [ ] Improve timetable loading, error, stale, and empty states.
+- [x] Improve timetable loading, error, stale-data, and empty states, preserving cached lessons after refresh failures.
 - [x] Add provider-aware query keys and range-based schedule fetching.
 - [x] Add system theme selection that follows OS appearance changes.
 - [x] Add persistent seed-color configuration with contrast-aware primary colors.
+- [x] Extend context-aware M3 Expressive connected radii across schedule controls, settings cards, and profile lists/editor groups.
 - [ ] Add account and provider status settings.
 - [ ] Add notification settings UI.
 - [ ] Add automated component and integration tests.

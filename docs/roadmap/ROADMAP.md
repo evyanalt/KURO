@@ -47,6 +47,8 @@ This roadmap covers the web application, provider integrations, theme ecosystem,
 - [x] Add desktop week grid.
 - [x] Add mobile day view and optional week view.
 - [x] Add breathing room between day/week lessons and M3 Expressive connected corners for adjacent lessons.
+- [x] Extend connected-corner shape tokens to schedule controls, settings sections, and schedule-profile groups.
+- [x] Preserve cached day/week schedules after refresh errors and show refresh/last-updated status.
 - [x] Define the versioned Schedule Profile format and runtime validation.
 - [x] Add persistent web profile selection, custom editing, preview, and JSON import/export.
 - [x] Add the static community profile catalogue and contribution guide.
