@@ -23,6 +23,9 @@
 - [ ] Add automated component and integration tests.
 - [ ] Add accessibility and keyboard-navigation checks.
 - [ ] Add user profile picture settings with the notice that it's local only, and does not sync between browsers and devices.
+- [x] Add local-first homework tracking with due dates, completion, and notes.
+- [x] Add a local gradebook with weighted overall and per-subject averages.
+- [ ] Add provider-synced homework and grade records.
 
 ## Schedule Profiles
 

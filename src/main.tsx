@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { PreferencesProvider } from './providers/PreferencesProvider'
 import { ScheduleProfilesProvider } from './providers/ScheduleProfilesProvider'
 import { ThemeLibraryProvider } from './providers/ThemeLibraryProvider'
+import { SchoolworkProvider } from './providers/SchoolworkProvider'
 import App from './App'
 import './styles/index.css'
 
@@ -23,9 +24,11 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       <PreferencesProvider>
         <ScheduleProfilesProvider>
           <ThemeLibraryProvider>
-            <BrowserRouter>
-              <App />
-            </BrowserRouter>
+            <SchoolworkProvider>
+              <BrowserRouter>
+                <App />
+              </BrowserRouter>
+            </SchoolworkProvider>
           </ThemeLibraryProvider>
         </ScheduleProfilesProvider>
       </PreferencesProvider>

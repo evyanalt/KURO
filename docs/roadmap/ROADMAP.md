@@ -55,6 +55,9 @@ This roadmap covers the web application, provider integrations, theme ecosystem,
 - [x] Add confirmed deletion for custom profiles and fictional demo profiles with varied weekday schedules.
 - [x] Use profiles for period labels, matching break names, and time-conflict hints.
 - [x] Add today's provider-first current-lesson/break snapshot and profile-labeled current/next-period fallback.
+- [x] Add local-first homework tracking with assignment completion and due dates.
+- [x] Add a local gradebook with weighted averages.
+- [ ] Connect homework and grade records to provider synchronization.
 - [ ] Add calendar-date-specific special schedules.
 - [ ] Improve cancelled, changed, added, free-period, and empty states.
 - [ ] Add deterministic mock schedules and fixtures.

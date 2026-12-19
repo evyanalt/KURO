@@ -1,10 +1,12 @@
-import { CalendarDays, Palette, Settings2, UserRound } from 'lucide-react'
+import { BookOpenCheck, CalendarDays, GraduationCap, Palette, Settings2, UserRound } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
 import type { TranslationKey } from '../../lib/translations'
 import { usePreferences } from '../../providers/PreferencesProvider'
 
 const navigation: { to: string; label: TranslationKey; icon: typeof CalendarDays }[] = [
   { to: '/schedule', label: 'nav.schedule', icon: CalendarDays },
+  { to: '/homework', label: 'nav.homework', icon: BookOpenCheck },
+  { to: '/grades', label: 'nav.grades', icon: GraduationCap },
   { to: '/themes', label: 'nav.themes', icon: Palette },
   { to: '/settings', label: 'nav.settings', icon: Settings2 },
 ]

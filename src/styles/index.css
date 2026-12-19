@@ -155,7 +155,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 .page-header { display: flex; min-height: 62px; align-items: center; justify-content: space-between; }
 .page-kicker { display: block; margin-bottom: 5px; color: var(--color-accent); font-size: 10px; font-weight: 850; letter-spacing: .16em; text-transform: uppercase; }
-.page-header h1, .settings-page h1, .themes-page h1, .login-page h1 {
+.page-header h1, .settings-page h1, .themes-page h1, .login-page h1, .schoolwork-page h1 {
   margin: 0;
   font: 820 clamp(34px, 4vw, 48px)/1 var(--font-display);
   letter-spacing: -.055em;
@@ -275,6 +275,49 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .settings-section-heading > span { display: grid; width: 44px; height: 44px; flex: 0 0 auto; place-items: center; border-radius: 15px; background: var(--color-accent-soft); color: var(--color-accent-strong); }
 .settings-section-heading h2 { margin: 0 0 3px; font: 820 15px var(--font-display); }
 .settings-section-heading p { margin: 0; color: var(--color-ink-muted); font-size: 11px; }
+.schoolwork-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 18px; }
+.schoolwork-summary-card { display: grid; min-height: 92px; align-content: center; gap: 3px; padding: 16px 18px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
+.schoolwork-summary-card > span { color: var(--color-ink-muted); font-size: 10px; font-weight: 750; }
+.schoolwork-summary-card > strong { color: var(--color-accent-strong); font: 850 26px var(--font-display); }
+.schoolwork-summary-card > small { color: var(--color-ink-muted); font-size: 9px; }
+.schoolwork-summary-overdue > strong { color: var(--color-danger); }
+.schoolwork-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, .75fr); align-items: start; gap: 14px; }
+.schoolwork-panel { min-width: 0; padding: 18px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-1); }
+.schoolwork-panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; color: var(--color-accent-strong); }
+.schoolwork-panel-heading h2 { margin: 0 0 4px; color: var(--color-ink); font: 820 15px var(--font-display); }
+.schoolwork-panel-heading p { margin: 0; color: var(--color-ink-muted); font-size: 10px; line-height: 1.5; }
+.schoolwork-panel-heading .theme-mode-tabs { flex: 0 0 auto; }
+.schoolwork-panel-heading .theme-mode-tabs button { padding: 0 9px; }
+.schoolwork-empty { display: grid; min-height: 180px; align-content: center; justify-items: center; gap: 10px; padding: 20px; border: 1px dashed var(--color-border); border-radius: var(--radius-inner); color: var(--color-ink-muted); text-align: center; }
+.schoolwork-empty svg { color: var(--color-accent-strong); }
+.schoolwork-empty p { max-width: 300px; margin: 0; font-size: 11px; line-height: 1.55; }
+.schoolwork-list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.homework-item, .grade-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 11px; min-height: 66px; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-inner); background: var(--color-surface-soft); }
+.homework-check, .schoolwork-delete { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border: 0; border-radius: var(--radius-inner); background: transparent; color: var(--color-ink-muted); }
+.homework-check:hover { background: var(--color-accent-soft); color: var(--color-accent-strong); }
+.schoolwork-delete:hover { background: var(--color-danger-soft); color: var(--color-danger); }
+.homework-item-copy, .grade-item-copy { display: grid; min-width: 0; gap: 3px; }
+.homework-item-copy > strong, .grade-item-copy > strong { overflow: hidden; color: var(--color-ink); font-size: 11px; text-overflow: ellipsis; }
+.homework-item-copy > span, .grade-item-copy > span { color: var(--color-ink-muted); font-size: 9px; }
+.homework-item-copy > p { margin: 3px 0 0; color: var(--color-ink-soft); font-size: 10px; line-height: 1.45; white-space: pre-wrap; }
+.homework-item-completed .homework-item-copy > strong { color: var(--color-ink-muted); text-decoration: line-through; }
+.homework-item-overdue { border-color: color-mix(in srgb, var(--color-danger) 48%, var(--color-border)); }
+.homework-item-overdue .homework-item-copy > span { color: var(--color-danger); }
+.schoolwork-form { display: grid; gap: 12px; }
+.schoolwork-form .schoolwork-panel-heading { margin-bottom: 0; }
+.schoolwork-form .theme-builder-action { justify-self: start; }
+.schoolwork-form-error { margin: 0; color: var(--color-danger); font-size: 10px; line-height: 1.5; }
+.schoolwork-number-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.grade-subject-list { display: grid; gap: 14px; }
+.grade-subject { min-width: 0; }
+.grade-subject > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 2px 8px; }
+.grade-subject > header > div { display: grid; gap: 3px; }
+.grade-subject h3 { margin: 0; color: var(--color-ink); font: 800 12px var(--font-display); }
+.grade-subject > header span { color: var(--color-ink-muted); font-size: 9px; }
+.grade-subject > header > strong { color: var(--color-accent-strong); font: 850 17px var(--font-display); white-space: nowrap; }
+.grade-subject > header small, .grade-score small { color: var(--color-ink-muted); font-size: 9px; font-weight: 600; }
+.grade-item { grid-template-columns: minmax(0, 1fr) auto auto; min-height: 56px; padding: 8px 10px; }
+.grade-score { color: var(--color-ink); font-size: 12px; white-space: nowrap; }
 .settings-select { min-width: 170px; height: 44px; padding: 0 12px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface-soft); }
 .theme-choice { display: flex; gap: 5px; padding: 4px; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-surface-soft); }
 .theme-choice button { display: flex; height: 38px; align-items: center; gap: 7px; padding: 0 12px; border: 0; border-radius: var(--radius-inner); background: transparent; color: var(--color-ink-muted); font-size: 11px; font-weight: 800; white-space: nowrap; }
@@ -303,7 +346,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .theme-import-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
 .theme-import-button, .theme-package-button { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 7px; padding: 0 12px; border: 1px solid var(--color-border); border-radius: var(--radius-inner); background: var(--color-surface); color: var(--color-ink); font-size: 10px; font-weight: 800; }
 .theme-import-button:hover, .theme-package-button:hover { background: var(--color-surface-soft); }
-.theme-library-error { padding: 12px 14px; border: 1px solid var(--color-error); border-radius: var(--radius-inner); color: var(--color-error); font-size: 11px; }
+.theme-library-error { padding: 12px 14px; border: 1px solid var(--color-danger); border-radius: var(--radius-inner); color: var(--color-danger); font-size: 11px; }
 .theme-back-link { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 18px; color: var(--color-ink-muted); font-size: 11px; font-weight: 800; }
 .theme-detail-preview { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 20px; margin-top: 20px; padding: 18px; border: 1px solid var(--color-border); border-radius: var(--radius-xl); background: color-mix(in srgb, var(--theme-preview) 12%, var(--color-surface)); }
 .theme-preview-top { display: flex; height: 40px; align-items: center; gap: 6px; padding: 0 12px; border-radius: 14px; background: var(--color-surface); }
@@ -529,11 +572,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (max-width: 720px) {
   .side-rail { display: none; }
   .app-main { margin-left: 0; padding: 22px 16px 104px; }
-  .mobile-bottom-nav { position: fixed; inset: auto 12px 12px; z-index: 20; display: grid; grid-template-columns: repeat(3, 1fr); height: 72px; align-items: center; border: 1px solid var(--color-border); border-radius: 24px; background: color-mix(in srgb, var(--color-surface) 94%, transparent); box-shadow: var(--shadow-1); backdrop-filter: blur(18px); }
+  .mobile-bottom-nav { position: fixed; inset: auto 12px 12px; z-index: 20; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: 72px; align-items: center; border: 1px solid var(--color-border); border-radius: 24px; background: color-mix(in srgb, var(--color-surface) 94%, transparent); box-shadow: var(--shadow-1); backdrop-filter: blur(18px); }
   .bottom-nav-link { display: grid; justify-items: center; gap: 3px; color: var(--color-ink-soft); font-size: 9px; font-weight: 800; }
   .bottom-nav-link > span:first-child { display: grid; width: 48px; height: 34px; place-items: center; border-radius: var(--radius-pill); }
   .bottom-nav-link-active { color: var(--color-accent-strong); }
   .bottom-nav-link-active > span:first-child { background: var(--color-accent-soft); }
+  .bottom-nav-link { font-size: 8px; }
+  .bottom-nav-link > span:first-child { width: 40px; }
+  .schoolwork-layout { grid-template-columns: 1fr; }
   .schedule-toolbar { align-items: flex-start; }
   .schedule-actions { align-items: flex-end; }
   .today-button { display: none; }
@@ -566,7 +612,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 @media (max-width: 480px) {
   .app-main { padding-top: 18px; }
-  .page-header h1, .settings-page h1, .themes-page h1, .login-page h1 { font-size: 34px; }
+  .page-header h1, .settings-page h1, .themes-page h1, .login-page h1, .schoolwork-page h1 { font-size: 34px; }
   .account-button, .header-icon { width: 44px; height: 44px; border-radius: 16px; }
   .schedule-toolbar { margin-top: 18px; }
   .date-control { min-width: 150px; }
