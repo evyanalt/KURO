@@ -18,11 +18,13 @@
 - [x] Add system theme selection that follows OS appearance changes.
 - [x] Add persistent seed-color configuration with contrast-aware primary colors.
 - [x] Extend context-aware M3 Expressive connected radii across schedule controls, settings cards, and profile lists/editor groups.
-- [ ] Add account and provider status settings.
-- [ ] Add notification settings UI.
+- [x] Add account and provider status settings that clearly identify demo data and unavailable sign-in.
+- [x] Add persisted notification preference controls for lessons, breaks, changes, and daily reminders.
+- [ ] Deliver notifications after provider sync and platform permission support.
+- [x] Document the local-only settings and notification delivery limitation.
 - [ ] Add automated component and integration tests.
 - [ ] Add accessibility and keyboard-navigation checks.
-- [ ] Add user profile picture settings with the notice that it's local only, and does not sync between browsers and devices.
+- [x] Add user profile picture settings with the notice that it's local only, and does not sync between browsers and devices.
 - [x] Add local-first homework tracking with due dates, completion, and notes.
 - [x] Add a local gradebook with weighted overall and per-subject averages.
 - [ ] Add provider-synced homework and grade records.

@@ -57,6 +57,9 @@ This roadmap covers the web application, provider integrations, theme ecosystem,
 - [x] Add today's provider-first current-lesson/break snapshot and profile-labeled current/next-period fallback.
 - [x] Add local-first homework tracking with assignment completion and due dates.
 - [x] Add a local gradebook with weighted averages.
+- [x] Add account/provider status settings without implying school-account connectivity.
+- [x] Add local notification preference controls and clearly indicate that delivery is not active yet.
+- [x] Add local-only profile picture selection and removal.
 - [ ] Connect homework and grade records to provider synchronization.
 - [ ] Add calendar-date-specific special schedules.
 - [ ] Improve cancelled, changed, added, free-period, and empty states.

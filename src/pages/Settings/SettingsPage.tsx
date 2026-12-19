@@ -1,10 +1,95 @@
-import { Languages, Monitor, Moon, Palette, RotateCcw, Sun } from 'lucide-react'
+import { useState, type ChangeEvent } from 'react'
+import { Bell, Camera, Languages, Link2, Monitor, Moon, Palette, RotateCcw, Sun, UserRound, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { usePreferences } from '../../providers/PreferencesProvider'
 import { defaultSeedColor } from '../../lib/theme'
+import {
+  readNotificationPreferences,
+  readProfileImage,
+  removeProfileImage,
+  saveNotificationPreferences,
+  saveProfileImage,
+  type NotificationPreferences,
+} from '../../lib/uiPreferences'
 import { ScheduleProfilesPanel } from './ScheduleProfilesPanel'
 
 export function SettingsPage() {
   const { language, seedColor, setLanguage, setSeedColor, setTheme, t, theme } = usePreferences()
+  const [notificationState, setNotificationState] = useState(readNotificationPreferences)
+  const notificationPreferences = notificationState.preferences
+  const notificationError = notificationState.error
+  const [profileState, setProfileState] = useState(readProfileImage)
+  const profileImage = profileState.image
+  const profileError = profileState.error
+  const [profileNotice, setProfileNotice] = useState('')
+
+  function updateNotificationPreferences(next: NotificationPreferences) {
+    try {
+      saveNotificationPreferences(next)
+      setNotificationState({ preferences: next, error: null })
+    } catch (error) {
+      setNotificationState((current) => ({
+        ...current,
+        error: error instanceof Error ? error.message : t('settings.saveError'),
+      }))
+    }
+  }
+
+  async function handleProfilePicture(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0]
+    event.currentTarget.value = ''
+    setProfileState((current) => ({ ...current, error: null }))
+    setProfileNotice('')
+    if (!file) return
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 8_000_000) {
+      setProfileState((current) => ({ ...current, error: t('settings.profileImageInvalid') }))
+      return
+    }
+    const objectUrl = URL.createObjectURL(file)
+    try {
+      const image = new Image()
+      image.src = objectUrl
+      await image.decode()
+      const scale = Math.min(1, 512 / Math.max(image.naturalWidth, image.naturalHeight))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale))
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale))
+      const context = canvas.getContext('2d')
+      if (!context) throw new Error(t('settings.profileImageFailed'))
+      context.drawImage(image, 0, 0, canvas.width, canvas.height)
+      const imageData = canvas.toDataURL('image/jpeg', 0.82)
+      saveProfileImage(imageData)
+      setProfileState({ image: imageData, error: null })
+      setProfileNotice(t('settings.profileImageSaved'))
+    } catch (error) {
+      setProfileState((current) => ({
+        ...current,
+        error: error instanceof Error ? error.message : t('settings.profileImageFailed'),
+      }))
+    } finally {
+      URL.revokeObjectURL(objectUrl)
+    }
+  }
+
+  function clearProfilePicture() {
+    try {
+      removeProfileImage()
+      setProfileState({ image: null, error: null })
+      setProfileNotice(t('settings.profileImageRemoved'))
+    } catch (error) {
+      setProfileState((current) => ({
+        ...current,
+        error: error instanceof Error ? error.message : t('settings.saveError'),
+      }))
+    }
+  }
+
+  function updateNotification<K extends keyof NotificationPreferences>(
+    key: K,
+    value: NotificationPreferences[K],
+  ) {
+    updateNotificationPreferences({ ...notificationPreferences, [key]: value })
+  }
 
   return (
     <section className="settings-page" aria-labelledby="settings-title">
@@ -15,6 +100,103 @@ export function SettingsPage() {
         </div>
       </header>
       <p className="page-subtitle">{t('settings.subtitle')}</p>
+
+      <section className="settings-section settings-profile-section">
+        <div className="settings-section-heading">
+          <span><UserRound size={20} aria-hidden="true" /></span>
+          <div>
+            <h2>{t('settings.profilePicture')}</h2>
+            <p>{t('settings.profilePictureHint')}</p>
+          </div>
+        </div>
+        <div className="profile-picture-control">
+          <div className="profile-picture-preview" role="img" aria-label={t('settings.profilePicture')}>
+            {profileImage ? <img src={profileImage} alt="" /> : <UserRound size={25} aria-hidden="true" />}
+          </div>
+          <label className="theme-builder-action profile-picture-upload">
+            <Camera size={16} aria-hidden="true" />{t('settings.chooseProfilePicture')}
+            <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => void handleProfilePicture(event)} aria-label={t('settings.chooseProfilePicture')} />
+          </label>
+          {profileImage && (
+            <button type="button" className="seed-color-reset" onClick={clearProfilePicture}>
+              <X size={15} aria-hidden="true" />{t('settings.removeProfilePicture')}
+            </button>
+          )}
+        </div>
+        {profileError && <p className="settings-inline-error" role="alert">{profileError}</p>}
+        {profileNotice && <p className="settings-inline-notice" role="status">{profileNotice}</p>}
+      </section>
+
+      <section className="settings-section settings-provider-section">
+        <div className="settings-section-heading">
+          <span><Link2 size={20} aria-hidden="true" /></span>
+          <div>
+            <h2>{t('settings.account')}</h2>
+            <p>{t('settings.accountHint')}</p>
+          </div>
+        </div>
+        <div className="provider-status">
+          <span className="provider-status-dot" />
+          <div><strong>{t('settings.demoProvider')}</strong><span>{t('settings.demoProviderDetail')}</span></div>
+          <span className="provider-status-badge">{t('settings.notConnected')}</span>
+          <Link to="/login" className="theme-builder-action">{t('settings.providerDetails')}</Link>
+        </div>
+      </section>
+
+      <section className="settings-section settings-notifications-section">
+        <div className="settings-section-heading">
+          <span><Bell size={20} aria-hidden="true" /></span>
+          <div>
+            <h2>{t('settings.notifications')}</h2>
+            <p>{t('settings.notificationsHint')}</p>
+          </div>
+        </div>
+        <div className="notification-preferences">
+          <NotificationToggle
+            checked={notificationPreferences.beforeLesson}
+            label={t('settings.notifyBeforeLesson')}
+            onChange={(value) => updateNotification('beforeLesson', value)}
+          />
+          <label className="notification-select">
+            <span>{t('settings.lessonLeadTime')}</span>
+            <select disabled={!notificationPreferences.beforeLesson} value={notificationPreferences.lessonLeadMinutes} onChange={(event) => updateNotification('lessonLeadMinutes', Number(event.target.value))}>
+              {[5, 10, 15, 30].map((minutes) => <option key={minutes} value={minutes}>{t('settings.minutesBefore', { count: minutes })}</option>)}
+            </select>
+          </label>
+          <NotificationToggle
+            checked={notificationPreferences.beforeBreakEnds}
+            label={t('settings.notifyBeforeBreakEnds')}
+            onChange={(value) => updateNotification('beforeBreakEnds', value)}
+          />
+          <label className="notification-select">
+            <span>{t('settings.breakLeadTime')}</span>
+            <select disabled={!notificationPreferences.beforeBreakEnds} value={notificationPreferences.breakLeadMinutes} onChange={(event) => updateNotification('breakLeadMinutes', Number(event.target.value))}>
+              {[5, 10, 15, 30].map((minutes) => <option key={minutes} value={minutes}>{t('settings.minutesBefore', { count: minutes })}</option>)}
+            </select>
+          </label>
+          <NotificationToggle
+            checked={notificationPreferences.atBreakEnd}
+            label={t('settings.notifyBreakEnd')}
+            onChange={(value) => updateNotification('atBreakEnd', value)}
+          />
+          <NotificationToggle
+            checked={notificationPreferences.scheduleChanges}
+            label={t('settings.notifyScheduleChanges')}
+            onChange={(value) => updateNotification('scheduleChanges', value)}
+          />
+          <NotificationToggle
+            checked={notificationPreferences.dailyReminder}
+            label={t('settings.notifyDailyReminder')}
+            onChange={(value) => updateNotification('dailyReminder', value)}
+          />
+          <label className="notification-select">
+            <span>{t('settings.dailyReminderTime')}</span>
+            <input type="time" disabled={!notificationPreferences.dailyReminder} value={notificationPreferences.dailyReminderTime} onChange={(event) => updateNotification('dailyReminderTime', event.target.value)} />
+          </label>
+        </div>
+        <p className="settings-capability-note">{t('settings.notificationsNotActive')}</p>
+        {notificationError && <p className="settings-inline-error" role="alert">{notificationError}</p>}
+      </section>
 
       <section className="settings-section">
         <div className="settings-section-heading">
@@ -91,5 +273,14 @@ export function SettingsPage() {
 
       <ScheduleProfilesPanel />
     </section>
+  )
+}
+
+function NotificationToggle({ checked, label, onChange }: { checked: boolean; label: string; onChange: (value: boolean) => void }) {
+  return (
+    <label className="notification-toggle">
+      <span>{label}</span>
+      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
+    </label>
   )
 }

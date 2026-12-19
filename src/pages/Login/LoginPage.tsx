@@ -13,6 +13,7 @@ export function LoginPage() {
         <span className="header-icon"><LogIn size={21} aria-hidden="true" /></span>
       </header>
       <p className="page-subtitle">{t('login.description')}</p>
+      <p className="login-status-note" role="note">{t('login.notAvailable')}</p>
 
       <div className="provider-grid">
         <article className="provider-card">
@@ -20,6 +21,7 @@ export function LoginPage() {
           <div>
             <h2>Somtoday</h2>
             <p>{t('login.somtodayDetail')}</p>
+            <span className="provider-status-badge">{t('settings.notConnected')}</span>
           </div>
           <button type="button" disabled>
             <span>{t('login.connect')}</span>
@@ -31,6 +33,7 @@ export function LoginPage() {
           <div>
             <h2>Zermelo</h2>
             <p>{t('login.zermeloDetail')}</p>
+            <span className="provider-status-badge">{t('settings.notConnected')}</span>
           </div>
           <button type="button" disabled>
             <span>{t('login.connect')}</span>
