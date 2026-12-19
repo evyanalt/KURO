@@ -56,6 +56,7 @@ This roadmap covers the web application, provider integrations, theme ecosystem,
 - [ ] Improve cancelled, changed, added, free-period, and empty states.
 - [ ] Add deterministic mock schedules and fixtures.
 - [ ] Preserve Dutch/English and light/dark behavior.
+- [x] Allow the web theme to follow the operating system light/dark preference.
 
 **Acceptance criteria**
 - Desktop and mobile render without overlapping cards.

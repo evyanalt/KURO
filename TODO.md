@@ -13,7 +13,8 @@
 - [x] Add deterministic mock fixtures for changed, cancelled, added, and overlapping lessons.
 - [ ] Improve timetable loading, error, stale, and empty states.
 - [x] Add provider-aware query keys and range-based schedule fetching.
-- [ ] Add system theme selection and seed-color configuration.
+- [x] Add system theme selection that follows OS appearance changes.
+- [ ] Add seed-color configuration.
 - [ ] Add account and provider status settings.
 - [ ] Add notification settings UI.
 - [ ] Add automated component and integration tests.

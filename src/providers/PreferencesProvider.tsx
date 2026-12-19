@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { translations, type Language, type TranslationKey } from '../lib/translations'
+import { resolveTheme, type ThemeMode } from '../lib/theme'
 
-export type ThemeMode = 'light' | 'dark'
+export type { ThemeMode } from '../lib/theme'
 
 interface PreferencesContextValue {
   language: Language
@@ -19,7 +20,8 @@ function storedLanguage(): Language {
 }
 
 function storedTheme(): ThemeMode {
-  return localStorage.getItem('kuro.theme') === 'dark' ? 'dark' : 'light'
+  const stored = localStorage.getItem('kuro.theme')
+  return stored === 'dark' || stored === 'system' ? stored : 'light'
 }
 
 export function PreferencesProvider({ children }: { children: React.ReactNode }) {
@@ -34,12 +36,21 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
   }, [language])
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    const surfaceColor = getComputedStyle(document.documentElement)
-      .getPropertyValue('--md-sys-color-surface-container-low')
-      .trim()
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', surfaceColor)
     localStorage.setItem('kuro.theme', theme)
+
+    const colorScheme = window.matchMedia('(prefers-color-scheme: dark)')
+    const applyTheme = () => {
+      document.documentElement.dataset.theme = resolveTheme(theme, colorScheme.matches)
+      const surfaceColor = getComputedStyle(document.documentElement)
+        .getPropertyValue('--md-sys-color-surface-container-low')
+        .trim()
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', surfaceColor)
+    }
+
+    applyTheme()
+    if (theme !== 'system') return
+    colorScheme.addEventListener('change', applyTheme)
+    return () => colorScheme.removeEventListener('change', applyTheme)
   }, [theme])
 
   const value = useMemo<PreferencesContextValue>(() => ({

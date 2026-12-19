@@ -1,4 +1,4 @@
-import { Languages, Moon, Palette, Sun } from 'lucide-react'
+import { Languages, Monitor, Moon, Palette, Sun } from 'lucide-react'
 import { usePreferences } from '../../providers/PreferencesProvider'
 import { ScheduleProfilesPanel } from './ScheduleProfilesPanel'
 
@@ -50,6 +50,10 @@ export function SettingsPage() {
           <button type="button" className={theme === 'dark' ? 'theme-choice-active' : ''} aria-pressed={theme === 'dark'} onClick={() => setTheme('dark')}>
             <Moon size={18} aria-hidden="true" />
             {t('settings.dark')}
+          </button>
+          <button type="button" className={theme === 'system' ? 'theme-choice-active' : ''} aria-pressed={theme === 'system'} onClick={() => setTheme('system')}>
+            <Monitor size={18} aria-hidden="true" />
+            {t('settings.system')}
           </button>
         </div>
       </section>
