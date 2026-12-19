@@ -60,17 +60,20 @@
 ## Themes
 
 - [ ] Document the existing legacy Somtoday theme JSON format.
-- [ ] Create a versioned KURO theme schema.
-- [ ] Separate JSON configuration themes from CSS-only themes.
-- [ ] Add JSON validation and safe import.
+- [x] Create a versioned KURO theme package schema with author, name, description, seed color, and fixed Somtoday Mod asset paths.
+- [x] Keep the theme JSON manifest separate from Somtoday Mod light/dark CSS assets.
+- [x] Add JSON validation and safe theme-package import.
 - [x] Add Nord and Vesper theme detail pages with previews and author metadata.
+- [x] Import/export theme packages as ZIP files and persist imported themes in browser storage.
 - [x] Apply a selected theme's accent to KURO's Material 3 appearance.
 - [x] Add copy and download actions for light/dark Somtoday Mod CSS, clearly labeled for that target.
+- [x] Use connected M3 Expressive corner radii across theme detail previews and grouped actions.
 - [x] Credit the existing theme author and preserve the original CSS assets.
 - [x] Generate a full Material 3 light/dark scheme from the saved seed color and apply its semantic roles throughout the web app.
 - [ ] Add image-based color generation.
-- [ ] Add JSON/CSS import and export.
+- [ ] Add standalone JSON/CSS import and export.
 - [ ] Add community theme contribution validation.
+- [ ] Create a theme builder.
 
 ## Android
 

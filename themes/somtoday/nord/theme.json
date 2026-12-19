@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "nord",
+  "name": "Nord",
+  "author": {
+    "name": "Evyan"
+  },
+  "description": "A cool, quiet Nordic palette with soft contrast.",
+  "seedColor": "#4A7A94",
+  "assets": {
+    "target": "somtoday-mod",
+    "light": "light.css",
+    "dark": "dark.css"
+  }
+}

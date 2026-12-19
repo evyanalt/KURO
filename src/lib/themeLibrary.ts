@@ -1,41 +1,40 @@
+import nordConfigJson from '../../themes/somtoday/nord/theme.json'
 import nordDarkCss from '../../themes/somtoday/nord/dark.css?raw'
 import nordLightCss from '../../themes/somtoday/nord/light.css?raw'
+import vesperConfigJson from '../../themes/somtoday/vesper/theme.json'
 import vesperDarkCss from '../../themes/somtoday/vesper/dark.css?raw'
 import vesperLightCss from '../../themes/somtoday/vesper/light.css?raw'
+import { parseThemeConfiguration, type ThemeConfiguration, type ThemePackage, type ThemeVariant } from './themeConfig'
 
-export type ThemeVariant = 'light' | 'dark'
+export type { ThemeVariant } from './themeConfig'
 
 export interface LibraryTheme {
-  id: string
-  name: string
-  author: string
-  descriptionKey: 'themes.nordDescription' | 'themes.vesperDescription'
-  lightAccent: string
-  darkAccent: string
+  config: ThemeConfiguration
+  descriptionKey?: 'themes.nordDescription' | 'themes.vesperDescription'
   css: Record<ThemeVariant, string>
 }
 
 export const themeLibrary: LibraryTheme[] = [
   {
-    id: 'nord',
-    name: 'Nord',
-    author: 'Evyan',
+    config: parseThemeConfiguration(nordConfigJson),
     descriptionKey: 'themes.nordDescription',
-    lightAccent: '#4A7A94',
-    darkAccent: '#83C2DE',
     css: { light: nordLightCss, dark: nordDarkCss },
   },
   {
-    id: 'vesper',
-    name: 'Vesper',
-    author: 'Evyan',
+    config: parseThemeConfiguration(vesperConfigJson),
     descriptionKey: 'themes.vesperDescription',
-    lightAccent: '#E37B22',
-    darkAccent: '#FFC799',
     css: { light: vesperLightCss, dark: vesperDarkCss },
   },
 ]
 
+export function themePackageToLibraryTheme(theme: ThemePackage): LibraryTheme {
+  return { config: theme.config, css: theme.css }
+}
+
+export function libraryThemeToPackage(theme: LibraryTheme): ThemePackage {
+  return { config: theme.config, css: theme.css }
+}
+
 export function getLibraryTheme(id: string | undefined) {
-  return themeLibrary.find((theme) => theme.id === id)
+  return themeLibrary.find((theme) => theme.config.id === id)
 }

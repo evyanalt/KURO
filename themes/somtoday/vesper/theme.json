@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "vesper",
+  "name": "Vesper",
+  "author": {
+    "name": "Evyan"
+  },
+  "description": "Warm, expressive colors with a softer feel.",
+  "seedColor": "#E37B22",
+  "assets": {
+    "target": "somtoday-mod",
+    "light": "light.css",
+    "dark": "dark.css"
+  }
+}

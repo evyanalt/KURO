@@ -120,7 +120,7 @@ Somtoday theme assets are separate from KURO application themes:
 - Theme files must never execute JavaScript.
 - External assets require validation and local attribution.
 
-The existing `themes/somtoday/` assets preserve Nord and Vesper theme work and must not be overwritten or silently reformatted. Theme details import the authored light/dark CSS as raw text for copy/download; the JSON bundles contain large legacy theme payloads and are intentionally not loaded into the browser bundle. Applying Nord or Vesper in KURO applies its seed accent through KURO's Material 3 generator, not the Somtoday-specific CSS.
+The existing `themes/somtoday/` assets preserve Nord and Vesper theme work and must not be overwritten or silently reformatted. Each theme has a small versioned `theme.json` manifest; the large legacy JSON bundles are intentionally not loaded into the browser bundle. ZIP packages contain only `theme.json`, `light.css`, and `dark.css`, with strict path, metadata, and size validation. Imported packages persist in local storage. Theme details provide CSS copy/download for Somtoday Mod and ZIP export; their CSS is never injected into KURO. Applying a theme in KURO applies its seed accent through KURO's Material 3 generator.
 
 ## Schedule Profiles
 

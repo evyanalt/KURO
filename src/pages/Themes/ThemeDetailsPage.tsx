@@ -1,23 +1,27 @@
 import { useState } from 'react'
-import { ArrowLeft, Check, Clipboard, Download, Palette } from 'lucide-react'
+import { ArrowLeft, Archive, Check, Clipboard, Download, Palette } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { getLibraryTheme, type ThemeVariant } from '../../lib/themeLibrary'
+import { createThemeArchive } from '../../lib/themeConfig'
+import { libraryThemeToPackage, type ThemeVariant } from '../../lib/themeLibrary'
 import { usePreferences } from '../../providers/PreferencesProvider'
+import { useThemeLibrary } from '../../providers/ThemeLibraryProvider'
 
 export function ThemeDetailsPage() {
   const { themeId } = useParams()
-  const theme = getLibraryTheme(themeId)
+  const { getTheme } = useThemeLibrary()
+  const theme = getTheme(themeId)
   const { seedColor, setSeedColor, t } = usePreferences()
   const [feedback, setFeedback] = useState('')
 
   if (!theme) return <Navigate to="/themes" replace />
   const selectedTheme = theme
+  const config = selectedTheme.config
 
-  const applied = seedColor.toLowerCase() === selectedTheme.lightAccent.toLowerCase()
+  const applied = seedColor.toLowerCase() === config.seedColor.toLowerCase()
 
   function applyToKuro() {
-    setSeedColor(selectedTheme.lightAccent)
+    setSeedColor(config.seedColor)
     setFeedback(t('themes.applied'))
   }
 
@@ -35,9 +39,28 @@ export function ThemeDetailsPage() {
     const url = URL.createObjectURL(file)
     const link = document.createElement('a')
     link.href = url
-    link.download = `${selectedTheme.id}-somtoday-${variant}.css`
+    link.download = `${config.id}-somtoday-${variant}.css`
     link.click()
     window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
+  async function exportThemePackage() {
+    try {
+      const archive = await createThemeArchive(libraryThemeToPackage(selectedTheme))
+      const archiveBuffer = new ArrayBuffer(archive.byteLength)
+      new Uint8Array(archiveBuffer).set(archive)
+      const url = URL.createObjectURL(new Blob([archiveBuffer], { type: 'application/zip' }))
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `${config.id}-theme.zip`
+      link.click()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+      setFeedback(t('themes.exportSuccess'))
+    } catch (error) {
+      setFeedback(t('themes.exportError', {
+        error: error instanceof Error ? error.message : t('themes.exportFailed'),
+      }))
+    }
   }
 
   return (
@@ -49,15 +72,15 @@ export function ThemeDetailsPage() {
       <header className="page-header">
         <div>
           <span className="page-kicker">{t('themes.detailEyebrow')}</span>
-          <h1>{selectedTheme.name}</h1>
+          <h1>{config.name}</h1>
         </div>
         <span className="header-icon"><Palette size={21} aria-hidden="true" /></span>
       </header>
-      <p className="page-subtitle">{t(selectedTheme.descriptionKey)}</p>
+      <p className="page-subtitle">{selectedTheme.descriptionKey ? t(selectedTheme.descriptionKey) : config.description}</p>
 
       <section
         className="theme-detail-preview"
-        style={{ '--theme-preview': selectedTheme.lightAccent } as CSSProperties}
+        style={{ '--theme-preview': config.seedColor } as CSSProperties}
         aria-label={t('themes.preview')}
       >
         <div className="theme-preview-top"><i /><i /><i /></div>
@@ -79,10 +102,16 @@ export function ThemeDetailsPage() {
           <h2>{t('themes.applyTitle')}</h2>
           <p>{t('themes.applyDetail')}</p>
         </div>
-        <button type="button" className="theme-apply-button" onClick={applyToKuro} disabled={applied}>
-          {applied ? <Check size={17} aria-hidden="true" /> : <Palette size={17} aria-hidden="true" />}
-          {applied ? t('themes.appliedLabel') : t('themes.apply')}
-        </button>
+        <div className="theme-detail-actions">
+          <button type="button" className="theme-package-button" onClick={() => void exportThemePackage()}>
+            <Archive size={16} aria-hidden="true" />
+            {t('themes.exportZip')}
+          </button>
+          <button type="button" className="theme-apply-button" onClick={applyToKuro} disabled={applied}>
+            {applied ? <Check size={17} aria-hidden="true" /> : <Palette size={17} aria-hidden="true" />}
+            {applied ? t('themes.appliedLabel') : t('themes.apply')}
+          </button>
+        </div>
       </section>
 
       <div className="theme-export-heading">
@@ -90,7 +119,7 @@ export function ThemeDetailsPage() {
           <h2>{t('themes.somtodayCssTitle')}</h2>
           <p>{t('themes.somtodayCssDetail')}</p>
         </div>
-        <span>{t('themes.byAuthor', { author: selectedTheme.author })}</span>
+        <span>{t('themes.byAuthor', { author: config.author.name })}</span>
       </div>
       <div className="theme-css-grid">
         {(['light', 'dark'] as const).map((variant) => (

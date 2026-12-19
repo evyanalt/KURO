@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter } from 'react-router-dom'
 import { PreferencesProvider } from './providers/PreferencesProvider'
 import { ScheduleProfilesProvider } from './providers/ScheduleProfilesProvider'
+import { ThemeLibraryProvider } from './providers/ThemeLibraryProvider'
 import App from './App'
 import './styles/index.css'
 
@@ -21,9 +22,11 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queryClient}>
       <PreferencesProvider>
         <ScheduleProfilesProvider>
-          <BrowserRouter>
-            <App />
-          </BrowserRouter>
+          <ThemeLibraryProvider>
+            <BrowserRouter>
+              <App />
+            </BrowserRouter>
+          </ThemeLibraryProvider>
         </ScheduleProfilesProvider>
       </PreferencesProvider>
     </QueryClientProvider>
