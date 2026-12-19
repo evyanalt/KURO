@@ -245,6 +245,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .theme-choice { display: flex; gap: 5px; padding: 4px; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-surface-soft); }
 .theme-choice button { display: flex; height: 38px; align-items: center; gap: 7px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; color: var(--color-ink-muted); font-size: 11px; font-weight: 800; white-space: nowrap; }
 .theme-choice .theme-choice-active { background: var(--color-accent-soft); color: var(--color-accent-strong); }
+.seed-color-control { display: flex; align-items: center; gap: 10px; }
+.seed-color-picker { display: flex; min-width: 154px; height: 44px; align-items: center; gap: 9px; padding: 5px 11px 5px 6px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface-soft); font-size: 11px; font-weight: 800; }
+.seed-color-picker input { width: 32px; height: 32px; padding: 0; overflow: hidden; border: 0; border-radius: 10px; background: transparent; cursor: pointer; }
+.seed-color-picker input::-webkit-color-swatch-wrapper { padding: 0; }
+.seed-color-picker input::-webkit-color-swatch { border: 0; border-radius: 8px; }
+.seed-color-reset { display: flex; height: 40px; align-items: center; gap: 7px; padding: 0 11px; border: 1px solid var(--color-border); border-radius: 13px; background: var(--color-surface); color: var(--color-ink-muted); font-size: 10px; font-weight: 800; }
+.seed-color-reset:disabled { opacity: .48; cursor: default; }
 
 .theme-library { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .theme-card { overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-xl); background: var(--color-surface); box-shadow: var(--shadow-1); }
@@ -417,6 +424,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .week-day, .week-day-heading { min-width: 96px; }
   .settings-section { flex-direction: column; }
   .settings-select, .theme-choice { width: 100%; }
+  .seed-color-control { width: 100%; }
+  .seed-color-picker { flex: 1; }
   .profile-section-heading { flex-direction: column; }
   .profile-section-heading .profile-primary-action { width: 100%; }
   .profile-editor { padding: 13px; }

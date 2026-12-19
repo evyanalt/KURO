@@ -1,9 +1,10 @@
-import { Languages, Monitor, Moon, Palette, Sun } from 'lucide-react'
+import { Languages, Monitor, Moon, Palette, RotateCcw, Sun } from 'lucide-react'
 import { usePreferences } from '../../providers/PreferencesProvider'
+import { defaultSeedColor } from '../../lib/theme'
 import { ScheduleProfilesPanel } from './ScheduleProfilesPanel'
 
 export function SettingsPage() {
-  const { language, setLanguage, setTheme, t, theme } = usePreferences()
+  const { language, seedColor, setLanguage, setSeedColor, setTheme, t, theme } = usePreferences()
 
   return (
     <section className="settings-page" aria-labelledby="settings-title">
@@ -54,6 +55,36 @@ export function SettingsPage() {
           <button type="button" className={theme === 'system' ? 'theme-choice-active' : ''} aria-pressed={theme === 'system'} onClick={() => setTheme('system')}>
             <Monitor size={18} aria-hidden="true" />
             {t('settings.system')}
+          </button>
+        </div>
+      </section>
+
+      <section className="settings-section">
+        <div className="settings-section-heading">
+          <span><Palette size={20} aria-hidden="true" /></span>
+          <div>
+            <h2>{t('settings.seedColor')}</h2>
+            <p>{t('settings.seedColorHint')}</p>
+          </div>
+        </div>
+        <div className="seed-color-control">
+          <label className="seed-color-picker">
+            <input
+              type="color"
+              value={seedColor}
+              onChange={(event) => setSeedColor(event.target.value)}
+              aria-label={t('settings.seedColor')}
+            />
+            <span>{seedColor.toUpperCase()}</span>
+          </label>
+          <button
+            type="button"
+            className="seed-color-reset"
+            onClick={() => setSeedColor(defaultSeedColor)}
+            disabled={seedColor === defaultSeedColor}
+          >
+            <RotateCcw size={15} aria-hidden="true" />
+            {t('settings.resetSeedColor')}
           </button>
         </div>
       </section>

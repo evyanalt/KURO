@@ -14,7 +14,7 @@
 - [ ] Improve timetable loading, error, stale, and empty states.
 - [x] Add provider-aware query keys and range-based schedule fetching.
 - [x] Add system theme selection that follows OS appearance changes.
-- [ ] Add seed-color configuration.
+- [x] Add persistent seed-color configuration with contrast-aware primary colors.
 - [ ] Add account and provider status settings.
 - [ ] Add notification settings UI.
 - [ ] Add automated component and integration tests.
@@ -61,7 +61,7 @@
 - [ ] Add JSON validation and safe import.
 - [ ] Build theme library metadata and previews.
 - [ ] Credit Somtoday Mod and preserve existing assets.
-- [ ] Implement manual seed-color and Material 3 generation.
+- [x] Generate a full Material 3 light/dark scheme from the saved seed color and apply its semantic roles throughout the web app.
 - [ ] Add image-based color generation.
 - [ ] Add JSON/CSS import and export.
 - [ ] Add community theme contribution validation.
@@ -71,6 +71,7 @@
 - [ ] Scaffold the native Kotlin/Compose application.
 - [ ] Integrate normalized providers and Android secure storage.
 - [ ] Implement settings and notification permissions.
+- [ ] Add a setting to enable/disable Android dynamic system wallpaper colors where supported, with the KURO seed color as fallback.
 - [ ] Implement lesson and timetable widgets.
 - [ ] Implement widget configuration format and preview.
 - [ ] Document Android refresh throttling.
@@ -107,6 +108,5 @@
 - [ ] Confirm why Node/npm is missing from the current Windows PATH.
 - [ ] The current mock provider has no weekend state transitions beyond empty days.
 - [ ] The timetable currently assumes one appointment per period and no overlaps.
-- [ ] The current theme mode only supports explicit light/dark, not system mode.
 - [ ] Zermelo developer documentation link in the original requirements returns 404 and needs a replacement or verification source.
 - [ ] Somtoday official and community API behavior must be checked before implementation.

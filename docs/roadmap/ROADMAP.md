@@ -57,6 +57,7 @@ This roadmap covers the web application, provider integrations, theme ecosystem,
 - [ ] Add deterministic mock schedules and fixtures.
 - [ ] Preserve Dutch/English and light/dark behavior.
 - [x] Allow the web theme to follow the operating system light/dark preference.
+- [x] Add a persistent, user-selectable accent seed color with contrast-aware primary tones.
 
 **Acceptance criteria**
 - Desktop and mobile render without overlapping cards.
@@ -117,7 +118,7 @@ This roadmap covers the web application, provider integrations, theme ecosystem,
 - [ ] Catalog Nord, Vesper, and community themes.
 - [ ] Credit the Somtoday Mod.
 - [ ] Add theme previews and metadata.
-- [ ] Add Material 3 color generation.
+- [x] Generate a complete Material 3 light/dark color scheme from the selected seed color for the web app.
 - [ ] Add manual and image-based seed editing.
 - [ ] Add JSON/CSS import and export.
 - [ ] Add community theme contribution documentation.
@@ -147,6 +148,7 @@ This roadmap covers the web application, provider integrations, theme ecosystem,
 - [ ] Scaffold Kotlin/Compose application.
 - [ ] Integrate providers and secure storage.
 - [ ] Add settings and notifications.
+- [ ] Add a toggle for Android system dynamic wallpaper colors on supported devices, with manual KURO seed-color fallback.
 - [ ] Implement lesson and timetable widgets.
 - [ ] Add widget customization and portable configuration.
 - [ ] Document Android refresh throttling.
