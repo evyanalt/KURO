@@ -34,7 +34,7 @@
 - [x] Add fictional seven-period and weekday-variant mock profiles to exercise profile selection.
 - [x] Use profile context for lesson names, matching break labels, and provider-time mismatch hints.
 - [x] Add focused tests for parsing, validation, serialization, community catalogue entries, and schedule calculations.
-- [ ] Add profile-aware current-period and time-until-next-period display.
+- [x] Add today's current-lesson/break snapshot, countdown to the next provider lesson, and profile-labeled period fallback.
 - [ ] Add date-specific special/shortened day schedules.
 - [ ] Add profile import/export and synchronization to Android and Wear OS.
 - [ ] Add UI persistence tests and accessibility coverage.

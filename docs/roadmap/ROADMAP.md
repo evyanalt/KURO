@@ -51,7 +51,7 @@ This roadmap covers the web application, provider integrations, theme ecosystem,
 - [x] Add the static community profile catalogue and contribution guide.
 - [x] Add confirmed deletion for custom profiles and fictional demo profiles with varied weekday schedules.
 - [x] Use profiles for period labels, matching break names, and time-conflict hints.
-- [ ] Add profile-aware current-period and school-day countdown calculations.
+- [x] Add today's provider-first current-lesson/break snapshot and profile-labeled current/next-period fallback.
 - [ ] Add calendar-date-specific special schedules.
 - [ ] Improve cancelled, changed, added, free-period, and empty states.
 - [ ] Add deterministic mock schedules and fixtures.

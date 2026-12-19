@@ -32,10 +32,10 @@ The Harens Lyceum entry is derived from the repository's user-provided schedule 
 
 The selected profile ID and custom profiles are persisted in browser local storage under `kuro.scheduleProfiles`. Imported profiles are saved as custom profiles and survive reloads. Custom profiles can be deleted after confirmation; deleting the selected custom profile switches selection to the Generic school day preset. Built-in and community presets cannot be deleted. Export produces a formatted JSON file.
 
-The Settings editor provides a search/select list, day-by-day editor, editable periods and breaks, optional periods, ordering controls, and a live timeline preview. The selected profile informs period labels, exact matching break labels, and discrepancy notices. It never rewrites provider appointment times.
+The Settings editor provides a search/select list, day-by-day editor, editable periods and breaks, optional periods, ordering controls, and a live timeline preview. The selected profile informs period labels, exact matching break labels, and discrepancy notices. The schedule's current-day snapshot prefers actual, non-cancelled provider appointments for current and next lessons and the expected end time. When appointments are absent, it labels profile periods and countdowns explicitly as structural estimates. It never creates or rewrites provider appointments or changes their times.
 
 ## Platform compatibility and limitations
 
-The schema is platform-independent JSON intended for web, Android, and Wear OS. Currently only the web implementation exists. Android and Wear OS adoption, cross-device profile synchronization, per-date special schedules, and current-period/countdown widgets remain future work.
+The schema is platform-independent JSON intended for web, Android, and Wear OS. Currently only the web implementation exists. Android and Wear OS adoption, cross-device profile synchronization, and per-date special schedules remain future work.
 
 `school-confirmed` is a provenance status, not proof by itself. Contributors must provide a trustworthy source and describe it; KURO must not promote unverified data to confirmed status automatically.

@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
   CalendarDays,
   Columns3,
+  Clock3,
   List,
   Sparkles,
   UserRound,
@@ -13,6 +14,7 @@ import { LessonCard } from '../../components/schedule/LessonCard'
 import { useSchedule, useScheduleRange } from '../../hooks/useSchedule'
 import { useCommunityScheduleProfiles } from '../../hooks/useCommunityScheduleProfiles'
 import { formatTime } from '../../lib/formatting'
+import { getScheduleSnapshot } from '../../lib/scheduleSnapshot'
 import {
   findProfileBreak,
   findProfilePeriod,
@@ -51,6 +53,7 @@ export function SchedulePage() {
   const { locale, t } = usePreferences()
   const [selectedDate, setSelectedDate] = useState(() => toDateKey(new Date()))
   const [view, setView] = useState<'day' | 'week'>('day')
+  const [now, setNow] = useState(() => new Date())
   const { data, isLoading, isError, refetch } = useSchedule(selectedDate)
 
   const selected = dateFromKey(selectedDate)
@@ -76,6 +79,53 @@ export function SchedulePage() {
   const positionedLessons = layOutOverlappingLessons(lessons)
   const isToday = selectedDate === toDateKey(new Date())
   const lessonLabel = lessons.length === 1 ? t('schedule.lesson') : t('schedule.lessons')
+  const snapshot = isToday && !isLoading && !isError
+    ? getScheduleSnapshot(dayProfile, lessons, now)
+    : undefined
+
+  function getPulseMessage() {
+    if (!snapshot) return ''
+    if (snapshot.kind === 'lesson') {
+      const current = snapshot.currentLessons[0]
+      const period = findProfilePeriod(dayProfile, current.period)
+      return t('schedule.pulseLesson', {
+        subject: snapshot.currentLessons.map((lesson) => lesson.subject).join(', '),
+        period: period?.name || t('lesson.period', { period: current.period }),
+      })
+    }
+    if (snapshot.kind === 'break') {
+      return t('schedule.pulseBreak', { name: snapshot.currentBreakName ?? t('schedule.freePeriod') })
+    }
+    if (snapshot.kind === 'upcoming' || snapshot.kind === 'between') {
+      if (snapshot.nextLesson) {
+        return t('schedule.pulseNextLesson', {
+          subject: snapshot.nextLesson.subject,
+          minutes: snapshot.minutesUntilNextLesson ?? 0,
+        })
+      }
+      if (snapshot.kind === 'between') return t('schedule.pulseBetween')
+    }
+    if (snapshot.kind === 'profile-period' && snapshot.currentProfilePeriod) {
+      const { number, name } = snapshot.currentProfilePeriod
+      return t('schedule.pulseProfilePeriod', {
+        period: name || t('lesson.period', { period: number }),
+      })
+    }
+    if (snapshot.kind === 'profile-upcoming' && snapshot.nextProfilePeriod) {
+      const { number, name } = snapshot.nextProfilePeriod
+      return t('schedule.pulseProfileNext', {
+        period: name || t('lesson.period', { period: number }),
+        minutes: snapshot.minutesUntilNextPeriod ?? 0,
+      })
+    }
+    return t(snapshot.kind === 'ended' ? 'schedule.pulseEnded' : 'schedule.pulseNoLessons')
+  }
+
+  useEffect(() => {
+    if (!isToday) return
+    const timer = window.setInterval(() => setNow(new Date()), 30_000)
+    return () => window.clearInterval(timer)
+  }, [isToday])
 
   function changeDay(offset: number) {
     const next = dateFromKey(selectedDate)
@@ -155,6 +205,27 @@ export function SchedulePage() {
           <span>{new Intl.DateTimeFormat(locale, { month: 'short' }).format(selected)}</span>
         </div>
       </section>
+
+      {snapshot && (
+        <aside className="schedule-pulse">
+          <div className="schedule-pulse-icon"><Clock3 size={19} aria-hidden="true" /></div>
+          <div className="schedule-pulse-copy">
+            <span>{t('schedule.pulseTitle')}</span>
+            <strong>{getPulseMessage()}</strong>
+            {snapshot.schoolEnd && (
+              <small>{t(snapshot.schoolEndSource === 'provider'
+                ? 'schedule.pulseProviderEnd'
+                : 'schedule.pulseProfileEnd', {
+                time: formatTime(snapshot.schoolEnd, locale),
+              })}</small>
+            )}
+          </div>
+          <span className="schedule-pulse-time">{formatTime(
+            `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
+            locale,
+          )}</span>
+        </aside>
+      )}
 
       {view === 'week' ? (
         <section className="week-view" aria-label={t('schedule.weekLabel', {
