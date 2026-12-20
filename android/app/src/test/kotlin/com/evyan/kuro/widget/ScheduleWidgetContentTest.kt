@@ -134,6 +134,51 @@ class ScheduleWidgetContentTest {
     }
 
     @Test
+    fun widgetConfigurationCanHideLessonRoomsWithoutChangingTheCachedLesson() {
+        val content = ScheduleWidgetContent.create(
+            days = listOf(
+                ScheduleDay(date = date, lessons = listOf(lesson("Math", "10:00", "10:45").copy(room = "A101"))),
+            ),
+            hasProvider = true,
+            hasSnapshot = true,
+            snapshotCoversToday = true,
+            date = date,
+            now = now,
+            fetchedAt = null,
+            locale = Locale.ENGLISH,
+            showRoom = false,
+        )
+
+        assertEquals("10:00–10:45", content.todayLessons.single().detail)
+    }
+
+    @Test
+    fun schoolDayEndUsesTheLastNonCancelledProviderLesson() {
+        val content = ScheduleWidgetContent.create(
+            days = listOf(
+                ScheduleDay(
+                    date = date,
+                    lessons = listOf(
+                        lesson("Early", "08:00", "08:45"),
+                        lesson("Last", "14:00", "14:45"),
+                        lesson("Cancelled", "15:00", "15:45", LessonStatus.cancelled),
+                    ),
+                ),
+            ),
+            hasProvider = true,
+            hasSnapshot = true,
+            snapshotCoversToday = true,
+            date = date,
+            now = now,
+            fetchedAt = null,
+            locale = Locale.ENGLISH,
+        )
+
+        assertEquals("14:45", content.schoolDayEndTime)
+        assertEquals("Last", content.schoolDayEndSubject)
+    }
+
+    @Test
     fun providerResolutionFallsBackToAConnectedProviderWhenSelectionIsStale() {
         assertEquals(
             ProviderId.somtoday,

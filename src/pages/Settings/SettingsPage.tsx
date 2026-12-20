@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent } from 'react'
-import { Bell, Camera, Languages, Link2, Monitor, Moon, Palette, RotateCcw, Sun, UserRound, X } from 'lucide-react'
+import { Bell, Camera, Languages, LayoutGrid, Link2, Monitor, Moon, Palette, RotateCcw, Sun, UserRound, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { usePreferences } from '../../providers/PreferencesProvider'
 import { defaultSeedColor } from '../../lib/theme'
@@ -12,6 +12,7 @@ import {
   type NotificationPreferences,
 } from '../../lib/uiPreferences'
 import { ScheduleProfilesPanel } from './ScheduleProfilesPanel'
+import { isAndroidNative } from '../../providers/capacitor/SomtodayBridge'
 
 export function SettingsPage() {
   const { language, seedColor, setLanguage, setSeedColor, setTheme, t, theme } = usePreferences()
@@ -100,6 +101,19 @@ export function SettingsPage() {
         </div>
       </header>
       <p className="page-subtitle">{t('settings.subtitle')}</p>
+
+      {isAndroidNative() && (
+        <section className="settings-section widget-settings-link">
+          <div className="settings-section-heading">
+            <span><LayoutGrid size={20} aria-hidden="true" /></span>
+            <div>
+              <h2>{t('widgets.title')}</h2>
+              <p>{t('widgets.subtitle')}</p>
+            </div>
+          </div>
+          <Link to="/widgets" className="theme-builder-action">{t('widgets.manage')}</Link>
+        </section>
+      )}
 
       <section className="settings-section settings-profile-section">
         <div className="settings-section-heading">

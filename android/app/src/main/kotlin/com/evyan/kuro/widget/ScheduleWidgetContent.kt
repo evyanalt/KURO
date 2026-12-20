@@ -25,9 +25,12 @@ data class ScheduleWidgetContent(
     val updatedLabel: String?,
     val nextEmptyMessage: String?,
     val todayEmptyMessage: String?,
+    val schoolDayEndEmptyMessage: String?,
     val nextLessons: List<WidgetLessonItem>,
     val todayLessons: List<WidgetLessonItem>,
     val remainingLessonCount: Int,
+    val schoolDayEndTime: String?,
+    val schoolDayEndSubject: String?,
 ) {
     companion object {
         private const val NEXT_LESSON_LIMIT = 3
@@ -42,6 +45,7 @@ data class ScheduleWidgetContent(
             now: LocalTime,
             fetchedAt: Instant?,
             locale: Locale,
+            showRoom: Boolean = true,
         ): ScheduleWidgetContent {
             val dateLabel = DateTimeFormatter.ofPattern("EEEE, d MMM", locale)
                 .format(java.time.LocalDate.parse(date.toString()))
@@ -75,11 +79,19 @@ data class ScheduleWidgetContent(
                     DateTimeFormatter.ofPattern("EEE, d MMM", locale)
                         .format(java.time.LocalDate.parse(lessonDate.toString()))
                 }
-                lessonItem(lesson, nowMinutes, locale, lessonDate, nextDateLabel)
+                lessonItem(lesson, nowMinutes, locale, lessonDate, nextDateLabel, showRoom)
             }
             val todayLessons = lessons.take(TODAY_LESSON_LIMIT).map { lesson ->
-                lessonItem(lesson, nowMinutes, locale, date)
+                lessonItem(lesson, nowMinutes, locale, date, showRoom = showRoom)
             }
+            val lastLesson = lessons
+                .asSequence()
+                .filter { it.status != LessonStatus.cancelled }
+                .mapNotNull { lesson ->
+                    timeInMinutes(lesson.endTime)?.let { endTime -> endTime to lesson }
+                }
+                .maxByOrNull { it.first }
+                ?.second
             val noScheduleMessage = if (hasSnapshot) {
                 localized(locale, "No timetable cached for today", "Geen rooster voor vandaag opgeslagen")
             } else if (hasProvider) {
@@ -103,6 +115,15 @@ data class ScheduleWidgetContent(
                     localized(locale, "No upcoming lessons in the cached timetable", "Geen komende lessen in het opgeslagen rooster")
                 else -> null
             }
+            val schoolDayEndEmptyMessage = if (lastLesson == null) {
+                todayEmptyMessage ?: localized(
+                    locale,
+                    "School end time is unavailable",
+                    "Eindtijd van de schooldag is niet beschikbaar",
+                )
+            } else {
+                null
+            }
 
             return ScheduleWidgetContent(
                 hasProvider = hasProvider,
@@ -111,9 +132,13 @@ data class ScheduleWidgetContent(
                 updatedLabel = updatedLabel,
                 nextEmptyMessage = nextEmptyMessage,
                 todayEmptyMessage = todayEmptyMessage,
+                schoolDayEndEmptyMessage = schoolDayEndEmptyMessage,
                 nextLessons = nextLessons,
                 todayLessons = todayLessons,
                 remainingLessonCount = (lessons.size - TODAY_LESSON_LIMIT).coerceAtLeast(0),
+                schoolDayEndTime = lastLesson?.endTime,
+                schoolDayEndSubject = lastLesson?.subject?.takeIf(String::isNotBlank)
+                    ?: lastLesson?.let { localized(locale, "Last lesson", "Laatste les") },
             )
         }
 
@@ -123,6 +148,7 @@ data class ScheduleWidgetContent(
             locale: Locale,
             date: LocalDate,
             dateLabel: String? = null,
+            showRoom: Boolean = true,
         ): WidgetLessonItem {
             val startMinutes = timeInMinutes(lesson.startTime)
             val endMinutes = timeInMinutes(lesson.endTime)
@@ -130,7 +156,8 @@ data class ScheduleWidgetContent(
                 && startMinutes <= nowMinutes && nowMinutes < endMinutes
             val period = lesson.period?.let { localized(locale, "Period $it", "Les $it") }
             val time = "${lesson.startTime}–${lesson.endTime}"
-            val detail = listOfNotNull(dateLabel, period, time, lesson.room?.takeIf(String::isNotBlank))
+            val room = if (showRoom) lesson.room?.takeIf(String::isNotBlank) else null
+            val detail = listOfNotNull(dateLabel, period, time, room)
                 .joinToString(" · ")
             val badge = when {
                 lesson.status == LessonStatus.cancelled ->

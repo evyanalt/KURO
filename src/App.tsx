@@ -11,6 +11,12 @@ import { GradesPage } from './pages/Schoolwork/GradesPage'
 const ThemeBuilderPage = lazy(() => import('./pages/Themes/ThemeBuilderPage').then((module) => ({
   default: module.ThemeBuilderPage,
 })))
+const WidgetBuilderPage = lazy(() => import('./pages/Widgets/WidgetBuilderPage').then((module) => ({
+  default: module.WidgetBuilderPage,
+})))
+const WidgetGalleryPage = lazy(() => import('./pages/Widgets/WidgetGalleryPage').then((module) => ({
+  default: module.WidgetGalleryPage,
+})))
 
 export default function App() {
   return (
@@ -21,6 +27,9 @@ export default function App() {
         <Route path="homework" element={<HomeworkPage />} />
         <Route path="grades" element={<GradesPage />} />
         <Route path="settings" element={<SettingsPage />} />
+        <Route path="widgets" element={<Suspense fallback={null}><WidgetGalleryPage /></Suspense>} />
+        <Route path="widgets/edit/:type" element={<Suspense fallback={null}><WidgetBuilderPage /></Suspense>} />
+        <Route path="widgets/edit/:type/:widgetId" element={<Suspense fallback={null}><WidgetBuilderPage /></Suspense>} />
         <Route path="themes" element={<ThemesPage />} />
         <Route path="themes/builder" element={<Suspense fallback={null}><ThemeBuilderPage /></Suspense>} />
         <Route path="themes/builder/:themeId" element={<Suspense fallback={null}><ThemeBuilderPage /></Suspense>} />

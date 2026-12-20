@@ -1,11 +1,24 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_background"
+    android:background="@android:color/transparent"
     android:contentDescription="@string/widget_next_description"
-    android:orientation="vertical"
-    android:padding="16dp">
+    android:clipToPadding="false">
+
+    <ImageView
+        android:id="@+id/widget_background_image"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="fitXY" />
+
+    <LinearLayout
+        android:id="@+id/widget_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="16dp">
 
     <TextView
         android:id="@+id/widget_title"
@@ -76,7 +89,6 @@
             android:textStyle="bold"
             android:visibility="gone" />
     </LinearLayout>
-
     <LinearLayout
         android:id="@+id/widget_row_2"
         android:layout_width="match_parent"
@@ -118,7 +130,6 @@
             android:textStyle="bold"
             android:visibility="gone" />
     </LinearLayout>
-
     <LinearLayout
         android:id="@+id/widget_row_3"
         android:layout_width="match_parent"
@@ -171,3 +182,4 @@
         android:textColor="@color/widget_secondary"
         android:textSize="10sp" />
 </LinearLayout>
+</FrameLayout>

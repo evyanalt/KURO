@@ -5,5 +5,12 @@
     <string name="widget_today_title">KURO: Vandaag</string>
     <string name="widget_today_heading">Rooster van vandaag</string>
     <string name="widget_today_description">Het KURO-rooster van vandaag</string>
+    <string name="widget_current_title">KURO: Huidige les</string>
+    <string name="widget_current_heading">Huidige les</string>
+    <string name="widget_current_up_next">Hierna</string>
+    <string name="widget_current_description">Je huidige of volgende les in KURO</string>
+    <string name="widget_school_end_title">KURO: Einde schooldag</string>
+    <string name="widget_school_end_heading">Einde schooldag</string>
+    <string name="widget_school_end_description">De eindtijd van je laatste ingeroosterde les</string>
     <string name="widget_more_lessons">+ %1$d lessen meer</string>
 </resources>

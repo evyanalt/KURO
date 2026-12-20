@@ -5,5 +5,12 @@
     <string name="widget_today_title">KURO: Today</string>
     <string name="widget_today_heading">Today’s timetable</string>
     <string name="widget_today_description">Today’s KURO timetable</string>
+    <string name="widget_current_title">KURO: Current lesson</string>
+    <string name="widget_current_heading">Current lesson</string>
+    <string name="widget_current_up_next">Up next</string>
+    <string name="widget_current_description">Your current or next lesson in KURO</string>
+    <string name="widget_school_end_title">KURO: School day end</string>
+    <string name="widget_school_end_heading">School day ends</string>
+    <string name="widget_school_end_description">The end time of your last scheduled lesson</string>
     <string name="widget_more_lessons">+ %1$d more lessons</string>
 </resources>

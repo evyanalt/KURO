@@ -2,6 +2,7 @@ import { Capacitor, registerPlugin } from '@capacitor/core'
 import type { PluginListenerHandle } from '@capacitor/core'
 import type { HomeworkSnapshot } from '../../models/homework'
 import type { ScheduleSource, TimetableSnapshot } from '../../models/schedule'
+import type { WidgetConfiguration, WidgetType } from '../../lib/widgetConfiguration'
 
 export interface NativeResource<T> {
   snapshot?: T | null
@@ -19,6 +20,16 @@ export interface NativeConnectionStatus {
 interface SomtodayBridgePlugin {
   setActiveProvider(options: { providerId: ScheduleSource }): Promise<{ providerId: ScheduleSource }>
   consumeWidgetRoute(): Promise<{ route?: string | null }>
+  getWidgetBuilderState(): Promise<{
+    widgets: Array<{ type: WidgetType; widgetId: number; configuration: WidgetConfiguration }>
+    defaults: Array<{ type: WidgetType; configuration: WidgetConfiguration }>
+  }>
+  requestWidgetPin(options: { type: WidgetType }): Promise<{ requested: boolean }>
+  saveWidgetConfiguration(options: {
+    type: WidgetType
+    configurationJson: string
+    widgetId?: number
+  }): Promise<{ configuration: WidgetConfiguration }>
   getStatus(): Promise<NativeConnectionStatus>
   getPendingLoginError(): Promise<{ message?: string }>
   startConnect(options: { tenantUuid: string; schoolName?: string }): Promise<{ started: boolean }>
