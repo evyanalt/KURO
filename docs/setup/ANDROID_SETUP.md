@@ -30,6 +30,8 @@ cd android
 
 The debug APK is written under `app/build/outputs/apk/debug/`. Do not commit `local.properties`, which should contain only the local Android SDK path.
 
+For a signed APK to share with testers, see the [friend alpha release guide](ANDROID_ALPHA_RELEASE.md). Do not distribute the debug APK as a release.
+
 For iterative UI work, use `npm run dev` in a browser. Android loads the packaged `dist/` output, so rerun `npm run android:sync` after web changes and rebuild the APK. `npm run android:open` opens the Android project in Android Studio.
 
 ## Somtoday connection: implementation versus verification

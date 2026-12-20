@@ -31,6 +31,7 @@
 - [ ] Add school selector with uuid's so the user doesn't have to find it themselves.
 - [ ] Add html tags support in homework, since somtoday returns homework with tags like <p> and <strong>.
 - [ ] Get Somtoday's approval for our site's callback.
+- [ ] Fix the text "Tussenuur" when there's a long break (eg. 30 minutes).
 
 ## Schedule Profiles
 
@@ -98,10 +99,26 @@
 - [ ] Integrate normalized providers and Android secure storage.
 - [ ] Implement settings and notification permissions.
 - [ ] Add a setting to enable/disable Android dynamic system wallpaper colors where supported, with the KURO seed color as fallback.
-- [ ] Implement lesson and timetable widgets.
+- [x] Implement lesson and timetable widgets.
 - [ ] Implement widget configuration format and preview.
-- [ ] Document Android refresh throttling.
+- [x] Document Android refresh throttling.
 - [ ] Implement data sharing with Wear OS.
+
+## Android friend alpha release
+
+- [ ] Confirm the alpha scope, supported Android versions/devices, and known provider limitations.
+- [ ] Export the approved KURO app mark from the Figma design as a square transparent PNG and generate Android adaptive, legacy, and themed launcher icons.
+- [ ] Review the alpha's privacy/data handling and prepare a short tester notice and feedback form; warn that timetable cache data is app-private but not encrypted.
+- [ ] Verify Somtoday sign-in/callback and Zermelo linking/timetable behavior on real test devices; label any unverified provider flow as experimental.
+- [ ] Create a long-lived Android release signing key outside the repository, back it up securely, and configure the local ignored `android/keystore.properties`.
+- [x] Add Gradle release signing configuration that keeps signing credentials out of tracked files and refuses unsigned release APK/AAB tasks.
+- [ ] Choose the alpha version name and increment Android `versionCode` before producing the first signed APK.
+- [ ] Run web and Android tests, build the release APK, verify its signature, and install it on a clean test device.
+- [ ] Test upgrading over a previous alpha build signed with the same key; record a SHA-256 checksum for the APK.
+- [ ] Share the APK, checksum, install/update guidance, limitations, and feedback instructions with invited friends only.
+- [ ] Collect bug reports without asking testers to send passwords, linking codes, OAuth codes, or provider tokens; prioritize fixes and increment `versionCode` for each follow-up APK.
+- [ ] Keep the signing key and passwords backed up; never commit or send them with the APK.
+- [ ] Update release notes and project status after the alpha feedback cycle.
 
 ## Wear OS
 

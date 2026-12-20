@@ -4,6 +4,8 @@ dist/
 android/.gradle/
 android/**/build/
 android/local.properties
+android/keystore.properties
+android/keystores/
 android/app/src/main/assets/
 .dev.vars*
 .wrangler/

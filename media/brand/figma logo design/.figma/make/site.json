@@ -1,0 +1,10 @@
+{
+  "description": "Create a clean black-and-white KURO logo centered on a distinctive, simple letter K for a polished brand identity.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
