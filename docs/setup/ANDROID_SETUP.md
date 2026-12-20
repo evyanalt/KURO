@@ -14,7 +14,7 @@ The app can display Somtoday and Zermelo timetable snapshots, keep the last succ
 
 Android also provides two home-screen widgets: **Next lessons** (up to three current/upcoming lessons) and **Today** (up to five lessons, with an overflow count). They render the selected provider's normalized local snapshot only; they do not make network requests or receive provider credentials. Widgets refresh after app/background sync, provider changes, disconnects, and date/time changes. Android may defer their periodic 30-minute refresh, so the displayed timetable can be stale while offline.
 
-To add one, long-press an empty area of the Android home screen, open **Widgets**, find **KURO**, then drag **Next lesson** or **Today** onto the screen. Connect a provider and open KURO once to populate the local cache. Tapping a widget opens KURO's timetable screen. If a provider is connected but no timetable has been cached yet, the widget asks you to open KURO to synchronize rather than prompting you to connect again.
+To add one, long-press an empty area of the Android home screen, open **Widgets**, find **KURO**, then drag **Next lesson** or **Today** onto the screen. Connect a provider and open KURO once to populate the local cache. **Next lesson** looks ahead to the next school day in the cached range if there are no more lessons today; tapping it opens that date in KURO's timetable. **Today** opens today's timetable. If no provider is connected, tapping a widget opens provider setup; if a provider is connected but its timetable is not cached, the widget prompts you to open KURO to synchronize.
 
 ## Build and tests
 

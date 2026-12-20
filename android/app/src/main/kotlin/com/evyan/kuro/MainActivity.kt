@@ -19,7 +19,7 @@ class MainActivity : BridgeActivity() {
         if (intent.action == ACTION_OPEN_SCHEDULE) {
             bridge?.webView?.post {
                 bridge?.webView?.evaluateJavascript(
-                    "window.dispatchEvent(new Event('kuro-open-schedule'))",
+                    "window.dispatchEvent(new Event('kuro-widget-open'))",
                     null,
                 )
             }
@@ -35,5 +35,6 @@ class MainActivity : BridgeActivity() {
     companion object {
         const val EXTRA_LOGIN_ERROR = "com.evyan.kuro.extra.LOGIN_ERROR"
         const val ACTION_OPEN_SCHEDULE = "com.evyan.kuro.action.OPEN_SCHEDULE"
+        const val EXTRA_WIDGET_ROUTE = "com.evyan.kuro.extra.WIDGET_ROUTE"
     }
 }

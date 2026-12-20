@@ -18,6 +18,7 @@ export interface NativeConnectionStatus {
 
 interface SomtodayBridgePlugin {
   setActiveProvider(options: { providerId: ScheduleSource }): Promise<{ providerId: ScheduleSource }>
+  consumeWidgetRoute(): Promise<{ route?: string | null }>
   getStatus(): Promise<NativeConnectionStatus>
   getPendingLoginError(): Promise<{ message?: string }>
   startConnect(options: { tenantUuid: string; schoolName?: string }): Promise<{ started: boolean }>

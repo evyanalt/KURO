@@ -78,6 +78,18 @@ export function NativeRuntime() {
       }
     }
 
+    async function consumeWidgetRoute() {
+      try {
+        const { route } = await somtodayBridge.consumeWidgetRoute()
+        if (!route) return
+        if (route === '/login' || route === '/schedule' || /^\/schedule\?date=\d{4}-\d{2}-\d{2}$/.test(route)) {
+          navigate(route)
+        }
+      } catch (error) {
+        console.warn('KURO could not handle the widget destination.', error)
+      }
+    }
+
     const appStateListener = App.addListener('appStateChange', ({ isActive }) => {
       if (isActive) void synchronize()
     })
@@ -129,7 +141,7 @@ export function NativeRuntime() {
         console.warn('KURO could not update the widget timetable source.', error)
       })
     }
-    const widgetOpenListener = () => navigate('/schedule')
+    const widgetOpenListener = () => void consumeWidgetRoute()
     const returnListener = async () => {
       void Promise.all([
         queryClient.invalidateQueries({ queryKey: ['somtoday-connection'] }),
@@ -166,15 +178,16 @@ export function NativeRuntime() {
     }
     window.addEventListener('kuro-native-return', returnListener)
     window.addEventListener('kuro-provider-changed', providerSelectionListener)
-    window.addEventListener('kuro-open-schedule', widgetOpenListener)
+    window.addEventListener('kuro-widget-open', widgetOpenListener)
     document.addEventListener('click', externalLinkListener)
+    void consumeWidgetRoute()
     void synchronize()
 
     return () => {
       active = false
       window.removeEventListener('kuro-native-return', returnListener)
       window.removeEventListener('kuro-provider-changed', providerSelectionListener)
-      window.removeEventListener('kuro-open-schedule', widgetOpenListener)
+      window.removeEventListener('kuro-widget-open', widgetOpenListener)
       document.removeEventListener('click', externalLinkListener)
       void appStateListener.then((listener) => listener.remove())
       void dataListener.then((listener) => listener.remove())

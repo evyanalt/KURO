@@ -105,7 +105,18 @@ object ScheduleWidgetUpdater {
                 R.id.widget_empty,
                 if (empty == null) View.GONE else View.VISIBLE,
             )
-            views.setOnClickPendingIntent(R.id.widget_root, openAppIntent(context, widgetId))
+            views.setOnClickPendingIntent(
+                R.id.widget_root,
+                openAppIntent(
+                    context,
+                    widgetId,
+                    if (content.hasProvider) {
+                        "/schedule?date=${content.nextLessons.firstOrNull()?.date ?: content.date}"
+                    } else {
+                        "/login"
+                    },
+                ),
+            )
             manager.updateAppWidget(widgetId, views)
         }
     }
@@ -142,7 +153,14 @@ object ScheduleWidgetUpdater {
                 R.id.widget_more,
                 if (overflow.isEmpty()) View.GONE else View.VISIBLE,
             )
-            views.setOnClickPendingIntent(R.id.widget_root, openAppIntent(context, widgetId))
+            views.setOnClickPendingIntent(
+                R.id.widget_root,
+                openAppIntent(
+                    context,
+                    widgetId,
+                    if (content.hasProvider) "/schedule?date=${content.date}" else "/login",
+                ),
+            )
             manager.updateAppWidget(widgetId, views)
         }
     }
@@ -152,13 +170,11 @@ object ScheduleWidgetUpdater {
         val selectedProvider = WidgetSchedulePreferences.activeProvider(context)
         val somtodayConnected = kuro.credentials.read() != null
         val zermeloConnected = kuro.zermeloCredentials.read() != null
-        val providerId = when {
-            selectedProvider == ProviderId.somtoday && somtodayConnected -> ProviderId.somtoday
-            selectedProvider == ProviderId.zermelo && zermeloConnected -> ProviderId.zermelo
-            selectedProvider == ProviderId.mock && somtodayConnected && !zermeloConnected -> ProviderId.somtoday
-            selectedProvider == ProviderId.mock && zermeloConnected && !somtodayConnected -> ProviderId.zermelo
-            else -> selectedProvider
-        }
+        val providerId = WidgetSchedulePreferences.resolveProvider(
+            selectedProvider = selectedProvider,
+            somtodayConnected = somtodayConnected,
+            zermeloConnected = zermeloConnected,
+        )
         if (providerId != selectedProvider) {
             WidgetSchedulePreferences.setActiveProvider(context, providerId)
         }
@@ -174,15 +190,11 @@ object ScheduleWidgetUpdater {
         val now = Clock.System.now()
         val date = now.toLocalDateTime(TimeZone.currentSystemDefault()).date
         val time = now.toLocalDateTime(TimeZone.currentSystemDefault()).time
-        val day = snapshot?.days?.firstOrNull { it.date == date }
         return ScheduleWidgetContent.create(
-            day = day,
-            hasProvider = when (providerId) {
-                ProviderId.somtoday -> somtodayConnected
-                ProviderId.zermelo -> zermeloConnected
-                ProviderId.mock -> false
-            },
+            days = snapshot?.days.orEmpty(),
+            hasProvider = providerId != ProviderId.mock,
             hasSnapshot = snapshot != null,
+            snapshotCoversToday = snapshot?.let { date >= it.startDate && date <= it.endDate } == true,
             date = date,
             now = time,
             fetchedAt = snapshot?.fetchedAt,
@@ -210,9 +222,14 @@ object ScheduleWidgetUpdater {
         }
     }
 
-    private fun openAppIntent(context: Context, widgetId: Int): PendingIntent {
+    private fun openAppIntent(
+        context: Context,
+        widgetId: Int,
+        route: String,
+    ): PendingIntent {
         val intent = Intent(context, MainActivity::class.java).apply {
             action = MainActivity.ACTION_OPEN_SCHEDULE
+            putExtra(MainActivity.EXTRA_WIDGET_ROUTE, route)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         return PendingIntent.getActivity(

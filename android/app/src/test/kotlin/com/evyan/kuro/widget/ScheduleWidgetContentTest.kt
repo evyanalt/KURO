@@ -9,6 +9,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Locale
 
@@ -19,7 +20,7 @@ class ScheduleWidgetContentTest {
     @Test
     fun nextLessonsIncludesCurrentAndUpcomingButSkipsCancelledAndFinishedLessons() {
         val content = ScheduleWidgetContent.create(
-            day = ScheduleDay(
+            days = listOf(ScheduleDay(
                 date = date,
                 lessons = listOf(
                     lesson("finished", "08:00", "08:45"),
@@ -27,9 +28,10 @@ class ScheduleWidgetContentTest {
                     lesson("cancelled", "10:00", "10:45", LessonStatus.cancelled),
                     lesson("upcoming", "11:00", "11:45"),
                 ),
-            ),
+            )),
             hasProvider = true,
             hasSnapshot = true,
+            snapshotCoversToday = true,
             date = date,
             now = now,
             fetchedAt = Instant.parse("2026-12-19T08:00:00Z"),
@@ -49,9 +51,10 @@ class ScheduleWidgetContentTest {
         }
 
         val content = ScheduleWidgetContent.create(
-            day = ScheduleDay(date = date, lessons = lessons),
+            days = listOf(ScheduleDay(date = date, lessons = lessons)),
             hasProvider = true,
             hasSnapshot = true,
+            snapshotCoversToday = true,
             date = date,
             now = now,
             fetchedAt = null,
@@ -66,18 +69,20 @@ class ScheduleWidgetContentTest {
     @Test
     fun emptyStatesDistinguishMissingCacheFromAnEmptySchoolDay() {
         val noSnapshot = ScheduleWidgetContent.create(
-            day = null,
+            days = emptyList(),
             hasProvider = false,
             hasSnapshot = false,
+            snapshotCoversToday = false,
             date = date,
             now = now,
             fetchedAt = null,
             locale = Locale.ENGLISH,
         )
         val emptyDay = ScheduleWidgetContent.create(
-            day = ScheduleDay(date = date, lessons = emptyList()),
+            days = listOf(ScheduleDay(date = date, lessons = emptyList())),
             hasProvider = true,
             hasSnapshot = true,
+            snapshotCoversToday = true,
             date = date,
             now = now,
             fetchedAt = null,
@@ -92,9 +97,10 @@ class ScheduleWidgetContentTest {
     @Test
     fun connectedProviderWithoutCachedSchedulePromptsForSyncInsteadOfReconnect() {
         val content = ScheduleWidgetContent.create(
-            day = null,
+            days = emptyList(),
             hasProvider = true,
             hasSnapshot = false,
+            snapshotCoversToday = false,
             date = date,
             now = now,
             fetchedAt = null,
@@ -102,6 +108,57 @@ class ScheduleWidgetContentTest {
         )
 
         assertEquals("Open KURO to sync your timetable", content.todayEmptyMessage)
+    }
+
+    @Test
+    fun nextLessonsShowsNextSchoolDayWhenTodayHasNoLessons() {
+        val nextSchoolDay = LocalDate.parse("2026-12-21")
+        val content = ScheduleWidgetContent.create(
+            days = listOf(
+                ScheduleDay(date = date, lessons = emptyList()),
+                ScheduleDay(date = nextSchoolDay, lessons = listOf(lesson("Math", "10:00", "10:45"))),
+            ),
+            hasProvider = true,
+            hasSnapshot = true,
+            snapshotCoversToday = true,
+            date = date,
+            now = now,
+            fetchedAt = null,
+            locale = Locale.ENGLISH,
+        )
+
+        assertEquals("No lessons today", content.todayEmptyMessage)
+        assertEquals("Math", content.nextLessons.single().title)
+        assertTrue(content.nextLessons.single().detail.startsWith("Mon, 21 Dec"))
+        assertNull(content.nextEmptyMessage)
+    }
+
+    @Test
+    fun providerResolutionFallsBackToAConnectedProviderWhenSelectionIsStale() {
+        assertEquals(
+            ProviderId.somtoday,
+            WidgetSchedulePreferences.resolveProvider(
+                selectedProvider = ProviderId.zermelo,
+                somtodayConnected = true,
+                zermeloConnected = false,
+            ),
+        )
+        assertEquals(
+            ProviderId.zermelo,
+            WidgetSchedulePreferences.resolveProvider(
+                selectedProvider = ProviderId.mock,
+                somtodayConnected = false,
+                zermeloConnected = true,
+            ),
+        )
+        assertEquals(
+            ProviderId.mock,
+            WidgetSchedulePreferences.resolveProvider(
+                selectedProvider = ProviderId.mock,
+                somtodayConnected = false,
+                zermeloConnected = false,
+            ),
+        )
     }
 
     private fun lesson(
@@ -120,4 +177,5 @@ class ScheduleWidgetContentTest {
         endAt = Instant.parse("2026-12-19T09:45:00Z"),
         timezone = "Europe/Amsterdam",
     )
+
 }

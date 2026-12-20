@@ -10,7 +10,7 @@ import {
   Sparkles,
   UserRound,
 } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { LessonCard } from '../../components/schedule/LessonCard'
 import { createScheduleRepository, useScheduleRange } from '../../hooks/useSchedule'
 import { useCommunityScheduleProfiles } from '../../hooks/useCommunityScheduleProfiles'
@@ -60,10 +60,24 @@ function formatUpdatedTime(timestamp: number, locale: string) {
 
 export function SchedulePage() {
   const { locale, t } = usePreferences()
-  const [selectedDate, setSelectedDate] = useState(() => toDateKey(new Date()))
+  const [searchParams] = useSearchParams()
+  const routeDate = searchParams.get('date')
+  const parsedRouteDate = routeDate ? dateFromKey(routeDate) : null
+  const validRouteDate = routeDate && /^\d{4}-\d{2}-\d{2}$/.test(routeDate)
+    && parsedRouteDate !== null
+    && !Number.isNaN(parsedRouteDate.getTime())
+    && toDateKey(parsedRouteDate) === routeDate
+    ? routeDate
+    : null
+  const [selectedDate, setSelectedDate] = useState(() => validRouteDate ?? toDateKey(new Date()))
   const [view, setView] = useState<'day' | 'week'>('day')
   const [now, setNow] = useState(() => new Date())
   const [refreshFailed, setRefreshFailed] = useState(false)
+
+  useEffect(() => {
+    if (validRouteDate) setSelectedDate(validRouteDate)
+  }, [validRouteDate])
+
   const selected = dateFromKey(selectedDate)
   const weekStart = startOfWeek(selected)
   const weekEnd = new Date(weekStart)

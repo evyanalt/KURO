@@ -29,9 +29,10 @@
 - [x] Add a local gradebook with weighted overall and per-subject averages.
 - [ ] Add provider-synced homework and grade records.
 - [ ] Add school selector with uuid's so the user doesn't have to find it themselves.
+  - [ ] Make it also auto-select a schedule profile if it's available for that school.
 - [ ] Add html tags support in homework, since somtoday returns homework with tags like <p> and <strong>.
 - [ ] Get Somtoday's approval for our site's callback.
-- [ ] Fix the text "Tussenuur" when there's a long break (eg. 30 minutes).
+- [ ] Fix settings displaying not connected when connected.
 
 ## Schedule Profiles
 
@@ -92,6 +93,9 @@
 - [ ] Add standalone Somtoday Mod CSS import.
 - [ ] Add community theme contribution validation.
 - [x] Create the first web theme builder with generated and editable Material 3 colors, image backgrounds, previews, import/export, and apply-to-KURO.
+- [ ] Import somtoday themes from the somtoday themes repo (https://github.com/evyanalt/Somtoday-Themes)
+- [ ] Fix the settings blocks having incorrect border radiusses.
+- [ ] Make the theme builder and theme details pages use the same preview.
 
 ## Android
 
@@ -103,6 +107,7 @@
 - [ ] Implement widget configuration format and preview.
 - [x] Document Android refresh throttling.
 - [ ] Implement data sharing with Wear OS.
+- [ ] Fix downloading and exporting themes.
 
 ## Android friend alpha release
 

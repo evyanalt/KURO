@@ -49,6 +49,13 @@ class SomtodayBridgePlugin : Plugin() {
     }
 
     @PluginMethod
+    fun consumeWidgetRoute(call: PluginCall) {
+        val route = activity.intent.getStringExtra(MainActivity.EXTRA_WIDGET_ROUTE)
+        activity.intent.removeExtra(MainActivity.EXTRA_WIDGET_ROUTE)
+        call.resolve(JSObject().put("route", route))
+    }
+
+    @PluginMethod
     fun startConnect(call: PluginCall) {
         val tenantUuid = call.getString("tenantUuid")?.trim().orEmpty()
         val schoolName = call.getString("schoolName")?.trim().orEmpty()
