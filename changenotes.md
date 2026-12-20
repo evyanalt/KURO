@@ -1,6 +1,7 @@
 # Info
 Version code: 3
-Version name: 0.1.0-alpha.3
+Version name: v0.1.0-alpha.3
+Build date: 20-12-2026 13:30
 # Changes
 
 # New features
