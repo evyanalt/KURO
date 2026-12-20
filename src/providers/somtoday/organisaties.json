@@ -2229,6 +2229,8 @@
             {
                 "uuid": "4f0fa84b-f282-4946-88e3-f6c942d256b5",
                 "naam": "Openbaar Onderwijs Groningen",
+                "alias": "Harens Lyceum",
+                "zermeloPortal": "zernike",
                 "plaats": "GRONINGEN",
                 "oidcurls": [
                     {

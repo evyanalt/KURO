@@ -12,6 +12,7 @@ import {
   type NotificationPreferences,
 } from '../../lib/uiPreferences'
 import { ScheduleProfilesPanel } from './ScheduleProfilesPanel'
+import { SomtodaySchoolSelector } from './SomtodaySchoolSelector'
 import { isAndroidNative } from '../../providers/capacitor/SomtodayBridge'
 
 export function SettingsPage() {
@@ -155,6 +156,7 @@ export function SettingsPage() {
           <span className="provider-status-badge">{t('settings.notConnected')}</span>
           <Link to="/login" className="theme-builder-action">{t('settings.providerDetails')}</Link>
         </div>
+        <SomtodaySchoolSelector />
       </section>
 
       <section className="settings-section settings-notifications-section">

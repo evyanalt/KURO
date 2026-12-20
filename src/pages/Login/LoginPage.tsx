@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, ExternalLink, LogIn } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
@@ -21,14 +21,21 @@ import {
   startSomtodayWebConnect,
 } from '../../providers/somtoday/webProvider'
 import { connectZermeloWeb, getZermeloWebStatus } from '../../providers/zermelo/webProvider'
+import {
+  loadSomtodaySchools,
+  readStoredSomtodaySchool,
+  saveStoredSomtodaySchool,
+} from '../../lib/somtodaySchools'
 
 export function LoginPage() {
   const { t } = usePreferences()
   const queryClient = useQueryClient()
   const [activeProvider, setActiveProvider] = useState<ScheduleProviderId>(getActiveProviderId)
-  const [tenantUuid, setTenantUuid] = useState('')
-  const [schoolName, setSchoolName] = useState('')
-  const [zermeloPortal, setZermeloPortal] = useState('')
+  const [preferredSomtodaySchool] = useState(() => readStoredSomtodaySchool().school)
+  const [tenantUuid, setTenantUuid] = useState(preferredSomtodaySchool?.uuid ?? '')
+  const [schoolName, setSchoolName] = useState(preferredSomtodaySchool?.name ?? '')
+  const [zermeloPortal, setZermeloPortal] = useState(preferredSomtodaySchool?.zermeloPortal ?? '')
+  const zermeloPortalEdited = useRef(false)
   const [zermeloLinkingCode, setZermeloLinkingCode] = useState('')
   const [zermeloError, setZermeloError] = useState('')
   const [zermeloReconnecting, setZermeloReconnecting] = useState(false)
@@ -66,6 +73,29 @@ export function LoginPage() {
     && 'canConnect' in zermeloConnectionQuery.data
     && zermeloConnectionQuery.data.canConnect === true
   )
+
+  useEffect(() => {
+    if (!preferredSomtodaySchool || preferredSomtodaySchool.zermeloPortal) return
+    let active = true
+    void loadSomtodaySchools().then((schools) => {
+      if (!active) return
+      const school = schools.find((entry) => entry.uuid === preferredSomtodaySchool.uuid)
+      if (!school) return
+      if (!zermeloPortalEdited.current) setZermeloPortal(school.zermeloPortal ?? '')
+      try {
+        saveStoredSomtodaySchool(school)
+      } catch (error) {
+        setZermeloError(error instanceof Error ? error.message : t('settings.schoolSaveError'))
+      }
+    }).catch((error: unknown) => {
+      if (active) {
+        setZermeloError(t('settings.schoolListLoadErrorDetail', {
+          error: error instanceof Error ? error.message : t('settings.schoolListLoadError'),
+        }))
+      }
+    })
+    return () => { active = false }
+  }, [preferredSomtodaySchool, t])
 
   useEffect(() => {
     if (!hasActiveProviderSelection()) {
@@ -312,7 +342,10 @@ export function LoginPage() {
                 <input
                   required
                   value={zermeloPortal}
-                  onChange={(event) => setZermeloPortal(event.target.value)}
+                  onChange={(event) => {
+                    zermeloPortalEdited.current = true
+                    setZermeloPortal(event.target.value)
+                  }}
                   autoCapitalize="none"
                   autoCorrect="off"
                   autoComplete="off"
