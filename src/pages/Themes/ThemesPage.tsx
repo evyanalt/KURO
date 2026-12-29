@@ -74,6 +74,10 @@ export function ThemesPage() {
           <Sparkles size={16} aria-hidden="true" />
           {t('themes.builder.open')}
         </Link>
+        <Link className="theme-builder-link" to="/themes/backgrounds">
+          <Sparkles size={16} aria-hidden="true" />
+          {t('themes.backgrounds.open')}
+        </Link>
         <input
           ref={inputRef}
           className="theme-import-input"

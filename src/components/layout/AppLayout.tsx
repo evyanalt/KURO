@@ -14,11 +14,12 @@ const navigation: { to: string; label: TranslationKey; icon: typeof CalendarDays
 
 export function AppLayout() {
   const { animatedBackground, paletteColors, resolvedTheme, t } = usePreferences()
-  const isThemeBuilder = useLocation().pathname.startsWith('/themes/builder')
+  const pathname = useLocation().pathname
+  const hidePageBackground = pathname.startsWith('/themes/builder') || pathname === '/themes/backgrounds'
 
   return (
     <div className="app-shell">
-      {!isThemeBuilder && (
+      {!hidePageBackground && (
         <AnimatedBackground
           config={animatedBackground}
           paletteColors={paletteColors}

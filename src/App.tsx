@@ -5,6 +5,7 @@ import { LoginPage } from './pages/Login/LoginPage'
 import { SchedulePage } from './pages/Schedule/SchedulePage'
 import { SettingsPage } from './pages/Settings/SettingsPage'
 import { ThemesPage } from './pages/Themes/ThemesPage'
+import { ThemeBackgroundsPage } from './pages/Themes/ThemeBackgroundsPage'
 import { ThemeDetailsPage } from './pages/Themes/ThemeDetailsPage'
 import { HomeworkPage } from './pages/Schoolwork/HomeworkPage'
 import { GradesPage } from './pages/Schoolwork/GradesPage'
@@ -31,6 +32,7 @@ export default function App() {
         <Route path="widgets/edit/:type" element={<Suspense fallback={null}><WidgetBuilderPage /></Suspense>} />
         <Route path="widgets/edit/:type/:widgetId" element={<Suspense fallback={null}><WidgetBuilderPage /></Suspense>} />
         <Route path="themes" element={<ThemesPage />} />
+        <Route path="themes/backgrounds" element={<ThemeBackgroundsPage />} />
         <Route path="themes/builder" element={<Suspense fallback={null}><ThemeBuilderPage /></Suspense>} />
         <Route path="themes/builder/:themeId" element={<Suspense fallback={null}><ThemeBuilderPage /></Suspense>} />
         <Route path="themes/:themeId" element={<ThemeDetailsPage />} />

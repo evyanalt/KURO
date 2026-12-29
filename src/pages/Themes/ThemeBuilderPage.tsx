@@ -6,7 +6,6 @@ import { createThemeArchive, parseThemeArchive, parseThemeConfiguration } from '
 import {
   createKuroThemeCss,
   defaultAnimatedBackground,
-  animatedBackgroundEffectIds,
   parseKuroThemeDocument,
   parseKuroThemeCss,
   serializeKuroTheme,
@@ -103,7 +102,7 @@ function isKuroDocument(value: unknown): value is KuroThemeDocument {
 }
 
 export function ThemeBuilderPage() {
-  const { applyKuroTheme, t, themeAppearanceError } = usePreferences()
+  const { animatedBackground: activeAnimatedBackground, applyKuroTheme, t, themeAppearanceError } = usePreferences()
   const { themeId } = useParams()
   const { getKuroTheme, importKuroTheme, saveKuroTheme } = useThemeLibrary()
   const importInput = useRef<HTMLInputElement>(null)
@@ -117,7 +116,7 @@ export function ThemeBuilderPage() {
   const [seedColor, setSeedColor] = useState(defaultSeedColor)
   const [palettes, setPalettes] = useState<KuroThemePalettes>(initialPalettes)
   const [backgrounds, setBackgrounds] = useState<KuroThemeBackgrounds>({ light: null, dark: null })
-  const [animatedBackground, setAnimatedBackground] = useState(defaultAnimatedBackground)
+  const [animatedBackground, setAnimatedBackground] = useState(() => activeAnimatedBackground)
   const [mode, setMode] = useState<ResolvedTheme>('light')
   const [feedback, setFeedback] = useState('')
   const [busy, setBusy] = useState(false)
@@ -160,20 +159,6 @@ export function ThemeBuilderPage() {
       backgrounds,
       animatedBackground,
     )
-  }
-
-  function updateAnimatedBackground<K extends keyof AnimatedBackgroundConfig>(
-    key: K,
-    value: AnimatedBackgroundConfig[K],
-  ) {
-    setAnimatedBackground((current) => ({ ...current, [key]: value }))
-  }
-
-  function updateAnimatedBackgroundColor(role: keyof AnimatedBackgroundConfig['colors'], value: string) {
-    setAnimatedBackground((current) => ({
-      ...current,
-      colors: { ...current.colors, [role]: value.toUpperCase() },
-    }))
   }
 
   async function handleSeedImage(event: ChangeEvent<HTMLInputElement>) {
@@ -471,94 +456,6 @@ export function ThemeBuilderPage() {
               )}
               <input ref={backgroundInput} className="theme-import-input" type="file" accept="image/png,image/jpeg,image/webp" aria-label={t('themes.builder.chooseBackground')} onChange={(event) => void handleBackgroundImage(event)} />
             </div>
-          </section>
-
-          <section className="theme-builder-card">
-            <header><Sparkles size={18} aria-hidden="true" /><h2>{t('themes.builder.animatedBackground')}</h2></header>
-            <p className="theme-builder-hint">{t('themes.builder.animatedBackgroundHint')}</p>
-            <div className="theme-builder-fields animated-background-fields">
-              <label className="notification-toggle">
-                <span>{t('themes.builder.backgroundEnabled')}</span>
-                <input
-                  type="checkbox"
-                  checked={animatedBackground.enabled}
-                  onChange={(event) => updateAnimatedBackground('enabled', event.target.checked)}
-                />
-              </label>
-              <label className="builder-field">
-                <span>{t('themes.builder.backgroundEffect')}</span>
-                <select
-                  value={animatedBackground.effect}
-                  onChange={(event) => {
-                    const effect = animatedBackgroundEffectIds.find((candidate) => candidate === event.target.value)
-                    if (effect) updateAnimatedBackground('effect', effect)
-                  }}
-                >
-                  {animatedBackgroundEffectIds.map((effect) => (
-                    <option key={effect} value={effect}>{t(`themes.builder.effect.${effect}`)}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="notification-toggle">
-                <span>{t('themes.builder.backgroundAnimation')}</span>
-                <input
-                  type="checkbox"
-                  checked={animatedBackground.animationEnabled}
-                  onChange={(event) => updateAnimatedBackground('animationEnabled', event.target.checked)}
-                />
-              </label>
-              <label className="builder-range-field">
-                <span>{t('themes.builder.backgroundSpeed')} <b>{Math.round(animatedBackground.speed * 100)}%</b></span>
-                <input
-                  type="range"
-                  min="0.25"
-                  max="2"
-                  step="0.05"
-                  value={animatedBackground.speed}
-                  disabled={!animatedBackground.animationEnabled}
-                  onChange={(event) => updateAnimatedBackground('speed', Number(event.target.value))}
-                />
-              </label>
-              <label className="builder-range-field">
-                <span>{t('themes.builder.backgroundIntensity')} <b>{Math.round(animatedBackground.intensity * 100)}%</b></span>
-                <input
-                  type="range"
-                  min="0"
-                  max="1"
-                  step="0.05"
-                  value={animatedBackground.intensity}
-                  onChange={(event) => updateAnimatedBackground('intensity', Number(event.target.value))}
-                />
-              </label>
-              <label className="builder-range-field">
-                <span>{t('themes.builder.backgroundOpacity')} <b>{Math.round(animatedBackground.opacity * 100)}%</b></span>
-                <input
-                  type="range"
-                  min="0"
-                  max="1"
-                  step="0.05"
-                  value={animatedBackground.opacity}
-                  onChange={(event) => updateAnimatedBackground('opacity', Number(event.target.value))}
-                />
-              </label>
-            </div>
-            <div className="animated-background-color-controls">
-              <span>{t('themes.builder.backgroundColors')}</span>
-              {(['primary', 'secondary', 'tertiary'] as const).map((role) => (
-                <label key={role} className="builder-color-row">
-                  <span>{t(`themes.builder.backgroundColor.${role}`)}</span>
-                  <input
-                    type="color"
-                    value={animatedBackground.colors[role] ?? palettes[mode][role]}
-                    onChange={(event) => updateAnimatedBackgroundColor(role, event.target.value)}
-                    aria-label={t(`themes.builder.backgroundColor.${role}`)}
-                  />
-                </label>
-              ))}
-            </div>
-            <button type="button" className="theme-builder-action" onClick={() => setAnimatedBackground(defaultAnimatedBackground())}>
-              {t('themes.builder.backgroundReset')}
-            </button>
           </section>
 
           <section className="theme-builder-card">
