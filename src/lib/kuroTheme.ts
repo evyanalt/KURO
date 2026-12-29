@@ -3,14 +3,40 @@ import { defaultSeedColor, getSeedThemeColors, type ResolvedTheme } from './them
 export type KuroThemePalettes = Record<ResolvedTheme, Record<string, string>>
 export type KuroThemeBackgrounds = Record<ResolvedTheme, string | null>
 
+export const animatedBackgroundEffectIds = [
+  'silk',
+  'particles',
+  'ascii-gradient',
+  'color-bends',
+  'scanner',
+  'side-rays',
+] as const
+
+export type AnimatedBackgroundEffect = typeof animatedBackgroundEffectIds[number]
+
+export interface AnimatedBackgroundConfig {
+  enabled: boolean
+  effect: AnimatedBackgroundEffect
+  animationEnabled: boolean
+  speed: number
+  intensity: number
+  opacity: number
+  colors: {
+    primary: string | null
+    secondary: string | null
+    tertiary: string | null
+  }
+}
+
 export interface KuroThemeAppearance {
   palettes: KuroThemePalettes
   backgrounds: KuroThemeBackgrounds
+  animatedBackground: AnimatedBackgroundConfig
 }
 
 export interface KuroThemeDocument extends KuroThemeAppearance {
   format: 'kuro-theme'
-  schemaVersion: 1
+  schemaVersion: 2
   id: string
   name: string
   author: { name: string }
@@ -29,12 +55,33 @@ const BACKGROUND_DATA_URL = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]
 const MAX_BACKGROUND_LENGTH = 800_000
 const MAX_THEME_JSON_LENGTH = 2_000_000
 
+export function defaultAnimatedBackground(): AnimatedBackgroundConfig {
+  return {
+    enabled: false,
+    effect: 'silk',
+    animationEnabled: true,
+    speed: 1,
+    intensity: 0.7,
+    opacity: 0.55,
+    colors: { primary: null, secondary: null, tertiary: null },
+  }
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function hasOnlyKeys(value: Record<string, unknown>, keys: string[]) {
   return Object.keys(value).every((key) => keys.includes(key))
+}
+
+function isAnimatedBackgroundEffect(value: unknown): value is AnimatedBackgroundEffect {
+  return typeof value === 'string'
+    && animatedBackgroundEffectIds.some((effect) => effect === value)
+}
+
+function isBackgroundColor(value: unknown): value is string | null {
+  return value === null || (typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value))
 }
 
 function parsePalette(value: unknown): Record<string, string> {
@@ -62,8 +109,57 @@ function parseBackground(value: unknown): string | null {
   return value
 }
 
+export function parseAnimatedBackground(value: unknown): AnimatedBackgroundConfig {
+  const fallback = defaultAnimatedBackground()
+  if (!isRecord(value) || !isRecord(value.colors)) return fallback
+  const colors = value.colors
+  if (
+    !hasOnlyKeys(value, ['enabled', 'effect', 'animationEnabled', 'speed', 'intensity', 'opacity', 'colors'])
+    || typeof value.enabled !== 'boolean'
+    || typeof value.animationEnabled !== 'boolean'
+    || !isAnimatedBackgroundEffect(value.effect)
+    || typeof value.speed !== 'number'
+    || !Number.isFinite(value.speed)
+    || value.speed < 0.25
+    || value.speed > 2
+    || typeof value.intensity !== 'number'
+    || !Number.isFinite(value.intensity)
+    || value.intensity < 0
+    || value.intensity > 1
+    || typeof value.opacity !== 'number'
+    || !Number.isFinite(value.opacity)
+    || value.opacity < 0
+    || value.opacity > 1
+    || !hasOnlyKeys(colors, ['primary', 'secondary', 'tertiary'])
+    || ['primary', 'secondary', 'tertiary'].some((role) => (
+      !(role in colors)
+      || !isBackgroundColor(colors[role])
+    ))
+  ) {
+    return fallback
+  }
+
+  return {
+    enabled: value.enabled,
+    effect: value.effect,
+    animationEnabled: value.animationEnabled,
+    speed: value.speed,
+    intensity: value.intensity,
+    opacity: value.opacity,
+    colors: {
+      primary: typeof colors.primary === 'string' ? colors.primary.toUpperCase() : null,
+      secondary: typeof colors.secondary === 'string' ? colors.secondary.toUpperCase() : null,
+      tertiary: typeof colors.tertiary === 'string' ? colors.tertiary.toUpperCase() : null,
+    },
+  }
+}
+
 export function parseKuroThemeAppearance(value: unknown): KuroThemeAppearance {
-  if (!isRecord(value) || !isRecord(value.palettes) || !isRecord(value.backgrounds)) {
+  if (
+    !isRecord(value)
+    || !isRecord(value.palettes)
+    || !isRecord(value.backgrounds)
+  ) {
     throw new Error('Theme appearance must include light/dark palettes and backgrounds.')
   }
   if (
@@ -85,14 +181,16 @@ export function parseKuroThemeAppearance(value: unknown): KuroThemeAppearance {
       light: parseBackground(value.backgrounds.light),
       dark: parseBackground(value.backgrounds.dark),
     },
+    animatedBackground: parseAnimatedBackground(value.animatedBackground),
   }
 }
 
 export function parseKuroThemeDocument(value: unknown): KuroThemeDocument {
+  const schemaVersion = isRecord(value) ? value.schemaVersion : undefined
   if (
     !isRecord(value)
     || value.format !== 'kuro-theme'
-    || value.schemaVersion !== 1
+    || (schemaVersion !== 1 && schemaVersion !== 2)
     || typeof value.id !== 'string'
     || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(value.id)
     || typeof value.name !== 'string'
@@ -110,6 +208,7 @@ export function parseKuroThemeDocument(value: unknown): KuroThemeDocument {
     || !hasOnlyKeys(value, [
       'format', 'schemaVersion', 'id', 'name', 'author', 'description',
       'seedColor', 'palettes', 'backgrounds',
+      ...(schemaVersion === 2 ? ['animatedBackground'] : []),
     ])
     || !hasOnlyKeys(value.author, ['name'])
   ) {
@@ -119,7 +218,7 @@ export function parseKuroThemeDocument(value: unknown): KuroThemeDocument {
   const appearance = parseKuroThemeAppearance(value)
   return {
     format: 'kuro-theme',
-    schemaVersion: 1,
+    schemaVersion: 2,
     id: value.id,
     name: value.name.trim(),
     author: { name: value.author.name.trim() },
@@ -211,7 +310,7 @@ export function parseKuroThemeCss(
   }
 
   return {
-    appearance: { palettes, backgrounds },
+    appearance: { palettes, backgrounds, animatedBackground: appearance.animatedBackground },
     importedModes,
     importedColorCount,
   }

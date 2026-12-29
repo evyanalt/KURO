@@ -192,6 +192,7 @@ This roadmap covers the web application, provider integrations, theme ecosystem,
 - [ ] Add widget customization and portable configuration.
 - [ ] Document Android refresh throttling.
 - [ ] Add widget previews and sharing.
+- [ ] **KURO Live Wallpapers (Future):** let users preview and set a supported saved-theme background as an Android home-screen wallpaper; reuse compatible theme settings, add wallpaper-specific performance controls, and consider sharing/importing wallpaper presets. Investigate Android `WallpaperService` when scheduled. React components do not run directly as native wallpapers; evaluate a separate native renderer or compatible rendering layer.
 
 **Acceptance criteria**
 - The same browser UI runs from locally bundled assets on Android and independently in a normal browser.

@@ -1,7 +1,21 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { translations, type Language, type TranslationKey } from '../lib/translations'
-import { defaultSeedColor, getSeedThemeColors, resolveTheme, type ThemeMode } from '../lib/theme'
-import { parseKuroThemeAppearance, parseKuroThemeDocument, type KuroThemeAppearance, type KuroThemeDocument } from '../lib/kuroTheme'
+import {
+  defaultSeedColor,
+  getSeedThemeColors,
+  resolveTheme,
+  type ResolvedTheme,
+  type ThemeMode,
+} from '../lib/theme'
+import {
+  defaultAnimatedBackground,
+  parseAnimatedBackground,
+  parseKuroThemeAppearance,
+  parseKuroThemeDocument,
+  type AnimatedBackgroundConfig,
+  type KuroThemeAppearance,
+  type KuroThemeDocument,
+} from '../lib/kuroTheme'
 
 export type { ThemeMode } from '../lib/theme'
 
@@ -9,16 +23,21 @@ interface PreferencesContextValue {
   language: Language
   locale: string
   theme: ThemeMode
+  resolvedTheme: ResolvedTheme
   seedColor: string
+  paletteColors: { primary: string; secondary: string; tertiary: string }
+  animatedBackground: AnimatedBackgroundConfig
   themeAppearanceError: string | null
   setLanguage: (language: Language) => void
   setTheme: (theme: ThemeMode) => void
   setSeedColor: (seedColor: string) => void
+  setAnimatedBackground: (value: AnimatedBackgroundConfig) => void
   applyKuroTheme: (theme: KuroThemeDocument) => void
   t: (key: TranslationKey, values?: Record<string, string | number>) => string
 }
 
 const PreferencesContext = createContext<PreferencesContextValue | null>(null)
+const defaultBackgroundSettings = defaultAnimatedBackground()
 
 function storedLanguage(): Language {
   return localStorage.getItem('kuro.language') === 'en' ? 'en' : 'nl'
@@ -50,10 +69,25 @@ function storedThemeAppearance(): { appearance: KuroThemeAppearance | null; erro
 export function PreferencesProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguage] = useState<Language>(storedLanguage)
   const [theme, setTheme] = useState<ThemeMode>(storedTheme)
+  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(
+    () => resolveTheme(theme, window.matchMedia('(prefers-color-scheme: dark)').matches),
+  )
   const [seedColor, setSeedColor] = useState(storedSeedColor)
   const [appearanceState, setAppearanceState] = useState(storedThemeAppearance)
   const themeAppearance = appearanceState.appearance
+  const animatedBackground = themeAppearance?.animatedBackground ?? defaultBackgroundSettings
   const locale = language === 'nl' ? 'nl-NL' : 'en-GB'
+  const paletteColors = useMemo(() => {
+    const colors = {
+      ...getSeedThemeColors(seedColor, resolvedTheme),
+      ...themeAppearance?.palettes[resolvedTheme],
+    }
+    return {
+      primary: colors.primary,
+      secondary: colors.secondary,
+      tertiary: colors.tertiary,
+    }
+  }, [resolvedTheme, seedColor, themeAppearance])
 
   useEffect(() => {
     document.documentElement.lang = language
@@ -68,6 +102,7 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
     const colorScheme = window.matchMedia('(prefers-color-scheme: dark)')
     const applyTheme = () => {
       const resolvedTheme = resolveTheme(theme, colorScheme.matches)
+      setResolvedTheme(resolvedTheme)
       const root = document.documentElement
       root.dataset.theme = resolvedTheme
       const colors = {
@@ -103,21 +138,57 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
     language,
     locale,
     theme,
+    resolvedTheme,
     seedColor,
+    paletteColors,
+    animatedBackground,
     themeAppearanceError: appearanceState.error,
     setLanguage,
     setTheme,
     setSeedColor: (value: string) => {
       if (/^#[\da-f]{6}$/i.test(value)) {
         setSeedColor(value.toLowerCase())
-        setAppearanceState({ appearance: null, error: null })
+        setAppearanceState((current) => ({
+          appearance: current.appearance
+            ? {
+                palettes: {
+                  light: getSeedThemeColors(value, 'light'),
+                  dark: getSeedThemeColors(value, 'dark'),
+                },
+                backgrounds: { light: null, dark: null },
+                animatedBackground: current.appearance.animatedBackground,
+              }
+            : null,
+          error: null,
+        }))
       }
+    },
+    setAnimatedBackground: (value: AnimatedBackgroundConfig) => {
+      const parsed = parseAnimatedBackground(value)
+      setAppearanceState((current) => {
+        const appearance = current.appearance ?? {
+          palettes: {
+            light: getSeedThemeColors(seedColor, 'light'),
+            dark: getSeedThemeColors(seedColor, 'dark'),
+          },
+          backgrounds: { light: null, dark: null },
+          animatedBackground: defaultAnimatedBackground(),
+        }
+        return {
+          appearance: { ...appearance, animatedBackground: parsed },
+          error: null,
+        }
+      })
     },
     applyKuroTheme: (value: KuroThemeDocument) => {
       const parsed = parseKuroThemeDocument(value)
       setSeedColor(parsed.seedColor.toLowerCase())
       setAppearanceState({
-        appearance: { palettes: parsed.palettes, backgrounds: parsed.backgrounds },
+        appearance: {
+          palettes: parsed.palettes,
+          backgrounds: parsed.backgrounds,
+          animatedBackground: parsed.animatedBackground,
+        },
         error: null,
       })
     },
@@ -127,7 +198,7 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
         String(values?.[name] ?? match),
       )
     },
-  }), [appearanceState.error, language, locale, seedColor, theme])
+  }), [appearanceState.error, animatedBackground, language, locale, paletteColors, resolvedTheme, seedColor, theme])
 
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>
 }

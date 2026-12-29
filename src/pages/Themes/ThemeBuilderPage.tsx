@@ -5,13 +5,17 @@ import { defaultSeedColor, getContrastRatio, getSeedThemeColors, type ResolvedTh
 import { createThemeArchive, parseThemeArchive, parseThemeConfiguration } from '../../lib/themeConfig'
 import {
   createKuroThemeCss,
+  defaultAnimatedBackground,
+  animatedBackgroundEffectIds,
   parseKuroThemeDocument,
   parseKuroThemeCss,
   serializeKuroTheme,
+  type AnimatedBackgroundConfig,
   type KuroThemeBackgrounds,
   type KuroThemeDocument,
   type KuroThemePalettes,
 } from '../../lib/kuroTheme'
+import { AnimatedBackground } from '../../components/common/AnimatedBackground'
 import { createSomtodayModThemePackage } from '../../lib/somtodayTheme'
 import { usePreferences } from '../../providers/PreferencesProvider'
 import { useThemeLibrary } from '../../providers/ThemeLibraryProvider'
@@ -81,14 +85,16 @@ function makeDocument(
   seedColor: string,
   palettes: KuroThemePalettes,
   backgrounds: KuroThemeBackgrounds,
+  animatedBackground: AnimatedBackgroundConfig,
 ) {
   return parseKuroThemeDocument({
     format: 'kuro-theme',
-    schemaVersion: 1,
+    schemaVersion: 2,
     ...metadata,
     seedColor,
     palettes,
     backgrounds,
+    animatedBackground,
   })
 }
 
@@ -111,6 +117,7 @@ export function ThemeBuilderPage() {
   const [seedColor, setSeedColor] = useState(defaultSeedColor)
   const [palettes, setPalettes] = useState<KuroThemePalettes>(initialPalettes)
   const [backgrounds, setBackgrounds] = useState<KuroThemeBackgrounds>({ light: null, dark: null })
+  const [animatedBackground, setAnimatedBackground] = useState(defaultAnimatedBackground)
   const [mode, setMode] = useState<ResolvedTheme>('light')
   const [feedback, setFeedback] = useState('')
   const [busy, setBusy] = useState(false)
@@ -126,6 +133,7 @@ export function ThemeBuilderPage() {
     setSeedColor(savedTheme.seedColor.toLowerCase())
     setPalettes(savedTheme.palettes)
     setBackgrounds(savedTheme.backgrounds)
+    setAnimatedBackground(savedTheme.animatedBackground)
     setFeedback('')
   }, [getKuroTheme, themeId])
 
@@ -150,7 +158,22 @@ export function ThemeBuilderPage() {
       seedColor,
       palettes,
       backgrounds,
+      animatedBackground,
     )
+  }
+
+  function updateAnimatedBackground<K extends keyof AnimatedBackgroundConfig>(
+    key: K,
+    value: AnimatedBackgroundConfig[K],
+  ) {
+    setAnimatedBackground((current) => ({ ...current, [key]: value }))
+  }
+
+  function updateAnimatedBackgroundColor(role: keyof AnimatedBackgroundConfig['colors'], value: string) {
+    setAnimatedBackground((current) => ({
+      ...current,
+      colors: { ...current.colors, [role]: value.toUpperCase() },
+    }))
   }
 
   async function handleSeedImage(event: ChangeEvent<HTMLInputElement>) {
@@ -211,6 +234,7 @@ export function ThemeBuilderPage() {
         setSeedColor(theme.config.seedColor.toLowerCase())
         setPalettes(importedPalettes)
         setBackgrounds({ light: null, dark: null })
+        setAnimatedBackground(defaultAnimatedBackground())
         setFeedback(t('themes.builder.importSomtodaySuccess'))
       } else {
         const value: unknown = JSON.parse(await file.text())
@@ -224,6 +248,7 @@ export function ThemeBuilderPage() {
           setSeedColor(imported.seedColor.toLowerCase())
           setPalettes(imported.palettes)
           setBackgrounds(imported.backgrounds)
+          setAnimatedBackground(imported.animatedBackground)
           setFeedback(t('themes.builder.importSuccess', { name: imported.name }))
         } else {
           const imported = parseThemeConfiguration(value)
@@ -233,6 +258,7 @@ export function ThemeBuilderPage() {
           setDescription(imported.description)
           regeneratePalette(imported.seedColor.toLowerCase())
           setBackgrounds({ light: null, dark: null })
+          setAnimatedBackground(defaultAnimatedBackground())
           setFeedback(t('themes.builder.importSomtodaySuccess'))
         }
       }
@@ -252,7 +278,7 @@ export function ThemeBuilderPage() {
     setBusy(true)
     try {
       if (file.size > 1_000_000) throw new Error(t('themes.builder.cssImportTooLarge'))
-      const imported = parseKuroThemeCss(await file.text(), { palettes, backgrounds })
+      const imported = parseKuroThemeCss(await file.text(), { palettes, backgrounds, animatedBackground })
       setPalettes(imported.appearance.palettes)
       setBackgrounds(imported.appearance.backgrounds)
       if (imported.importedModes.length === 1) setMode(imported.importedModes[0])
@@ -342,6 +368,11 @@ export function ThemeBuilderPage() {
       ? `linear-gradient(color-mix(in srgb, var(--builder-surface-container-low) 78%, transparent), color-mix(in srgb, var(--builder-surface-container-low) 78%, transparent)), url("${backgrounds[mode]}")`
       : undefined,
   } as CSSProperties
+  const previewPaletteColors = {
+    primary: palettes[mode].primary,
+    secondary: palettes[mode].secondary,
+    tertiary: palettes[mode].tertiary,
+  }
 
   return (
     <section className="themes-page theme-builder-page">
@@ -443,6 +474,94 @@ export function ThemeBuilderPage() {
           </section>
 
           <section className="theme-builder-card">
+            <header><Sparkles size={18} aria-hidden="true" /><h2>{t('themes.builder.animatedBackground')}</h2></header>
+            <p className="theme-builder-hint">{t('themes.builder.animatedBackgroundHint')}</p>
+            <div className="theme-builder-fields animated-background-fields">
+              <label className="notification-toggle">
+                <span>{t('themes.builder.backgroundEnabled')}</span>
+                <input
+                  type="checkbox"
+                  checked={animatedBackground.enabled}
+                  onChange={(event) => updateAnimatedBackground('enabled', event.target.checked)}
+                />
+              </label>
+              <label className="builder-field">
+                <span>{t('themes.builder.backgroundEffect')}</span>
+                <select
+                  value={animatedBackground.effect}
+                  onChange={(event) => {
+                    const effect = animatedBackgroundEffectIds.find((candidate) => candidate === event.target.value)
+                    if (effect) updateAnimatedBackground('effect', effect)
+                  }}
+                >
+                  {animatedBackgroundEffectIds.map((effect) => (
+                    <option key={effect} value={effect}>{t(`themes.builder.effect.${effect}`)}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="notification-toggle">
+                <span>{t('themes.builder.backgroundAnimation')}</span>
+                <input
+                  type="checkbox"
+                  checked={animatedBackground.animationEnabled}
+                  onChange={(event) => updateAnimatedBackground('animationEnabled', event.target.checked)}
+                />
+              </label>
+              <label className="builder-range-field">
+                <span>{t('themes.builder.backgroundSpeed')} <b>{Math.round(animatedBackground.speed * 100)}%</b></span>
+                <input
+                  type="range"
+                  min="0.25"
+                  max="2"
+                  step="0.05"
+                  value={animatedBackground.speed}
+                  disabled={!animatedBackground.animationEnabled}
+                  onChange={(event) => updateAnimatedBackground('speed', Number(event.target.value))}
+                />
+              </label>
+              <label className="builder-range-field">
+                <span>{t('themes.builder.backgroundIntensity')} <b>{Math.round(animatedBackground.intensity * 100)}%</b></span>
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  value={animatedBackground.intensity}
+                  onChange={(event) => updateAnimatedBackground('intensity', Number(event.target.value))}
+                />
+              </label>
+              <label className="builder-range-field">
+                <span>{t('themes.builder.backgroundOpacity')} <b>{Math.round(animatedBackground.opacity * 100)}%</b></span>
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  value={animatedBackground.opacity}
+                  onChange={(event) => updateAnimatedBackground('opacity', Number(event.target.value))}
+                />
+              </label>
+            </div>
+            <div className="animated-background-color-controls">
+              <span>{t('themes.builder.backgroundColors')}</span>
+              {(['primary', 'secondary', 'tertiary'] as const).map((role) => (
+                <label key={role} className="builder-color-row">
+                  <span>{t(`themes.builder.backgroundColor.${role}`)}</span>
+                  <input
+                    type="color"
+                    value={animatedBackground.colors[role] ?? palettes[mode][role]}
+                    onChange={(event) => updateAnimatedBackgroundColor(role, event.target.value)}
+                    aria-label={t(`themes.builder.backgroundColor.${role}`)}
+                  />
+                </label>
+              ))}
+            </div>
+            <button type="button" className="theme-builder-action" onClick={() => setAnimatedBackground(defaultAnimatedBackground())}>
+              {t('themes.builder.backgroundReset')}
+            </button>
+          </section>
+
+          <section className="theme-builder-card">
             <header><Palette size={18} aria-hidden="true" /><h2>{t('themes.builder.colors')}</h2></header>
             <div className="theme-mode-tabs" role="group" aria-label={t('themes.builder.mode')}>
               {(['light', 'dark'] as const).map((variant) => (
@@ -498,6 +617,12 @@ export function ThemeBuilderPage() {
               ))}
             </div>
             <div className="theme-builder-preview" style={previewStyle}>
+              <AnimatedBackground
+                config={animatedBackground}
+                paletteColors={previewPaletteColors}
+                lightMode={mode === 'light'}
+                preview
+              />
               <div className="builder-preview-topbar">
                 <strong>KURO</strong><span>{t('themes.builder.previewSchedule')}</span>
               </div>

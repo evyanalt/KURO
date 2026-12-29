@@ -1,0 +1,101 @@
+.animated-background-layer {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  contain: paint;
+  pointer-events: none;
+  opacity: var(--animated-background-opacity);
+}
+
+.animated-background-layer-preview {
+  position: absolute;
+  z-index: 0;
+  border: 0;
+  border-radius: inherit;
+}
+
+.animated-background-effect {
+  position: absolute;
+  inset: -12%;
+  overflow: hidden;
+  background-color: transparent;
+  opacity: var(--animated-background-intensity);
+  transform: translateZ(0);
+}
+
+.animated-background-silk-canvas,
+.animated-background-particles-canvas,
+.animated-background-ascii-gradient-canvas,
+.animated-background-color-bends-canvas,
+.animated-background-scanner-canvas,
+.animated-background-side-rays-canvas {
+  position: absolute !important;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.animated-background-silk-fallback {
+  position: absolute;
+  inset: -40% -25%;
+  background:
+    repeating-linear-gradient(118deg, transparent 0 8%, color-mix(in srgb, var(--animated-background-primary) 14%, transparent) 9%, transparent 11% 18%),
+    linear-gradient(120deg, transparent 25%, color-mix(in srgb, var(--animated-background-secondary) 22%, transparent) 42%, color-mix(in srgb, var(--animated-background-tertiary) 16%, transparent) 51%, transparent 66%);
+  opacity: .8;
+  transform: rotate(-4deg);
+}
+
+.animated-background-silk-fallback::after {
+  position: absolute;
+  inset: -10%;
+  content: '';
+  background: linear-gradient(120deg, transparent 25%, color-mix(in srgb, var(--animated-background-primary) 15%, transparent) 42%, color-mix(in srgb, var(--animated-background-tertiary) 13%, transparent) 52%, transparent 68%);
+  opacity: .5;
+  transform: rotate(8deg);
+}
+
+.animated-background-particles-fallback {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--animated-background-primary) 54%, transparent) 0 1px, transparent 1.8px) 0 0 / 46px 46px,
+    radial-gradient(circle, color-mix(in srgb, var(--animated-background-secondary) 43%, transparent) 0 1.2px, transparent 2px) 17px 23px / 73px 73px,
+    radial-gradient(circle, color-mix(in srgb, var(--animated-background-tertiary) 42%, transparent) 0 .8px, transparent 1.7px) 29px 11px / 91px 91px;
+}
+
+.animated-background-ascii-gradient-fallback {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 58%, color-mix(in srgb, var(--animated-background-primary) 34%, transparent), transparent 58%),
+    radial-gradient(ellipse at 25% 60%, color-mix(in srgb, var(--animated-background-secondary) 25%, transparent), transparent 56%),
+    radial-gradient(ellipse at 76% 57%, color-mix(in srgb, var(--animated-background-tertiary) 27%, transparent), transparent 55%),
+    repeating-linear-gradient(0deg, transparent 0 17px, color-mix(in srgb, var(--animated-background-primary) 9%, transparent) 18px 19px);
+}
+
+.animated-background-color-bends-fallback {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 16% 26%, color-mix(in srgb, var(--animated-background-primary) 36%, transparent), transparent 55%),
+    radial-gradient(ellipse at 78% 24%, color-mix(in srgb, var(--animated-background-secondary) 32%, transparent), transparent 54%),
+    radial-gradient(ellipse at 52% 82%, color-mix(in srgb, var(--animated-background-tertiary) 32%, transparent), transparent 58%);
+}
+
+.animated-background-scanner-fallback {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--animated-background-primary) 16%, transparent), transparent 66%),
+    repeating-linear-gradient(90deg, transparent 0 42px, color-mix(in srgb, var(--animated-background-secondary) 9%, transparent) 43px 44px),
+    linear-gradient(110deg, transparent 35%, color-mix(in srgb, var(--animated-background-tertiary) 16%, transparent) 50%, transparent 65%);
+}
+
+.animated-background-side-rays-fallback {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--animated-background-primary) 30%, transparent), transparent 58%),
+    conic-gradient(from 224deg at 100% 0%, transparent 0deg, color-mix(in srgb, var(--animated-background-secondary) 17%, transparent) 18deg, transparent 38deg, color-mix(in srgb, var(--animated-background-tertiary) 15%, transparent) 52deg, transparent 78deg);
+}

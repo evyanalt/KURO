@@ -1,6 +1,7 @@
 import { BookOpenCheck, CalendarDays, GraduationCap, Palette, Settings2, UserRound } from 'lucide-react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import type { TranslationKey } from '../../lib/translations'
+import { AnimatedBackground } from '../common/AnimatedBackground'
 import { usePreferences } from '../../providers/PreferencesProvider'
 
 const navigation: { to: string; label: TranslationKey; icon: typeof CalendarDays }[] = [
@@ -12,10 +13,18 @@ const navigation: { to: string; label: TranslationKey; icon: typeof CalendarDays
 ]
 
 export function AppLayout() {
-  const { t } = usePreferences()
+  const { animatedBackground, paletteColors, resolvedTheme, t } = usePreferences()
+  const isThemeBuilder = useLocation().pathname.startsWith('/themes/builder')
 
   return (
     <div className="app-shell">
+      {!isThemeBuilder && (
+        <AnimatedBackground
+          config={animatedBackground}
+          paletteColors={paletteColors}
+          lightMode={resolvedTheme === 'light'}
+        />
+      )}
       <aside className="side-rail">
         <NavLink className="rail-brand" to="/schedule" aria-label={t('app.home')}>
           <img src="/assets/kuro-logo.svg" alt="" />

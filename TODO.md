@@ -101,6 +101,7 @@
 
 ## Android
 
+- [ ] **KURO Live Wallpapers (Future)** — preview and apply supported saved-theme backgrounds as Android home-screen wallpapers, reuse compatible theme settings, add wallpaper-specific performance options, and consider sharing/importing presets. Research Android `WallpaperService` when scheduled; React components cannot be used directly, so a separate native rendering implementation or compatible rendering layer may be needed.
 - [ ] Scaffold the native Kotlin/Compose application.
 - [ ] Integrate normalized providers and Android secure storage.
 - [ ] Implement settings and notification permissions.
@@ -146,6 +147,7 @@
 - [ ] Add Android and Wear OS setup when implemented.
 - [ ] Preserve third-party and license notices.
 - [ ] Add contribution guidelines.
+- [ ] Add note that people can open issues for things like new schools.
 
 ## Infrastructure
 

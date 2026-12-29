@@ -2,13 +2,23 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/evyanalt/KURO/blob/main/docs/schemas/kuro-application-theme.schema.json",
   "title": "KURO Application Theme",
-  "description": "Portable KURO Material 3 palette, metadata, and optional raster background images. This format is independent of Somtoday Mod CSS packages.",
+  "description": "Portable KURO Material 3 palette, raster background images, and validated animated background settings. This format is independent of Somtoday Mod CSS packages.",
   "type": "object",
   "additionalProperties": false,
   "required": ["format", "schemaVersion", "id", "name", "author", "description", "seedColor", "palettes", "backgrounds"],
+  "allOf": [
+    {
+      "if": { "properties": { "schemaVersion": { "const": 2 } } },
+      "then": { "required": ["animatedBackground"] }
+    },
+    {
+      "if": { "properties": { "schemaVersion": { "const": 1 } } },
+      "then": { "not": { "required": ["animatedBackground"] } }
+    }
+  ],
   "properties": {
     "format": { "const": "kuro-theme" },
-    "schemaVersion": { "const": 1 },
+    "schemaVersion": { "enum": [1, 2] },
     "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
     "name": { "type": "string", "minLength": 1, "maxLength": 80 },
     "author": {
@@ -35,6 +45,29 @@
       "properties": {
         "light": { "$ref": "#/$defs/background" },
         "dark": { "$ref": "#/$defs/background" }
+      }
+    },
+    "animatedBackground": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "effect", "animationEnabled", "speed", "intensity", "opacity", "colors"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "effect": { "enum": ["silk", "particles", "ascii-gradient", "color-bends", "scanner", "side-rays"] },
+        "animationEnabled": { "type": "boolean" },
+        "speed": { "type": "number", "minimum": 0.25, "maximum": 2 },
+        "intensity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "colors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["primary", "secondary", "tertiary"],
+          "properties": {
+            "primary": { "$ref": "#/$defs/colorOverride" },
+            "secondary": { "$ref": "#/$defs/colorOverride" },
+            "tertiary": { "$ref": "#/$defs/colorOverride" }
+          }
+        }
       }
     }
   },
@@ -99,6 +132,12 @@
           "maxLength": 800000,
           "pattern": "^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$"
         }
+      ]
+    },
+    "colorOverride": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/color" }
       ]
     }
   }

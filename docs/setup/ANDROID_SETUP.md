@@ -10,6 +10,8 @@ The Android project uses the existing React/Vite application as its UI, bundled 
 
 The web UI is shared between browser and Android. The Android package renders only bundled local Vite assets and does not require the hosted website. The bridge returns account status and normalized snapshots and accepts refresh/connect/disconnect requests; it never exposes access tokens, refresh tokens, authorization codes, or PKCE material to JavaScript.
 
+KURO animated backgrounds are CSS effects rendered inside this bundled WebView UI. They are not Android live wallpapers; a future live-wallpaper feature would need a native `WallpaperService` implementation or a compatible native rendering layer.
+
 The app can display Somtoday and Zermelo timetable snapshots, keep the last successful snapshot when a refresh fails, and schedule a six-hour network-constrained background refresh for connected providers. Manual and background refreshes currently cover today through the next 21 days. The local snapshot cache contains normalized data, not provider tokens. Somtoday homework appears separately from local editable assignments and retains optional deadlines; Zermelo homework is not implemented.
 
 Android also provides two home-screen widgets: **Next lessons** (up to three current/upcoming lessons) and **Today** (up to five lessons, with an overflow count). They render the selected provider's normalized local snapshot only; they do not make network requests or receive provider credentials. Widgets refresh after app/background sync, provider changes, disconnects, and date/time changes. Android may defer their periodic 30-minute refresh, so the displayed timetable can be stale while offline.
