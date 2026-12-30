@@ -9,3 +9,4 @@ android/keystores/
 android/app/src/main/assets/
 .dev.vars*
 .wrangler/
+temp/

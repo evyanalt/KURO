@@ -1,8 +1,12 @@
 # React Bits Components
 
-KURO includes adapted copies of the React Bits Particles, Silk, GradientASCII,
-ColorBends, Scanner, and SideRays components from their official TypeScript/CSS
-registry entries:
+KURO includes adapted copies of the React Bits AeroShards, Antigravity,
+Balatro, CRTWarp, Dither, DotGrid, FaultyTerminal, FloatingLines, FluxLines,
+Galaxy, GhostFibers, GradientBlinds, Heatwave, Iridescence, LetterGlitch,
+LightTunnel, Lightfall, LineSpiral, LiquidChrome, MagnetLines, MoltenMetal,
+NeonGlyphs, ParticleRays, Particles, PatternWaves, Plasma, PlasmaWave,
+SlicedWaves, Silk, Scanner, SideRays, Topography, GradientASCII, and AcidSquares,
+from their official TypeScript/CSS registry entries:
 
 - [Particles](https://reactbits.dev/r/Particles-TS-CSS.json)
 - [Silk](https://reactbits.dev/r/Silk-TS-CSS.json)

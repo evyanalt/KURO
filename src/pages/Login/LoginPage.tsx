@@ -2,6 +2,9 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, ExternalLink, LogIn } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
+import somtodayIconUrl from '../../../media/brand/somtoday.svg?url'
+import zermeloLogoUrl from '../../../media/brand/zermelo.svg?url'
+import AgentRelay from '../../components/AgentRelay'
 import { usePreferences } from '../../providers/PreferencesProvider'
 import {
   getActiveProviderId,
@@ -137,6 +140,12 @@ export function LoginPage() {
     setActiveProvider(providerId)
   }
 
+  function selectRelayProvider(providerId: string) {
+    if (providerId === 'mock' || providerId === 'somtoday' || providerId === 'zermelo') {
+      selectProvider(providerId)
+    }
+  }
+
   async function connectSomtoday(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setConnectError('')
@@ -230,6 +239,50 @@ export function LoginPage() {
         <p className="login-status-note" role="alert">{loginResultQuery.data}</p>
       )}
 
+      <div className="login-provider-selector">
+        <AgentRelay
+          agents={[
+            {
+              id: 'mock',
+              name: 'Demo',
+              task: t('login.available'),
+              color: '#7965c1',
+            },
+            {
+              id: 'somtoday',
+              name: 'Somtoday',
+              task: connected
+                ? t('login.connected')
+                : connectionQuery.isLoading
+                  ? t('login.checking')
+                  : t('settings.notConnected'),
+              color: '#d46b8c',
+              icon: <img src={somtodayIconUrl} alt="" />,
+              disabled: !connected,
+            },
+            {
+              id: 'zermelo',
+              name: 'Zermelo',
+              task: zermeloConnected
+                ? t('login.connected')
+                : zermeloConnectionQuery.isLoading
+                  ? t('login.checking')
+                  : t('settings.notConnected'),
+              color: '#628dc7',
+              icon: (
+                <svg viewBox="50 0 60 53" aria-hidden="true" focusable="false">
+                  <image href={zermeloLogoUrl} width="173.4" height="90" />
+                </svg>
+              ),
+              disabled: !zermeloConnected,
+            },
+          ]}
+          value={activeProvider}
+          onChange={selectRelayProvider}
+          label={t('login.scheduleSource')}
+        />
+      </div>
+
       <div className="provider-grid">
         <article className="provider-card">
           <div className="provider-mark provider-mark-mock">M</div>
@@ -240,10 +293,6 @@ export function LoginPage() {
               {activeProvider === 'mock' ? t('login.active') : t('login.available')}
             </span>
           </div>
-          <button type="button" onClick={() => selectProvider('mock')}>
-            <span>{activeProvider === 'mock' ? t('login.active') : t('login.useMock')}</span>
-            <ArrowRight size={17} aria-hidden="true" />
-          </button>
         </article>
         <article className="provider-card">
           <div className="provider-mark provider-mark-somtoday">S</div>
@@ -259,16 +308,10 @@ export function LoginPage() {
             </span>
           </div>
           {connected ? (
-            <>
-              <button type="button" onClick={() => selectProvider('somtoday')}>
-                <span>{activeProvider === 'somtoday' ? t('login.active') : t('login.useSomtoday')}</span>
-                <ArrowRight size={17} aria-hidden="true" />
-              </button>
-              <button type="button" onClick={() => void disconnectSomtoday()}>
-                <span>{t('login.disconnect')}</span>
-                <ArrowRight size={17} aria-hidden="true" />
-              </button>
-            </>
+            <button type="button" onClick={() => void disconnectSomtoday()}>
+              <span>{t('login.disconnect')}</span>
+              <ArrowRight size={17} aria-hidden="true" />
+            </button>
           ) : canConnect ? (
             <form className="native-connect-form" onSubmit={(event) => void connectSomtoday(event)}>
               <label className="builder-field">
@@ -321,10 +364,6 @@ export function LoginPage() {
           </div>
           {zermeloConnected ? (
             <>
-              <button type="button" onClick={() => selectProvider('zermelo')}>
-                <span>{activeProvider === 'zermelo' ? t('login.active') : t('login.useZermelo')}</span>
-                <ArrowRight size={17} aria-hidden="true" />
-              </button>
               <button type="button" onClick={() => setZermeloReconnecting((value) => !value)}>
                 <span>{t(zermeloReconnecting ? 'login.cancelReconnect' : 'login.reconnect')}</span>
                 <ArrowRight size={17} aria-hidden="true" />

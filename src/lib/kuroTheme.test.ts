@@ -80,7 +80,17 @@ describe('KURO theme builder format', () => {
   })
 
   it('round-trips each supported React Bits effect', () => {
-    for (const effect of ['ascii-gradient', 'color-bends', 'scanner', 'side-rays'] as const) {
+    for (const effect of [
+      'ascii-gradient', 'color-bends', 'scanner', 'side-rays',
+      'aero-shards', 'antigravity', 'crt-warp', 'dither',
+      'faulty-terminal', 'line-waves', 'neon-glyphs', 'particle-rays',
+      'plasma', 'plasma-wave', 'topography',
+      'acid-squares', 'balatro', 'dot-grid', 'floating-lines',
+      'flux-lines', 'galaxy', 'ghost-fibers', 'gradient-blinds',
+      'heatwave', 'iridescence', 'letter-glitch', 'light-tunnel',
+      'lightfall', 'line-spiral', 'liquid-chrome', 'magnet-lines',
+      'molten-metal', 'pattern-waves', 'sliced-waves',
+    ] as const) {
       const withEffect = parseKuroThemeDocument({
         ...theme,
         animatedBackground: {
