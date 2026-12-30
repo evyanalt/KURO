@@ -1,6 +1,6 @@
 # Pre-release notes. Not just git commit changes.
 # Info
-Version code: 4
+Version code: 5
 Version name: v0.1.0-alpha.4
 Build date: X
 # Changes
