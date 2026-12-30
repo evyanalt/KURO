@@ -5,7 +5,7 @@ KURO is a cross-platform school timetable client for Somtoday and Zermelo, with 
 > [!NOTE]  
 > This project is in active development, and not stable.
 
-[![Discord](https://shields.io)](https://discord.gg/MzuKuZkQtG)
+[![Discord](https://img.shields.io/discord/1587808740458111018?logo=discord)](https://discord.gg/2BMdZQ75Nb)
 
 ## Web app
 
