@@ -86,12 +86,9 @@ Gradle's release tasks now check that the properties and keystore exist, and fai
 
 ## 5. Set the alpha version
 
-Before the first release, edit `android/app/build.gradle.kts`:
+Before each release, edit `android/app/build.gradle.kts` and set the next `versionName` and `versionCode`. The current development version is `0.1.0-alpha.4` with code `4`; for example, the next release could use `0.1.0-alpha.5` with code `5`.
 
-- Set `versionName` to `0.1.0-alpha.1`.
-- Set `versionCode` to `2` (the current development build uses code `1`).
-
-For each follow-up APK, increase `versionCode` by one and update the label, for example `0.1.0-alpha.2` with code `3`. Android uses the code to decide whether an installed app can be upgraded. Never reuse or lower a code.
+For each release, increase `versionCode` by one and update the label. Android uses the code to decide whether an installed app can be upgraded. Never reuse or lower a code.
 
 ## 6. Run checks and build the signed APK
 
@@ -120,6 +117,75 @@ android/app/build/outputs/apk/release/app-release.apk
 ```
 
 If a command fails, do not distribute the APK from an earlier build as though it contains the latest changes. Fix the issue and rerun the checks/build.
+
+## Linux: create the signing key and build
+
+The following commands are for Bash, run from the repository root unless noted. Install Node.js/npm, JDK 21, and Android Studio or the Android SDK command-line tools with Android SDK Platform 35 and Build-Tools. Set `ANDROID_HOME` to your SDK directory (commonly `$HOME/Android/Sdk`) if it is not already set; Gradle must also be able to find the SDK.
+
+1. Create a private directory and generate the release key. `keytool` is included with JDK 21:
+
+   ```bash
+   mkdir -p "$HOME/kuro-signing"
+   chmod 700 "$HOME/kuro-signing"
+   umask 077
+   keytool -genkeypair -v \
+     -keystore "$HOME/kuro-signing/kuro-upload-key.p12" \
+     -storetype PKCS12 \
+     -alias kuro-upload \
+     -keyalg RSA \
+     -keysize 4096 \
+     -validity 10000 \
+     -dname "CN=KURO Alpha, O=KURO, C=NL"
+   ```
+
+   Enter a strong password when prompted, and use the same password for the keystore and key (PKCS12 requires this). Keep it in a password manager. Back up the `.p12` file and password securely. Do not put either in Git or share them with testers.
+
+2. Create `android/keystore.properties` with the absolute path to the key and the passwords entered above:
+
+   ```properties
+   storeFile=/home/YOUR_LINUX_USERNAME/kuro-signing/kuro-upload-key.p12
+   storePassword=REPLACE_WITH_YOUR_KEYSTORE_PASSWORD
+   keyAlias=kuro-upload
+   keyPassword=REPLACE_WITH_YOUR_KEY_PASSWORD
+   ```
+
+   Replace the example path and both password placeholders. Do not commit this file. Confirm it is ignored:
+
+   ```bash
+   git check-ignore -v android/keystore.properties
+   ```
+
+   The command should print the matching `.gitignore` rule. If it prints nothing, stop and fix the ignore configuration before proceeding.
+
+3. Set the next alpha version as described in section 5, then install dependencies, run the web tests and sync the Android assets, and run the Android tests/build:
+
+   ```bash
+   set -e
+   npm ci
+   npm test
+   npm run android:sync
+   (
+     cd android
+     ./gradlew --no-daemon --max-workers=1 \
+       "-Dorg.gradle.jvmargs=-Xmx640m" \
+       "-Pkotlin.compiler.execution.strategy=in-process" \
+       :core:test :somtoday:test :app:testDebugUnitTest :app:assembleRelease
+   )
+   ```
+
+   The signed release APK is `android/app/build/outputs/apk/release/app-release.apk`. If any command fails, do not distribute an APK from an earlier build as though it contains the latest changes.
+
+4. Verify the APK checksum and signature. `sha256sum` is usually available on Linux. Find the installed Build-Tools version under `$ANDROID_HOME/build-tools/`, and substitute it below:
+
+   ```bash
+   APK=android/app/build/outputs/apk/release/app-release.apk
+   sha256sum "$APK"
+   "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
+   ```
+
+   Replace `35.0.0` with an installed version. Verification should succeed and print a signer certificate. If `apksigner` is missing, install Android SDK Build-Tools from Android Studio's SDK Manager.
+
+Continue with sections 7–9 to install and test the release APK on a spare phone, share it with testers, and handle feedback. In section 7, skip the PowerShell-specific checksum and signature commands in items 1–2; the Linux commands above cover those checks. Use the checksum printed above when sharing the APK.
 
 ## 7. Verify the APK before sending it
 
