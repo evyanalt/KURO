@@ -5,8 +5,8 @@ Balatro, CRTWarp, Dither, DotGrid, FaultyTerminal, FloatingLines, FluxLines,
 Galaxy, GhostFibers, GradientBlinds, Heatwave, Iridescence, LetterGlitch,
 LightTunnel, Lightfall, LineSpiral, LiquidChrome, MagnetLines, MoltenMetal,
 NeonGlyphs, ParticleRays, Particles, PatternWaves, Plasma, PlasmaWave,
-SlicedWaves, Silk, Scanner, SideRays, Topography, GradientASCII, and AcidSquares,
-from their official TypeScript/CSS registry entries:
+SlicedWaves, Silk, Scanner, SideRays, Topography, GradientASCII, AcidSquares,
+and the OptionWheel and SquishSwitch UI components from React Bits:
 
 - [Particles](https://reactbits.dev/r/Particles-TS-CSS.json)
 - [Silk](https://reactbits.dev/r/Silk-TS-CSS.json)
@@ -14,6 +14,8 @@ from their official TypeScript/CSS registry entries:
 - [ColorBends](https://reactbits.dev/r/ColorBends-TS-CSS.json)
 - [Scanner](https://reactbits.dev/r/Scanner-TS-CSS.json)
 - [SideRays](https://reactbits.dev/r/SideRays-TS-CSS.json)
+- [OptionWheel](https://reactbits.dev/r/OptionWheel-JS-CSS.json)
+- [SquishSwitch](https://reactbits.dev/r/SquishSwitch-JS-CSS.json)
 
 ## MIT + Commons Clause License Condition v1.0
 

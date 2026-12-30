@@ -412,6 +412,23 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .theme-builder-card { min-width: 0; padding: 18px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-1); }
 .theme-builder-card > header { display: flex; align-items: center; gap: 9px; margin-bottom: 14px; color: var(--color-accent-strong); }
 .theme-builder-card > header h2 { margin: 0; color: var(--color-ink); font: 820 14px var(--font-display); }
+.animated-background-settings-header { justify-content: space-between; }
+.animated-background-settings-header > div { display: flex; align-items: center; gap: 9px; }
+.animated-background-settings-toggle { display: grid; width: 32px; height: 32px; place-items: center; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface-soft); color: var(--color-ink-muted); cursor: pointer; }
+.animated-background-settings-toggle:hover { color: var(--color-accent-strong); }
+.animated-background-show-selector { display: flex; min-height: 54px; align-items: center; justify-content: space-between; gap: 12px; color: var(--color-ink); font-size: 10px; font-weight: 750; }
+.animated-background-show-selector .squish-switch-root { gap: 0; }
+.animated-background-show-selector .squish-switch { --ss-w: 58px; --ss-h: 32px; --ss-thumb: 24px; --ss-r: 16px; --ss-thumb-r: 12px; }
+.animated-background-transition { overflow: hidden; }
+.animated-background-selector { display: grid; width: 100%; gap: 8px; }
+.animated-background-selector-panel { width: 100%; overflow: hidden; }
+.animated-background-wheel { height: 360px; max-width: 100%; }
+.animated-background-wheel .option-wheel__item { font-weight: 450; }
+.animated-background-wheel .option-wheel__item--selected { font-weight: 800; }
+.animated-background-effect-select { width: 100%; }
+.animated-background-selector-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.animated-background-disable-selector, .animated-background-mode-toggle { min-height: 38px; padding: 6px 10px; border: 1px solid var(--color-border); border-radius: var(--radius-inner); background: var(--color-surface-soft); color: var(--color-ink-muted); font-size: 9px; font-weight: 800; text-align: center; cursor: pointer; }
+.animated-background-disable-selector:hover, .animated-background-mode-toggle:hover { color: var(--color-accent-strong); }
 .theme-builder-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
 .builder-field { display: grid; min-width: 0; gap: 5px; }
 .builder-field > span { color: var(--color-ink-muted); font-size: 9px; font-weight: 800; }

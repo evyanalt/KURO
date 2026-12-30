@@ -7,6 +7,7 @@ Build date: x
 
 # New features
 
+- Added React Bits wheel and dropdown animated-background selectors, one-second auto-apply, expandable settings, and a hide action that also disables the background.
 
 # Other
 
