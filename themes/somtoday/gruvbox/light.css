@@ -1,0 +1,117 @@
+/* Somtoday theme export - Gruvbox light */
+
+:root {
+
+    /* â”€â”€â”€â”€â”€ Source colors â”€â”€â”€â”€â”€ */
+    --primary: #af3a03;
+    --background: #fbf1c7;
+    --surface: #ebdbb2;
+    --text: #3c3836;
+    --success: #79740e;
+    --error: #9d0006;
+
+    /* â”€â”€â”€â”€â”€ Backgrounds â”€â”€â”€â”€â”€ */
+    --bg-neutral-none: var(--background);
+    --bg-neutral-weakest: #f2e5bc;
+    --bg-neutral-weak: var(--surface);
+    --bg-neutral-moderate: #d5c4a1;
+    --bg-neutral-strong: #bdae93;
+    --bg-neutral-strongest: #a89984; 
+    --bg-neutral-max: #928374; 
+
+    --bg-elevated-none: var(--background);
+    --bg-elevated-weak: var(--surface);
+    --bg-elevated-strong: #bdae93;
+    --bg-elevated-weakest: #d5c4a1;
+
+    /* â”€â”€â”€â”€â”€ Primary / accent â”€â”€â”€â”€â”€ */
+    --bg-primary-normal: var(--primary);
+    --bg-primary-strong: #8f2f02;
+    --bg-primary-strongest: #702502;
+    --bg-primary-weak: #f5bba3;
+    --bg-primary-weakest: #fcebe3;
+    --bg-primary-max: #fdf5f0;
+
+    --action-primary-normal: var(--primary);
+    --action-primary-strong: #8f2f02;
+    --action-neutral-normal: #665c54;
+    --action-neutral-strong: #504945;
+    
+    --fg-primary-normal: var(--primary);
+    --fg-primary-strongest: #702502;
+
+    --fg-on-primary-normal: #ffffff;
+    --fg-on-primary-strong: #ffffff;
+    --fg-on-primary-strongest: #ffffff;
+    --fg-on-primary-weak: #702502;
+    --fg-on-primary-weakest: #af3a03;
+
+    /* â”€â”€â”€â”€â”€ General text â”€â”€â”€â”€â”€ */
+    --fg-neutral-inverted: #ffffff;
+    --fg-neutral-normal: var(--text);
+    --fg-neutral-moderate: #504945; 
+    --fg-neutral-strong: #1d2021;
+    --fg-neutral-weak: #7c6f64; 
+    --text-inverted: #ffffff;
+    --text-strong: #1d2021;
+    --text-moderate: var(--text);
+    --text-weak: #7c6f64;
+    --text-weakest: #928374;
+
+    /* â”€â”€â”€â”€â”€ Positive / success â”€â”€â”€â”€â”€ */
+    --bg-positive-normal: var(--success);
+    --bg-positive-strong: #5b5809;
+    --bg-positive-weak: #e0deaf;
+    --bg-positive-weakest: #f2f1db;
+    --bg-positive-max: #fafaf0;
+
+    --action-positive-normal: var(--success);
+    --action-positive-strong: #5b5809;
+    --fg-positive-normal: var(--success);
+
+    --fg-on-positive-normal: #ffffff;
+    --fg-on-positive-strong: #ffffff;
+    --fg-on-positive-weak: #383606;
+    --fg-on-positive-weakest: #79740e;
+
+    /* â”€â”€â”€â”€â”€ Negative / error â”€â”€â”€â”€â”€ */
+    --bg-negative-normal: var(--error);
+    --bg-negative-strong: #750005;
+    --bg-negative-weak: #f0acb0;
+    --bg-negative-weakest: #fae1e3;
+    --bg-negative-max: #fdf5f5;
+
+    --action-negative-normal: var(--error);
+    --action-negative-strong: #750005;
+    --fg-negative-normal: var(--error);
+
+    --fg-on-negative-normal: #ffffff;
+    --fg-on-negative-strong: #ffffff;
+    --fg-on-negative-weak: #4f0003;
+    --fg-on-negative-weakest: #9d0006;
+
+    /* â”€â”€â”€â”€â”€ Borders â”€â”€â”€â”€â”€ */
+    --border-neutral-normal: #bdae93;
+    --border-neutral-strong: #a89984;
+    --border-neutral-strongest: #928374;
+    --border-neutral-weak: #d5c4a1;
+
+    --border-primary-normal: var(--primary);
+    --border-primary-strong: #8f2f02;
+    --border-primary-weak: #d97848;
+
+    /* â”€â”€â”€â”€â”€ Shape & Typography â”€â”€â”€â”€â”€ */
+    --border-radius-normal: 12px;
+    --border-radius-large: 16px;
+    --border-radius-max: 9999px;
+    --font-family-content: "Google Sans Flex", sans-serif;
+    --font-family-heading: "Google Sans Flex", sans-serif;
+    --body-content-regular: 400 16px/1.4 "Google Sans Flex", sans-serif;
+    --body-content-semi: 600 16px/1.4 "Google Sans Flex", sans-serif;
+    --body-content-bold: 700 16px/1.4 "Google Sans Flex", sans-serif;
+    --body-content-small-regular: 400 14px/1.4 "Google Sans Flex", sans-serif;
+    --body-content-small-semi: 600 14px/1.4 "Google Sans Flex", sans-serif;
+    --body-content-small-bold: 700 14px/1.4 "Google Sans Flex", sans-serif;
+    --heading-1: 700 26px/1.4 "Google Sans Flex", sans-serif;
+    --heading-2: 700 20px/1.4 "Google Sans Flex", sans-serif;
+}

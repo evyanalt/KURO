@@ -1,0 +1,15 @@
+{
+    "schemaVersion":  1,
+    "id":  "dracula",
+    "name":  "Dracula",
+    "author":  {
+                   "name":  "Evyan"
+               },
+    "description":  "A vivid dark palette with purple, pink, and green accents.",
+    "seedColor":  "#BD93F9",
+    "assets":  {
+                   "target":  "somtoday-mod",
+                   "light":  "light.css",
+                   "dark":  "dark.css"
+               }
+}

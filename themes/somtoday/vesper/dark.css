@@ -1,14 +1,8 @@
-/* 
-═══════════════════════════════════════════════
-          SOMTODAY THEME - VESPER
-═══════════════════════════════════════════════
-Made for somtoday, requires the Somtoday Mod extension.
-Made by Evyan.
-*/
+/* Somtoday theme export - Vesper dark */
 
 :root {
 
-    /* ───── Source colors ───── */
+    /* â”€â”€â”€â”€â”€ Source colors â”€â”€â”€â”€â”€ */
 
     --primary: #ffc799;
     --background: #0c0c0c;
@@ -18,7 +12,7 @@ Made by Evyan.
     --error: #ff8080;
 
 
-    /* ───── Backgrounds ───── */
+    /* â”€â”€â”€â”€â”€ Backgrounds â”€â”€â”€â”€â”€ */
 
     --bg-neutral-none: var(--background);
     --bg-neutral-weakest: #141414;
@@ -33,7 +27,7 @@ Made by Evyan.
     --bg-elevated-strong: #3f3f3f;
     --bg-elevated-weakest: #2c2c2c;
 
-    /* ───── Primary / accent ───── */
+    /* â”€â”€â”€â”€â”€ Primary / accent â”€â”€â”€â”€â”€ */
 
     --bg-primary-normal: var(--primary);
     --bg-primary-strong: #ffb777;
@@ -57,7 +51,7 @@ Made by Evyan.
     --fg-on-primary-weakest: #ffc799;
 
 
-    /* ───── General text ───── */
+    /* â”€â”€â”€â”€â”€ General text â”€â”€â”€â”€â”€ */
 
     --fg-neutral-inverted: #000000;
     --fg-neutral-normal: #ffffff;
@@ -71,7 +65,7 @@ Made by Evyan.
     --text-weakest: #a3a3a3;
 
 
-    /* ───── Positive / success ───── */
+    /* â”€â”€â”€â”€â”€ Positive / success â”€â”€â”€â”€â”€ */
 
     --bg-positive-normal: var(--success);
     --bg-positive-strong: #00c792;
@@ -90,7 +84,7 @@ Made by Evyan.
     --fg-on-positive-weakest: #8fffe2;
 
 
-    /* ───── Negative / error ───── */
+    /* â”€â”€â”€â”€â”€ Negative / error â”€â”€â”€â”€â”€ */
 
     --bg-negative-normal: var(--error);
     --bg-negative-strong: #ff625f;
@@ -109,7 +103,7 @@ Made by Evyan.
     --fg-on-negative-weakest: #ffb4ab;
 
 
-    /* ───── Borders ───── */
+    /* â”€â”€â”€â”€â”€ Borders â”€â”€â”€â”€â”€ */
 
     --border-neutral-normal: #444444;
     --border-neutral-strong: #5c5c5c;
@@ -121,14 +115,14 @@ Made by Evyan.
     --border-primary-weak: #6a5342;
 
 
-    /* ───── Shape ───── */
+    /* â”€â”€â”€â”€â”€ Shape â”€â”€â”€â”€â”€ */
 
     --border-radius-normal: 12px;
     --border-radius-large: 16px;
     --border-radius-max: 9999px;
 
 
-    /* ───── Typography ───── */
+    /* â”€â”€â”€â”€â”€ Typography â”€â”€â”€â”€â”€ */
 
     --font-family-content: "Google Sans Flex", sans-serif;
     --font-family-heading: "Google Sans Flex", sans-serif;
