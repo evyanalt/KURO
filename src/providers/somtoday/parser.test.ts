@@ -105,4 +105,22 @@ describe('Somtoday response parser', () => {
     expect(homework).toHaveLength(1)
     expect(homework[0].completed).toBeNull()
   })
+
+  it('converts Somtoday HTML descriptions into readable text', () => {
+    const homework = parseSomtodayHomework([
+      {
+        links: [{ id: 80 }],
+        datumTijd: '2026-12-22T00:00:00',
+        studiewijzerItem: {
+          onderwerp: '<p>Read chapter 5</p>',
+          omschrijving: '<p>Read&nbsp;chapter 5</p><p>Bring a copy &amp; notes.</p>',
+        },
+      },
+    ], 'somtoday-account', '2026-12-21', '2026-12-25')
+
+    expect(homework[0]).toMatchObject({
+      title: 'Read chapter 5',
+      description: 'Read chapter 5\nBring a copy & notes.',
+    })
+  })
 })

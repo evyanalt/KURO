@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpenCheck,
   CalendarDays,
+  Check,
   Columns3,
   Clock3,
+  Circle,
   List,
   RefreshCw,
   Sparkles,
@@ -29,6 +33,7 @@ import { getActiveProviderId } from '../../providers/activeProvider'
 import { getScheduleProvider } from '../../providers/registry'
 import { isAndroidNative } from '../../providers/capacitor/SomtodayBridge'
 import type { ScheduleProfile } from '../../models/scheduleProfile'
+import { getSubjectIcon } from '../../lib/subjectIcons'
 
 function toDateKey(date: Date) {
   const year = date.getFullYear()
@@ -88,6 +93,31 @@ export function SchedulePage() {
     return toDateKey(date)
   })
   const weekScheduleQuery = useScheduleRange(toDateKey(weekStart), toDateKey(weekEnd))
+  const activeProviderId = getActiveProviderId()
+  const homeworkProvider = getScheduleProvider(activeProviderId)
+  const homeworkConnectionQuery = useQuery({
+    queryKey: ['schedule-homework-connection', activeProviderId],
+    queryFn: async () => homeworkProvider.getConnectionState
+      ? homeworkProvider.getConnectionState()
+      : 'disconnected',
+    enabled: homeworkProvider.capabilities.homework,
+    retry: false,
+  })
+  const homeworkQuery = useQuery({
+    queryKey: ['schedule-homework', activeProviderId, toDateKey(weekStart), toDateKey(weekEnd)],
+    queryFn: async () => {
+      if (!homeworkProvider.getHomeworkRange) {
+        throw new Error('The active provider does not support homework.')
+      }
+      const result = await homeworkProvider.getHomeworkRange(toDateKey(weekStart), toDateKey(weekEnd))
+      if (!result.ok) throw new Error(result.error.message)
+      return result.data
+    },
+    enabled: homeworkProvider.capabilities.homework
+      && homeworkConnectionQuery.data === 'connected'
+      && Boolean(homeworkProvider.getHomeworkRange),
+    retry: false,
+  })
   const weekData = weekScheduleQuery.data
   const isWeekLoading = weekScheduleQuery.isLoading
   const isWeekError = weekScheduleQuery.isError
@@ -109,6 +139,8 @@ export function SchedulePage() {
   )
   const data = weekScheduleByDate.get(selectedDate)
   const lessons = data?.lessons ?? []
+  const homeworkForDate = (homeworkQuery.data?.assignments ?? []).filter((assignment) =>
+    (assignment.dueDate ?? assignment.dueAt?.slice(0, 10)) === selectedDate)
   const positionedLessons = layOutOverlappingLessons(lessons)
   const isToday = selectedDate === toDateKey(new Date())
   const lessonLabel = lessons.length === 1 ? t('schedule.lesson') : t('schedule.lessons')
@@ -192,6 +224,9 @@ export function SchedulePage() {
       } else {
         const refreshed = await createScheduleRepository(providerId).refreshRange(startDate, endDate)
         if (!refreshed.data) throw new Error(refreshed.error?.message ?? 'Timetable refresh failed.')
+      }
+      if (homeworkConnectionQuery.data === 'connected' && homeworkProvider.getHomeworkRange) {
+        await homeworkQuery.refetch()
       }
       const result = await weekScheduleQuery.refetch()
       setRefreshFailed(result.isError)
@@ -441,6 +476,35 @@ export function SchedulePage() {
         </section>
       ) : (
         <>
+          {homeworkForDate.length > 0 && (
+            <details className="schedule-homework">
+              <summary>
+                <BookOpenCheck size={17} aria-hidden="true" />
+                <span>{t('homework.scheduleTitle', { count: homeworkForDate.length })}</span>
+                <span className="schedule-homework-chevron" aria-hidden="true" />
+              </summary>
+              <ul>
+                {homeworkForDate.map((assignment) => (
+                  <li key={assignment.id}>
+                    <span className="schedule-homework-subject">{getSubjectIcon(assignment.subject)}</span>
+                    <div>
+                      <strong>{assignment.title}</strong>
+                      {assignment.subject && <span>{assignment.subject}</span>}
+                      {assignment.description && <p>{assignment.description}</p>}
+                    </div>
+                    {assignment.completed === true
+                      ? <Check className="schedule-homework-completed" size={17} aria-label={t('homework.completed')} />
+                      : assignment.completed === false
+                        ? <Circle size={17} aria-label={t('homework.incomplete')} />
+                        : null}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+          {homeworkQuery.isError && homeworkConnectionQuery.data === 'connected' && (
+            <p className="schedule-homework-error" role="status">{t('homework.providerLoadError')}</p>
+          )}
           <div className="timeline-heading">
             <h2>{t(isToday ? 'schedule.lessonsTodayHeading' : 'schedule.lessonsDayHeading')}</h2>
             <span>{isLoading ? '—' : `${lessons.length} ${lessonLabel}`}</span>

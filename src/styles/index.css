@@ -204,6 +204,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .schedule-pulse-copy small { color: var(--color-ink-muted); font-size: 9px; }
 .schedule-pulse-time { align-self: start; color: var(--color-ink-soft); font-size: 10px; font-variant-numeric: tabular-nums; }
 
+.schedule-homework { overflow: hidden; margin: 18px 0 22px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-1); }
+.schedule-homework > summary { display: flex; min-height: 52px; align-items: center; gap: 10px; padding: 0 16px; color: var(--color-accent-strong); cursor: pointer; list-style: none; }
+.schedule-homework > summary::-webkit-details-marker { display: none; }
+.schedule-homework > summary > span:first-of-type { flex: 1; color: var(--color-ink); font-size: 11px; font-weight: 800; }
+.schedule-homework-chevron { width: 8px; height: 8px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform 160ms ease; }
+.schedule-homework[open] .schedule-homework-chevron { transform: rotate(225deg); }
+.schedule-homework > ul { display: grid; gap: 7px; margin: 0; padding: 0 12px 12px; list-style: none; }
+.schedule-homework > ul > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--color-border); border-radius: var(--radius-inner); background: var(--color-surface-soft); }
+.schedule-homework > ul > li > div { display: grid; min-width: 0; gap: 3px; }
+.schedule-homework > ul > li strong { color: var(--color-ink); font-size: 11px; }
+.schedule-homework > ul > li > div > span { color: var(--color-ink-muted); font-size: 9px; }
+.schedule-homework > ul > li p { margin: 2px 0 0; color: var(--color-ink-soft); font-size: 10px; line-height: 1.45; white-space: pre-wrap; }
+.schedule-homework-subject { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 10px; background: var(--color-accent-soft); color: var(--color-accent-strong); }
+.schedule-homework-completed { color: var(--color-accent-strong); }
+.schedule-homework-error { margin: 12px 0; color: var(--color-danger); font-size: 10px; }
 .timeline-heading { display: flex; align-items: baseline; justify-content: space-between; margin: 28px 2px 12px; }
 .timeline-heading h2 { margin: 0; font: 820 18px var(--font-display); letter-spacing: -.02em; }
 .timeline-heading span { color: var(--color-ink-soft); font-size: 10px; }
@@ -305,6 +320,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .homework-item-completed .homework-item-copy > strong { color: var(--color-ink-muted); text-decoration: line-through; }
 .homework-item-overdue { border-color: color-mix(in srgb, var(--color-danger) 48%, var(--color-border)); }
 .homework-item-overdue .homework-item-copy > span { color: var(--color-danger); }
+.homework-next-day { display: grid; gap: 8px; margin-bottom: 14px; }
+.homework-next-day > h3 { margin: 0 2px; color: var(--color-accent-strong); font: 820 11px var(--font-display); }
+.homework-next-day-list { display: grid; gap: 8px; }
+.homework-next-day-item { min-width: 0; padding: 14px; border: 1px solid color-mix(in srgb, var(--color-accent-strong) 38%, var(--color-border)); border-radius: var(--radius-inner); background: var(--color-accent-soft); }
+.homework-animated-content { display: grid; width: 100%; min-width: 0; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.homework-animated-content .homework-item-copy > strong { white-space: normal; }
+.homework-animated-content .homework-item-copy > p { white-space: pre-wrap; }
+.homework-animated-content .homework-check { width: 30px; height: 30px; }
+.homework-subject-icon { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 10px; background: var(--color-surface); color: var(--color-accent-strong); }
+.homework-date-overdue { color: var(--color-danger) !important; }
+.homework-next-day-item .homework-item-copy > strong { font-size: 13px; }
+.homework-next-day-item .homework-item-copy > span { font-size: 10px; }
+.homework-next-day-item .homework-item-copy > p { font-size: 11px; }
+.homework-animated-provider { cursor: default; }
+.homework-animated-provider:hover { border-color: var(--color-border); background: var(--color-surface-soft); }
 .schoolwork-form { display: grid; gap: 12px; }
 .schoolwork-form .schoolwork-panel-heading { margin-bottom: 0; }
 .schoolwork-form .theme-builder-action { justify-self: start; }

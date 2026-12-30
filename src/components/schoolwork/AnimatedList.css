@@ -1,0 +1,101 @@
+.animated-list {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  color: var(--color-ink);
+}
+
+.animated-list__viewport {
+  max-height: 440px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 3px;
+  scrollbar-color: var(--color-border) transparent;
+  scrollbar-width: thin;
+}
+
+.animated-list__track {
+  display: grid;
+  gap: 8px;
+}
+
+.animated-list__item {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-inner);
+  background: var(--color-surface-soft);
+  cursor: pointer;
+  animation: none;
+  animation-delay: var(--al-stagger, 0s);
+}
+
+.animated-list-visible .animated-list__item {
+  animation: homework-list-enter 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.animated-list__item:hover,
+.animated-list__item-selected {
+  border-color: color-mix(in srgb, var(--color-accent-strong) 38%, var(--color-border));
+  background: var(--color-accent-soft);
+}
+
+.animated-list__lead {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-accent-strong);
+}
+
+.animated-list__text {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 3px;
+}
+
+.animated-list__title {
+  overflow: hidden;
+  color: var(--color-ink);
+  font-size: 11px;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.animated-list__description {
+  overflow: hidden;
+  color: var(--color-ink-muted);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.animated-list__meta {
+  flex: 0 0 auto;
+  color: var(--color-ink-muted);
+  font-size: 9px;
+}
+
+.animated-list__item:focus-visible,
+.animated-list__viewport:focus-visible {
+  outline: 2px solid var(--color-accent-strong);
+  outline-offset: 2px;
+}
+
+@keyframes homework-list-enter {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(.98); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animated-list__item { animation: none; }
+}

@@ -1,6 +1,10 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { BookOpenCheck, Check, Circle, Plus, RefreshCw, Trash2 } from 'lucide-react'
+import { AnimatedList, type AnimatedListItem } from '../../components/schoolwork/AnimatedList'
+import { getSubjectIcon } from '../../lib/subjectIcons'
+import type { HomeworkAssignment as ProviderHomeworkAssignment } from '../../models/homework'
+import type { HomeworkAssignment as LocalHomeworkAssignment } from '../../models/schoolwork'
 import { usePreferences } from '../../providers/PreferencesProvider'
 import { useSchoolwork } from '../../providers/SchoolworkProvider'
 import {
@@ -19,6 +23,19 @@ function todayKey() {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
 
+function dateOffsetKey(offset: number) {
+  const date = new Date()
+  date.setDate(date.getDate() + offset)
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
+
+type HomeworkListEntry = AnimatedListItem & {
+  assignment: LocalHomeworkAssignment | ProviderHomeworkAssignment
+  subject: string
+  dueDate?: string
+  completed?: boolean | null
+}
+
 export function HomeworkPage() {
   const { locale, t } = usePreferences()
   const { homework, addHomework, toggleHomework, deleteHomework, storageError } = useSchoolwork()
@@ -30,6 +47,7 @@ export function HomeworkPage() {
   const [formError, setFormError] = useState('')
   const [homeworkRefreshError, setHomeworkRefreshError] = useState('')
   const nowKey = todayKey()
+  const tomorrowKey = dateOffsetKey(1)
   const nativeAndroid = isAndroidNative()
   const activeProviderId = getActiveProviderId()
   const connectionQuery = useQuery({
@@ -75,6 +93,89 @@ export function HomeworkPage() {
   const filteredHomework = useMemo(() => homework
     .filter((assignment) => filter === 'open' ? !assignment.completed : assignment.completed)
     .sort((first, second) => first.dueDate.localeCompare(second.dueDate)), [filter, homework])
+  const localTomorrow = filteredHomework.filter((assignment) =>
+    !assignment.completed && assignment.dueDate === tomorrowKey)
+  const localRemaining = filteredHomework.filter((assignment) =>
+    !localTomorrow.includes(assignment))
+  const providerAssignments = providerHomeworkQuery.data?.snapshot.assignments ?? []
+  const providerTomorrow = providerAssignments.filter((assignment) =>
+    assignment.completed !== true && (assignment.dueDate ?? assignment.dueAt?.slice(0, 10)) === tomorrowKey)
+  const providerRemaining = providerAssignments.filter((assignment) =>
+    !providerTomorrow.includes(assignment))
+
+  function localListEntry(assignment: LocalHomeworkAssignment): HomeworkListEntry {
+    return {
+      ...assignment,
+      subject: assignment.subject,
+      dueDate: assignment.dueDate,
+      assignment,
+    }
+  }
+
+  function providerListEntry(assignment: ProviderHomeworkAssignment): HomeworkListEntry {
+    return {
+      id: assignment.id,
+      title: assignment.title,
+      description: assignment.description,
+      subject: assignment.subject ?? '',
+      dueDate: assignment.dueDate ?? assignment.dueAt?.slice(0, 10),
+      completed: assignment.completed,
+      assignment,
+    }
+  }
+
+  function renderHomeworkEntry(entry: HomeworkListEntry, isLocal: boolean) {
+    const assignment = entry.assignment
+    const date = entry.dueDate
+      ? formatDate(entry.dueDate)
+      : t('homework.noDeadline')
+    const overdue = isLocal && !entry.completed && Boolean(entry.dueDate && entry.dueDate < nowKey)
+    const detail = [
+      entry.subject,
+      entry.dueDate ? t(overdue ? 'homework.overdue' : 'homework.due', { date }) : date,
+    ].filter(Boolean).join(' · ')
+
+    return (
+      <div className={`homework-animated-content${entry.completed ? ' homework-item-completed' : ''}`}>
+        {isLocal ? (
+          <button
+            className="homework-check"
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation()
+              toggleHomework(assignment.id)
+            }}
+            aria-label={t(entry.completed ? 'homework.markOpen' : 'homework.markDone', { title: entry.title })}
+          >
+            {entry.completed ? <Check size={17} aria-hidden="true" /> : <Circle size={17} aria-hidden="true" />}
+          </button>
+        ) : (
+          <span className="homework-check" aria-hidden="true">
+            {entry.completed === true ? <Check size={17} /> : entry.completed === false ? <Circle size={17} /> : null}
+          </span>
+        )}
+        <span className="homework-subject-icon">{getSubjectIcon(entry.subject)}</span>
+        <div className="homework-item-copy">
+          <strong>{entry.title}</strong>
+          <span className={overdue ? 'homework-date-overdue' : undefined}>{detail}</span>
+          {entry.description && <p>{entry.description}</p>}
+        </div>
+        {isLocal && (
+          <button
+            className="schoolwork-delete"
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation()
+              deleteHomework(assignment.id)
+            }}
+            aria-label={t('homework.delete', { title: entry.title })}
+          >
+            <Trash2 size={16} aria-hidden="true" />
+          </button>
+        )}
+      </div>
+    )
+  }
 
   function submitHomework(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -176,31 +277,30 @@ export function HomeworkPage() {
               <p>{t('homework.empty.open')}</p>
             </div>
           ) : (
-            <ul className="schoolwork-list">
-              {providerHomeworkQuery.data.snapshot.assignments.map((assignment) => {
-                const dueDate = assignment.dueDate ?? assignment.dueAt?.slice(0, 10)
-                return (
-                  <li className={`homework-item${assignment.completed === true ? ' homework-item-completed' : ''}`} key={assignment.id}>
-                    <span className="homework-check" aria-hidden="true">
-                      {assignment.completed === true
-                        ? <Check size={17} />
-                        : assignment.completed === false
-                          ? <Circle size={17} />
-                          : null}
-                    </span>
-                    <div className="homework-item-copy">
-                      <strong>{assignment.title}</strong>
-                      <span>
-                        {[assignment.subject, dueDate ? t('homework.due', { date: formatDate(dueDate) }) : t('homework.noDeadline')]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </span>
-                      {assignment.description && <p>{assignment.description}</p>}
-                    </div>
-                  </li>
-                )
-              })}
-            </ul>
+            <>
+              {providerTomorrow.length > 0 && (
+                <section className="homework-next-day" aria-labelledby="somtoday-next-day-title">
+                  <h3 id="somtoday-next-day-title">{t('homework.nextDay')}</h3>
+                  <div className="homework-next-day-list">
+                    {providerTomorrow.map((assignment) => {
+                      const entry = providerListEntry(assignment)
+                      return (
+                        <article className="homework-next-day-item" key={assignment.id}>
+                          {renderHomeworkEntry(entry, false)}
+                        </article>
+                      )
+                    })}
+                  </div>
+                </section>
+              )}
+              {providerRemaining.length > 0 && (
+                <AnimatedList
+                  items={providerRemaining.map(providerListEntry)}
+                  renderItem={(entry) => renderHomeworkEntry(entry, false)}
+                  itemClassName="homework-animated-provider"
+                />
+              )}
+            </>
           )}
           {(homeworkRefreshError || providerHomeworkQuery.data?.error) && providerHomeworkQuery.data?.snapshot && (
             <p className="schedule-refresh-status schedule-refresh-status-stale" role="status">
@@ -231,26 +331,27 @@ export function HomeworkPage() {
               <p>{t(`homework.empty.${filter}`)}</p>
             </div>
           ) : (
-            <ul className="schoolwork-list">
-              {filteredHomework.map((assignment) => {
-                const overdue = !assignment.completed && assignment.dueDate < nowKey
-                return (
-                  <li className={`homework-item${assignment.completed ? ' homework-item-completed' : ''}${overdue ? ' homework-item-overdue' : ''}`} key={assignment.id}>
-                    <button className="homework-check" type="button" onClick={() => toggleHomework(assignment.id)} aria-label={t(assignment.completed ? 'homework.markOpen' : 'homework.markDone', { title: assignment.title })}>
-                      {assignment.completed ? <Check size={17} aria-hidden="true" /> : <Circle size={17} aria-hidden="true" />}
-                    </button>
-                    <div className="homework-item-copy">
-                      <strong>{assignment.title}</strong>
-                      <span>{assignment.subject} · {t(overdue ? 'homework.overdue' : 'homework.due', { date: formatDate(assignment.dueDate) })}</span>
-                      {assignment.description && <p>{assignment.description}</p>}
-                    </div>
-                    <button className="schoolwork-delete" type="button" onClick={() => deleteHomework(assignment.id)} aria-label={t('homework.delete', { title: assignment.title })}>
-                      <Trash2 size={16} aria-hidden="true" />
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
+            <>
+              {localTomorrow.length > 0 && (
+                <section className="homework-next-day" aria-labelledby="local-next-day-title">
+                  <h3 id="local-next-day-title">{t('homework.nextDay')}</h3>
+                  <div className="homework-next-day-list">
+                    {localTomorrow.map((assignment) => (
+                      <article className="homework-next-day-item" key={assignment.id}>
+                        {renderHomeworkEntry(localListEntry(assignment), true)}
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              )}
+              {localRemaining.length > 0 && (
+                <AnimatedList
+                  items={localRemaining.map(localListEntry)}
+                  renderItem={(entry) => renderHomeworkEntry(entry, true)}
+                  itemClassName="homework-animated-local"
+                />
+              )}
+            </>
           )}
         </section>
 

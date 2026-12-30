@@ -14,7 +14,35 @@ function array(value: unknown): unknown[] {
 }
 
 function text(value: unknown): string | undefined {
-  return typeof value === 'string' && value.trim() ? value : undefined
+  if (typeof value !== 'string') return undefined
+  const cleaned = value
+    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, ' ')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/?(?:p|div|li|ul|ol|h[1-6]|blockquote)\b[^>]*>/gi, '\n')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (entity, code: string) => {
+      if (code[0] === '#') {
+        const hex = code[1]?.toLowerCase() === 'x'
+        const point = Number.parseInt(code.slice(hex ? 2 : 1), hex ? 16 : 10)
+        return Number.isFinite(point) && point <= 0x10ffff
+          ? String.fromCodePoint(point)
+          : entity
+      }
+      return ({
+        amp: '&',
+        lt: '<',
+        gt: '>',
+        quot: '"',
+        apos: "'",
+        nbsp: ' ',
+      }[code.toLowerCase()] ?? entity)
+    })
+    .replace(/\r\n?/g, '\n')
+    .split('\n')
+    .map((line) => line.replace(/[ \t]+/g, ' ').trim())
+    .filter(Boolean)
+    .join('\n')
+  return cleaned || undefined
 }
 
 function number(value: unknown): number | undefined {

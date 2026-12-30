@@ -1,0 +1,8 @@
+[
+  { "subjects": ["wiskunde", "mathematics", "math"], "icon": "Calculator" },
+  { "subjects": ["natuurkunde", "physics"], "icon": "Atom" },
+  { "subjects": ["scheikunde", "chemistry"], "icon": "FlaskConical" },
+  { "subjects": ["engels", "english"], "icon": "Languages" },
+  { "subjects": ["nederlands", "dutch"], "icon": "BookOpenText" },
+  { "subjects": ["geschiedenis", "history"], "icon": "Landmark" }
+]
