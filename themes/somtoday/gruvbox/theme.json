@@ -1,0 +1,15 @@
+{
+    "schemaVersion":  1,
+    "id":  "gruvbox",
+    "name":  "Gruvbox",
+    "author":  {
+                   "name":  "Evyan"
+               },
+    "description":  "A warm retro palette with earthy orange and green tones.",
+    "seedColor":  "#FE8019",
+    "assets":  {
+                   "target":  "somtoday-mod",
+                   "light":  "light.css",
+                   "dark":  "dark.css"
+               }
+}

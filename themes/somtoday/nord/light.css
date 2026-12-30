@@ -1,24 +1,18 @@
-/* 
-═══════════════════════════════════════════════
-         SOMTODAY THEME - NORD LIGHT
-═══════════════════════════════════════════════
-Made for somtoday, requires the Somtoday Mod extension.
-Made by Evyan.
-*/
+/* Somtoday theme export - Nord light */
 
 :root {
 
-    /* ───── Source colors ───── */
+    /* â”€â”€â”€â”€â”€ Source colors â”€â”€â”€â”€â”€ */
 
-    --primary: #4A7A94;
+    --primary: #4A7A94; /* Deepened for contrast */
     --background: #ECEFF4;
     --surface: #D8DEE9;
     --text: #2E3440;
-    --success: #4C6C91;
-    --error: #BF616A;
+    --success: #4C6C91; /* Deepened for contrast */
+    --error: #BF616A; /* Deepened for contrast */
 
 
-    /* ───── Backgrounds ───── */
+    /* â”€â”€â”€â”€â”€ Backgrounds â”€â”€â”€â”€â”€ */
 
     --bg-neutral-none: var(--background);
     --bg-neutral-weakest: #E5E9F0;
@@ -33,7 +27,7 @@ Made by Evyan.
     --bg-elevated-strong: #bcc4d4;
     --bg-elevated-weakest: #cdd4e0;
 
-    /* ───── Primary / accent ───── */
+    /* â”€â”€â”€â”€â”€ Primary / accent â”€â”€â”€â”€â”€ */
 
     --bg-primary-normal: var(--primary);
     --bg-primary-strong: #365b6e;
@@ -57,7 +51,7 @@ Made by Evyan.
     --fg-on-primary-weakest: #4A7A94;
 
 
-    /* ───── General text ───── */
+    /* â”€â”€â”€â”€â”€ General text â”€â”€â”€â”€â”€ */
 
     --fg-neutral-inverted: #ffffff;
     --fg-neutral-normal: var(--text);
@@ -72,7 +66,7 @@ Made by Evyan.
     --text-weakest: #7a869e;
 
 
-    /* ───── Positive / success ───── */
+    /* â”€â”€â”€â”€â”€ Positive / success â”€â”€â”€â”€â”€ */
 
     --bg-positive-normal: var(--success);
     --bg-positive-strong: #38516e;
@@ -91,7 +85,7 @@ Made by Evyan.
     --fg-on-positive-weakest: #4C6C91;
 
 
-    /* ───── Negative / error ───── */
+    /* â”€â”€â”€â”€â”€ Negative / error â”€â”€â”€â”€â”€ */
 
     --bg-negative-normal: var(--error);
     --bg-negative-strong: #964a51;
@@ -110,7 +104,7 @@ Made by Evyan.
     --fg-on-negative-weakest: #BF616A;
 
 
-    /* ───── Borders ───── */
+    /* â”€â”€â”€â”€â”€ Borders â”€â”€â”€â”€â”€ */
 
     --border-neutral-normal: #bcc4d4;
     --border-neutral-strong: #a8b2c4;
@@ -122,7 +116,7 @@ Made by Evyan.
     --border-primary-weak: #8cb6cc;
 
 
-    /* ───── Shape & Typography ───── */
+    /* â”€â”€â”€â”€â”€ Shape & Typography â”€â”€â”€â”€â”€ */
 
     --border-radius-normal: 12px;
     --border-radius-large: 16px;

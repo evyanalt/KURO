@@ -1,0 +1,15 @@
+{
+    "schemaVersion":  1,
+    "id":  "tokyo-night-moon",
+    "name":  "Tokyo Night Moon",
+    "author":  {
+                   "name":  "Evyan"
+               },
+    "description":  "A softer Tokyo Night palette with moonlit blue tones.",
+    "seedColor":  "#7A88CF",
+    "assets":  {
+                   "target":  "somtoday-mod",
+                   "light":  "light.css",
+                   "dark":  "dark.css"
+               }
+}

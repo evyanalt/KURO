@@ -1,0 +1,15 @@
+{
+    "schemaVersion":  1,
+    "id":  "rose-pine-moon",
+    "name":  "Rose Pine Moon",
+    "author":  {
+                   "name":  "Evyan"
+               },
+    "description":  "A muted moonlit palette of rose, pine, and lavender.",
+    "seedColor":  "#C4A7E7",
+    "assets":  {
+                   "target":  "somtoday-mod",
+                   "light":  "light.css",
+                   "dark":  "dark.css"
+               }
+}

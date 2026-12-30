@@ -1,0 +1,15 @@
+{
+    "schemaVersion":  1,
+    "id":  "kanagawa",
+    "name":  "Kanagawa",
+    "author":  {
+                   "name":  "Evyan"
+               },
+    "description":  "An ink-inspired Japanese palette with blue and sage accents.",
+    "seedColor":  "#7E9CD8",
+    "assets":  {
+                   "target":  "somtoday-mod",
+                   "light":  "light.css",
+                   "dark":  "dark.css"
+               }
+}

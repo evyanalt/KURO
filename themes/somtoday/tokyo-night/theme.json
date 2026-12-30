@@ -1,0 +1,15 @@
+{
+    "schemaVersion":  1,
+    "id":  "tokyo-night",
+    "name":  "Tokyo Night",
+    "author":  {
+                   "name":  "Evyan"
+               },
+    "description":  "A crisp neon palette inspired by Tokyo at night.",
+    "seedColor":  "#7AA2F7",
+    "assets":  {
+                   "target":  "somtoday-mod",
+                   "light":  "light.css",
+                   "dark":  "dark.css"
+               }
+}

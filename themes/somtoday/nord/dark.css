@@ -1,14 +1,8 @@
-/* 
-═══════════════════════════════════════════════
-            SOMTODAY THEME - NORD
-═══════════════════════════════════════════════
-Made for somtoday, requires the Somtoday Mod extension.
-Made by Evyan.
-*/
+/* Somtoday theme export - Nord dark */
 
 :root {
 
-    /* ───── Source colors ───── */
+    /* â”€â”€â”€â”€â”€ Source colors â”€â”€â”€â”€â”€ */
 
     --primary: #83C2DE;
     --background: #2E3440;
@@ -18,7 +12,7 @@ Made by Evyan.
     --error: #CF656B;
 
 
-    /* ───── Backgrounds ───── */
+    /* â”€â”€â”€â”€â”€ Backgrounds â”€â”€â”€â”€â”€ */
 
     --bg-neutral-none: var(--background);
     --bg-neutral-weakest: #353b49;
@@ -33,7 +27,7 @@ Made by Evyan.
     --bg-elevated-strong: #4c566a;
     --bg-elevated-weakest: #434c5e;
 
-    /* ───── Primary / accent ───── */
+    /* â”€â”€â”€â”€â”€ Primary / accent â”€â”€â”€â”€â”€ */
 
     --bg-primary-normal: var(--primary);
     --bg-primary-strong: #9ed2e8;
@@ -57,7 +51,7 @@ Made by Evyan.
     --fg-on-primary-weakest: #83C2DE;
 
 
-    /* ───── General text ───── */
+    /* â”€â”€â”€â”€â”€ General text â”€â”€â”€â”€â”€ */
 
     --fg-neutral-inverted: #2E3440;
     --fg-neutral-normal: #e5e9f0;
@@ -71,7 +65,7 @@ Made by Evyan.
     --text-weakest: #638c82;
 
 
-    /* ───── Positive / success ───── */
+    /* â”€â”€â”€â”€â”€ Positive / success â”€â”€â”€â”€â”€ */
 
     --bg-positive-normal: var(--success);
     --bg-positive-strong: #789bc4;
@@ -90,7 +84,7 @@ Made by Evyan.
     --fg-on-positive-weakest: #9abbd9;
 
 
-    /* ───── Negative / error ───── */
+    /* â”€â”€â”€â”€â”€ Negative / error â”€â”€â”€â”€â”€ */
 
     --bg-negative-normal: var(--error);
     --bg-negative-strong: #d98287;
@@ -109,7 +103,7 @@ Made by Evyan.
     --fg-on-negative-weakest: #e8a5a9;
 
 
-    /* ───── Borders ───── */
+    /* â”€â”€â”€â”€â”€ Borders â”€â”€â”€â”€â”€ */
 
     --border-neutral-normal: #434c5e;
     --border-neutral-strong: #4c566a;
@@ -121,7 +115,7 @@ Made by Evyan.
     --border-primary-weak: #4f7385;
 
 
-    /* ───── Shape & Typography ───── */
+    /* â”€â”€â”€â”€â”€ Shape & Typography â”€â”€â”€â”€â”€ */
 
     --border-radius-normal: 12px;
     --border-radius-large: 16px;

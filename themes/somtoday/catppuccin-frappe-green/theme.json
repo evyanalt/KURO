@@ -1,0 +1,15 @@
+{
+    "schemaVersion":  1,
+    "id":  "catppuccin-frappe-green",
+    "name":  "Catppuccin Frappe Green",
+    "author":  {
+                   "name":  "Evyan"
+               },
+    "description":  "A soft Catppuccin Frappé palette with green accents.",
+    "seedColor":  "#A6D189",
+    "assets":  {
+                   "target":  "somtoday-mod",
+                   "light":  "light.css",
+                   "dark":  "dark.css"
+               }
+}

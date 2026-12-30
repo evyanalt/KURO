@@ -1,0 +1,15 @@
+{
+    "schemaVersion":  1,
+    "id":  "ayu",
+    "name":  "Ayu",
+    "author":  {
+                   "name":  "Evyan"
+               },
+    "description":  "A warm, minimalist palette inspired by Ayu.",
+    "seedColor":  "#FFB454",
+    "assets":  {
+                   "target":  "somtoday-mod",
+                   "light":  "light.css",
+                   "dark":  "dark.css"
+               }
+}
