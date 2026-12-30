@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Settings } from 'lucide-react'
 import './AgentRelay.css'
 
 const segments = [0.36, 0.22, 0.11, 0.04]
@@ -142,24 +143,7 @@ export function AgentRelay({
       aria-disabled={disabled}
     >
       <div className="agent-relay__source">
-        <svg
-          viewBox="0 0 28 28"
-          width="28"
-          height="28"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          ref={hub}
-          aria-hidden="true"
-        >
-          {[0, 90, 180, 270].map((angle) => (
-            <path
-              key={angle}
-              d="M14 14C14 3 19 1 22 4C26 8 20 14 14 14Z"
-              transform={`rotate(${angle} 14 14)`}
-            />
-          ))}
-        </svg>
+        <Settings ref={hub} size={28} strokeWidth={2} aria-hidden="true" />
         {label && <span className="agent-relay__label">{label}</span>}
       </div>
       <svg
