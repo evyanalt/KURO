@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { defaultSeedColor, getSeedThemeColors } from './theme'
 import { parseThemeArchive, createThemeArchive } from './themeConfig'
 import { parseKuroThemeDocument } from './kuroTheme'
-import { createSomtodayModCss, createSomtodayModThemePackage } from './somtodayTheme'
+import {
+  createSomtodayModCss,
+  createSomtodayModThemePackage,
+  parseSomtodayModThemeCss,
+} from './somtodayTheme'
 
 const theme = parseKuroThemeDocument({
   format: 'kuro-theme',
@@ -44,5 +48,22 @@ describe('Somtoday Mod theme generation', () => {
       light: 'light.css',
       dark: 'dark.css',
     })
+  })
+
+  it('imports standalone Somtoday Mod CSS into a KURO palette', () => {
+    const imported = parseSomtodayModThemeCss(
+      ':root { --primary: #123456; --background: #101010; --surface: #202020; --text: #FEFEFE; --success: #22AA66; --error: #AA2222; }',
+      'dark',
+      {
+        palettes: theme.palettes,
+        backgrounds: theme.backgrounds,
+        animatedBackground: theme.animatedBackground,
+      },
+    )
+    expect(imported.appearance.palettes.dark.primary).toBe('#123456')
+    expect(imported.appearance.palettes.dark.background).toBe('#101010')
+    expect(imported.appearance.palettes.dark.secondary).toBe('#22AA66')
+    expect(imported.appearance.palettes.dark.error).toBe('#AA2222')
+    expect(imported.importedModes).toEqual(['dark'])
   })
 })

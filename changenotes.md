@@ -6,6 +6,9 @@ Build date: x
 Icon: Pattern Waves
 
 # Changes
+## Themes
+- Added standalone Somtoday Mod CSS import to the theme builder.
+- Updated CSS import feedback to cover both KURO and Somtoday Mod formats.
 ## Homework
 - Made homework display in a scrollable list instead of one huge list. (reactbits: Animated List)
 - Fixed homework icons.

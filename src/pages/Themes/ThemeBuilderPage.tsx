@@ -15,7 +15,7 @@ import {
   type KuroThemePalettes,
 } from '../../lib/kuroTheme'
 import { AnimatedBackground } from '../../components/common/AnimatedBackground'
-import { createSomtodayModThemePackage } from '../../lib/somtodayTheme'
+import { createSomtodayModThemePackage, parseSomtodayModThemeCss } from '../../lib/somtodayTheme'
 import { usePreferences } from '../../providers/PreferencesProvider'
 import { useThemeLibrary } from '../../providers/ThemeLibraryProvider'
 
@@ -263,7 +263,17 @@ export function ThemeBuilderPage() {
     setBusy(true)
     try {
       if (file.size > 1_000_000) throw new Error(t('themes.builder.cssImportTooLarge'))
-      const imported = parseKuroThemeCss(await file.text(), { palettes, backgrounds, animatedBackground })
+      const css = await file.text()
+      let imported
+      try {
+        imported = parseKuroThemeCss(css, { palettes, backgrounds, animatedBackground })
+      } catch {
+        const filename = file.name.toLowerCase()
+        const mode = filename.includes('dark') ? 'dark' : 'light'
+        imported = parseSomtodayModThemeCss(css, mode, { palettes, backgrounds, animatedBackground })
+        if (mode === 'dark') setMode('dark')
+        else setMode('light')
+      }
       setPalettes(imported.appearance.palettes)
       setBackgrounds(imported.appearance.backgrounds)
       if (imported.importedModes.length === 1) setMode(imported.importedModes[0])

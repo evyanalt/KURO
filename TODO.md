@@ -119,7 +119,7 @@
 ## Android friend alpha release
 
 - [ ] Confirm the alpha scope, supported Android versions/devices, and known provider limitations.
-- [ ] Export the approved KURO app mark from the Figma design as a square transparent PNG and generate Android adaptive, legacy, and themed launcher icons.
+- [x] Export the approved KURO app mark from the Figma design as a square transparent PNG and generate Android adaptive, legacy, and themed launcher icons.
 - [ ] Review the alpha's privacy/data handling and prepare a short tester notice and feedback form; warn that timetable cache data is app-private but not encrypted.
 - [x] Verify Somtoday sign-in/callback and Zermelo linking/timetable behavior on real test devices; label any unverified provider flow as experimental.
 - [x] Create a long-lived Android release signing key outside the repository, back it up securely, and configure the local ignored `android/keystore.properties`.

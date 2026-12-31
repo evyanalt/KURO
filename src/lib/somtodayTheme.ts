@@ -1,5 +1,12 @@
 import { argbFromHex, hexFromArgb, themeFromSourceColor } from '@material/material-color-utilities'
-import { parseKuroThemeDocument, type KuroThemeDocument } from './kuroTheme'
+import {
+  parseKuroThemeAppearance,
+  parseKuroThemeDocument,
+  type KuroThemeAppearance,
+  type KuroThemeCssImportResult,
+  type KuroThemeDocument,
+  type KuroThemePalettes,
+} from './kuroTheme'
 import { parseThemePackage, type ThemePackage, type ThemeVariant } from './themeConfig'
 import type { ResolvedTheme } from './theme'
 
@@ -169,4 +176,131 @@ export function createSomtodayModThemePackage(themeValue: KuroThemeDocument): Th
       dark: createSomtodayModCss(theme, 'dark'),
     },
   })
+}
+
+export function parseSomtodayModThemeCss(
+  css: string,
+  mode: ThemeVariant,
+  baseAppearance: KuroThemeAppearance,
+): KuroThemeCssImportResult {
+  if (css.length === 0 || css.length > 1_000_000) {
+    throw new Error('Somtoday Mod CSS is empty or exceeds the supported 1 MB limit.')
+  }
+
+  const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '')
+  if (withoutComments.includes('/*') || withoutComments.includes('*/')) {
+    throw new Error('Somtoday Mod CSS contains an unclosed or invalid comment.')
+  }
+
+  const blockPattern = /([^{}]+)\{([^{}]*)\}/g
+  const blocks = [...withoutComments.matchAll(blockPattern)]
+  if (blocks.length === 0 || withoutComments.replace(blockPattern, '').trim() !== '') {
+    throw new Error('Somtoday Mod CSS must contain only root variable blocks.')
+  }
+
+  const appearance = parseKuroThemeAppearance(baseAppearance)
+  const palettes: KuroThemePalettes = {
+    light: { ...appearance.palettes.light },
+    dark: { ...appearance.palettes.dark },
+  }
+  let importedColorCount = 0
+  const allowedVariables = new Set([
+    '--primary',
+    '--background',
+    '--surface',
+    '--text',
+    '--text-strong',
+    '--text-moderate',
+    '--text-weak',
+    '--text-weakest',
+    '--success',
+    '--error',
+    '--bg-neutral-weakest',
+    '--bg-neutral-weak',
+    '--bg-neutral-moderate',
+    '--bg-neutral-strong',
+    '--bg-neutral-strongest',
+    '--bg-primary-normal',
+    '--bg-primary-weak',
+    '--bg-primary-strong',
+    '--bg-secondary-normal',
+    '--bg-secondary-weak',
+    '--bg-secondary-strong',
+    '--bg-alternative-normal',
+    '--bg-accent-normal',
+    '--fg-on-primary-normal',
+    '--fg-on-primary-weak',
+    '--fg-on-primary-max',
+    '--fg-on-secondary-normal',
+    '--fg-on-alternative-normal',
+    '--fg-on-accent-normal',
+    '--fg-on-negative-normal',
+  ])
+
+  for (const block of blocks) {
+    const selector = block[1].trim()
+    if (selector !== ':root') {
+      throw new Error('Somtoday Mod CSS must use root-level color variables.')
+    }
+
+    const declarationPattern = /(#[0-9a-fA-F]{6}|rgb\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*\)|rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*[0-9.]+\s*\))/g
+    const declarations = block[2].matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)
+    const seen = new Set<string>()
+    for (const declaration of declarations) {
+      const property = declaration[1]
+      const value = declaration[2].trim()
+      if (!allowedVariables.has(property)) continue
+      if (!declarationPattern.test(value)) continue
+      declarationPattern.lastIndex = 0
+      const hex = value.match(/^#[0-9a-fA-F]{6}$/)?.[0]?.toUpperCase()
+      if (!hex) continue
+      seen.add(property)
+
+      const role = ({
+        '--primary': 'primary',
+        '--background': 'background',
+        '--surface': 'surface',
+        '--text': 'on-surface',
+        '--text-strong': 'on-surface',
+        '--text-moderate': 'on-surface-variant',
+        '--text-weak': 'outline',
+        '--text-weakest': 'outline-variant',
+        '--success': 'secondary',
+        '--error': 'error',
+        '--bg-neutral-weakest': 'surface-container-lowest',
+        '--bg-neutral-weak': 'surface-container-low',
+        '--bg-neutral-moderate': 'surface-container',
+        '--bg-neutral-strong': 'surface-container-high',
+        '--bg-neutral-strongest': 'surface-container-highest',
+        '--bg-primary-normal': 'primary',
+        '--bg-primary-weak': 'primary-container',
+        '--bg-primary-strong': 'primary',
+        '--bg-secondary-normal': 'secondary',
+        '--bg-secondary-weak': 'secondary-container',
+        '--bg-secondary-strong': 'secondary',
+        '--bg-alternative-normal': 'tertiary',
+        '--bg-accent-normal': 'tertiary',
+        '--fg-on-primary-normal': 'on-primary',
+        '--fg-on-primary-weak': 'on-primary-container',
+        '--fg-on-primary-max': 'on-primary-container',
+        '--fg-on-secondary-normal': 'on-secondary',
+        '--fg-on-alternative-normal': 'on-tertiary',
+        '--fg-on-accent-normal': 'on-tertiary',
+        '--fg-on-negative-normal': 'on-error',
+      } as Record<string, string>)[property]
+      if (role) {
+        palettes[mode][role] = hex
+        importedColorCount += 1
+      }
+    }
+    if (seen.size === 0) {
+      throw new Error('Somtoday Mod CSS does not contain any supported hex color variables.')
+    }
+  }
+
+  return {
+    appearance: { ...appearance, palettes },
+    importedModes: [mode],
+    importedColorCount,
+  }
 }
