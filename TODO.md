@@ -37,8 +37,14 @@
 - [x] Add html tags support in homework, since somtoday returns homework with tags like <p> and <strong>.
 - [ ] Get Somtoday's approval for our site's callback.
 - [x] Fix settings displaying not connected when connected.
-- [ ] Add first load setup with things like school.
+- [x] Add first load setup with things like school.
 - [ ] Add animations.
+- [ ] Remove all demo things.
+- [ ] Add info page, accessible via settings.
+  - [ ] Build info
+  - [ ] Link to github
+  - [ ] Link to discord (https://discord.gg/2BMdZQ75Nb)
+  - [ ] Link to reactbits for components and backgrounds (https://reactbits.dev/)
 
 ## Schedule Profiles
 

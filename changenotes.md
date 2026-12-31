@@ -11,6 +11,7 @@ Icon: Pattern Waves
 - Updated CSS import feedback to cover both KURO and Somtoday Mod formats.
 ## Onboarding and settings
 - Added a first-run setup for school, provider, notifications, appearance, inline account connection, and a finished screen.
+- Added optional GitHub starring and Discord community links to the finished screen.
 - Set the default appearance to the Vesper seed palette with the Plasma background.
 - Added a settings reset action for local preferences while preserving connected accounts and timetable data.
 ## Homework

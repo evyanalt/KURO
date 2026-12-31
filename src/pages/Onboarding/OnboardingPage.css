@@ -201,6 +201,25 @@
   line-height: 1.6;
 }
 
+.onboarding-finished > .onboarding-community-prompt {
+  margin-top: 17px;
+  font-size: 12px;
+}
+
+.onboarding-community-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 11px;
+}
+
+.onboarding-community-link {
+  min-height: 40px;
+  gap: 8px;
+  font-size: 11px;
+}
+
 .onboarding-open-app {
   min-height: 46px;
   gap: 9px;

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, ArrowRight, Bell, Check, Monitor, Palette, School, Sun, Moon } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Bell, Check, MessageCircle, Monitor, Palette, School, Star, Sun, Moon } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import logoUrl from '../../../media/brand/logo-reactcompat.svg?url'
@@ -280,6 +280,47 @@ export function OnboardingPage() {
             >
               {t('onboarding.completeDescription')}
             </motion.p>
+            <motion.p
+              className="onboarding-community-prompt"
+              variants={{
+                hidden: { opacity: 0, y: 14 },
+                visible: { opacity: 1, y: 0, transition: { duration: 0.38, ease: 'easeOut' } },
+              }}
+            >
+              {t('onboarding.communityPrompt')}
+            </motion.p>
+            <motion.div
+              className="onboarding-community-actions"
+              variants={{
+                hidden: {},
+                visible: { transition: { staggerChildren: reduceMotion ? 0 : 0.1 } },
+              }}
+            >
+              <motion.a
+                href="https://github.com/evyanalt/KURO"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="theme-builder-action onboarding-community-link"
+                variants={{
+                  hidden: { opacity: 0, y: 12 },
+                  visible: { opacity: 1, y: 0, transition: { duration: 0.34, ease: 'easeOut' } },
+                }}
+              >
+                <Star size={16} aria-hidden="true" />{t('onboarding.starGithub')}
+              </motion.a>
+              <motion.a
+                href="https://discord.gg/2BMdZQ75Nb"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="theme-builder-action onboarding-community-link"
+                variants={{
+                  hidden: { opacity: 0, y: 12 },
+                  visible: { opacity: 1, y: 0, transition: { duration: 0.34, ease: 'easeOut' } },
+                }}
+              >
+                <MessageCircle size={16} aria-hidden="true" />{t('onboarding.joinDiscord')}
+              </motion.a>
+            </motion.div>
             <motion.button
               type="button"
               className="theme-builder-action theme-builder-primary onboarding-open-app"

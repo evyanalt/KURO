@@ -58,7 +58,7 @@ Show only the selected Somtoday or Zermelo login form in its own onboarding sect
 
 ### 7. Finished
 
-Show the KURO logo again, then softly float in the completion message and **Open KURO** button. Respect reduced-motion preferences.
+Show the KURO logo again, then softly float in the completion message, optional GitHub-star and Discord links, and **Open KURO** button. Keep opening the app as the primary action and respect reduced-motion preferences.
 
 ## Behavior and persistence
 
