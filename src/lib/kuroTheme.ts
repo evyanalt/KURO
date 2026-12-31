@@ -97,6 +97,14 @@ export function defaultAnimatedBackground(): AnimatedBackgroundConfig {
   }
 }
 
+export function defaultAppAnimatedBackground(): AnimatedBackgroundConfig {
+  return {
+    ...defaultAnimatedBackground(),
+    enabled: true,
+    effect: 'plasma',
+  }
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }

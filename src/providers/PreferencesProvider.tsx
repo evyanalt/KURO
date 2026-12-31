@@ -9,6 +9,7 @@ import {
 } from '../lib/theme'
 import {
   defaultAnimatedBackground,
+  defaultAppAnimatedBackground,
   parseAnimatedBackground,
   parseKuroThemeAppearance,
   parseKuroThemeDocument,
@@ -38,11 +39,12 @@ interface PreferencesContextValue {
   setSystemColors: (enabled: boolean) => void
   setAnimatedBackground: (value: AnimatedBackgroundConfig) => void
   applyKuroTheme: (theme: KuroThemeDocument) => void
+  resetAppearance: () => void
   t: (key: TranslationKey, values?: Record<string, string | number>) => string
 }
 
 const PreferencesContext = createContext<PreferencesContextValue | null>(null)
-const defaultBackgroundSettings = defaultAnimatedBackground()
+const defaultBackgroundSettings = defaultAppAnimatedBackground()
 
 function storedLanguage(): Language {
   return localStorage.getItem('kuro.language') === 'en' ? 'en' : 'nl'
@@ -50,7 +52,7 @@ function storedLanguage(): Language {
 
 function storedTheme(): ThemeMode {
   const stored = localStorage.getItem('kuro.theme')
-  return stored === 'dark' || stored === 'system' ? stored : 'light'
+  return stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'system'
 }
 
 function storedSeedColor() {
@@ -252,6 +254,12 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
         },
         error: null,
       })
+    },
+    resetAppearance: () => {
+      setTheme('system')
+      setSeedColor(defaultSeedColor)
+      setSystemColors(false)
+      setAppearanceState({ appearance: null, error: null })
     },
     t: (key, values) => {
       const message: string = translations[language][key]

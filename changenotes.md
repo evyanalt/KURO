@@ -9,6 +9,10 @@ Icon: Pattern Waves
 ## Themes
 - Added standalone Somtoday Mod CSS import to the theme builder.
 - Updated CSS import feedback to cover both KURO and Somtoday Mod formats.
+## Onboarding and settings
+- Added a first-run setup for school, provider, notifications, appearance, inline account connection, and a finished screen.
+- Set the default appearance to the Vesper seed palette with the Plasma background.
+- Added a settings reset action for local preferences while preserving connected accounts and timetable data.
 ## Homework
 - Made homework display in a scrollable list instead of one huge list. (reactbits: Animated List)
 - Fixed homework icons.

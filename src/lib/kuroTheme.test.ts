@@ -3,6 +3,7 @@ import { defaultSeedColor, getSeedThemeColors } from './theme'
 import {
   createKuroThemeCss,
   defaultAnimatedBackground,
+  defaultAppAnimatedBackground,
   parseAnimatedBackground,
   parseKuroThemeCss,
   parseKuroThemeDocument,
@@ -77,6 +78,14 @@ describe('KURO theme builder format', () => {
     )
     expect(parseKuroThemeDocument({ ...missingConfiguration, schemaVersion: 2 }).animatedBackground)
       .toEqual(defaultAnimatedBackground())
+  })
+
+  it('uses the Vesper palette seed and Plasma as the first-run app defaults', () => {
+    expect(defaultSeedColor).toBe('#ffc799')
+    expect(defaultAppAnimatedBackground()).toMatchObject({
+      enabled: true,
+      effect: 'plasma',
+    })
   })
 
   it('round-trips each supported React Bits effect', () => {

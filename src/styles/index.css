@@ -292,6 +292,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .settings-section-heading > span { display: grid; width: 44px; height: 44px; flex: 0 0 auto; place-items: center; border-radius: 15px; background: var(--color-accent-soft); color: var(--color-accent-strong); }
 .settings-section-heading h2 { margin: 0 0 3px; font: 820 15px var(--font-display); }
 .settings-section-heading p { margin: 0; color: var(--color-ink-muted); font-size: 11px; }
+.settings-reset-section { align-items: flex-start; }
+.settings-reset-action { display: grid; justify-items: start; gap: 7px; }
+.settings-reset-action p { margin: 0; font-size: 10px; }
 .schoolwork-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 18px; }
 .schoolwork-summary-card { display: grid; min-height: 92px; align-content: center; gap: 3px; padding: 16px 18px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
 .schoolwork-summary-card > span { color: var(--color-ink-muted); font-size: 10px; font-weight: 750; }

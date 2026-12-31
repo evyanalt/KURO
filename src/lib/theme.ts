@@ -3,7 +3,7 @@ import { argbFromHex, hexFromArgb, themeFromSourceColor } from '@material/materi
 export type ThemeMode = 'light' | 'dark' | 'system'
 export type ResolvedTheme = Exclude<ThemeMode, 'system'>
 
-export const defaultSeedColor = '#6750a4'
+export const defaultSeedColor = '#ffc799'
 
 export function resolveTheme(theme: ThemeMode, prefersDark: boolean): ResolvedTheme {
   if (theme === 'system') return prefersDark ? 'dark' : 'light'

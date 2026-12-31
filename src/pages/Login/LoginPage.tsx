@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, ExternalLink, LogIn } from 'lucide-react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import somtodayIconUrl from '../../../media/brand/somtoday.svg?url'
 import zermeloLogoUrl from '../../../media/brand/zermelo.svg?url'
 import AgentRelay from '../../components/AgentRelay'
@@ -29,6 +29,10 @@ import {
   readStoredSomtodaySchool,
   saveStoredSomtodaySchool,
 } from '../../lib/somtodaySchools'
+import {
+  clearPendingOnboardingLogin,
+  getPendingOnboardingProvider,
+} from '../../lib/onboarding'
 
 export function LoginPage() {
   const { t } = usePreferences()
@@ -45,6 +49,9 @@ export function LoginPage() {
   const [connectError, setConnectError] = useState('')
   const [connecting, setConnecting] = useState(false)
   const [searchParams, setSearchParams] = useSearchParams()
+  const navigate = useNavigate()
+  const onboardingFinished = useRef(false)
+  const onboardingProvider = getPendingOnboardingProvider()
   const nativeAndroid = isAndroidNative()
   const connectionQuery = useQuery({
     queryKey: ['somtoday-connection'],
@@ -113,15 +120,31 @@ export function LoginPage() {
   }, [connected, zermeloConnected])
 
   useEffect(() => {
+    const requestedProvider = searchParams.get('provider')
+    if (requestedProvider === 'somtoday' || requestedProvider === 'zermelo') {
+      selectProvider(requestedProvider)
+    }
+  }, [searchParams])
+
+  useEffect(() => {
     const result = searchParams.get('somtoday')
     if (result === 'failed') {
       setConnectError(t('login.webAuthError'))
       setSearchParams({}, { replace: true })
     } else if (result === 'connected' && connected) {
       selectProvider('somtoday')
-      setSearchParams({}, { replace: true })
+      if (getPendingOnboardingProvider() === 'somtoday') {
+        finishOnboardingLogin()
+      } else {
+        setSearchParams({}, { replace: true })
+      }
     }
   }, [connected, searchParams, setSearchParams, t])
+
+  useEffect(() => {
+    if (onboardingProvider === 'somtoday' && connected) finishOnboardingLogin()
+    if (onboardingProvider === 'zermelo' && zermeloConnected) finishOnboardingLogin()
+  }, [connected, onboardingProvider, zermeloConnected])
 
   useEffect(() => {
     const updateProvider = (event: Event) => {
@@ -140,6 +163,18 @@ export function LoginPage() {
     setActiveProvider(providerId)
   }
 
+  function finishOnboardingLogin() {
+    if (onboardingFinished.current) return
+    onboardingFinished.current = true
+    clearPendingOnboardingLogin()
+    navigate('/onboarding?step=login', { replace: true })
+  }
+
+  function returnToOnboarding() {
+    clearPendingOnboardingLogin()
+    navigate('/onboarding?step=login')
+  }
+
   function selectRelayProvider(providerId: string) {
     if (providerId === 'mock' || providerId === 'somtoday' || providerId === 'zermelo') {
       selectProvider(providerId)
@@ -153,6 +188,7 @@ export function LoginPage() {
     try {
       if (nativeAndroid) {
         await connectNativeSomtoday(tenantUuid.trim(), schoolName.trim())
+        if (getPendingOnboardingProvider() === 'somtoday') finishOnboardingLogin()
       } else {
         const { authorizationUrl } = await startSomtodayWebConnect(
           tenantUuid.trim(),
@@ -204,6 +240,7 @@ export function LoginPage() {
       queryClient.removeQueries({ queryKey: ['schedule'] })
       queryClient.removeQueries({ queryKey: ['schedule-range'] })
       selectProvider('zermelo')
+      if (getPendingOnboardingProvider() === 'zermelo') finishOnboardingLogin()
     } catch (error) {
       setZermeloError(error instanceof Error ? error.message : t('login.zermeloConnectError'))
     } finally {
@@ -227,6 +264,11 @@ export function LoginPage() {
 
   return (
     <section className="login-page">
+      {onboardingProvider && (
+        <button type="button" className="onboarding-login-back" onClick={returnToOnboarding}>
+          {t('onboarding.backToSetup')}
+        </button>
+      )}
       <header className="page-header">
         <div>
           <span className="page-kicker">{t('login.eyebrow')}</span>

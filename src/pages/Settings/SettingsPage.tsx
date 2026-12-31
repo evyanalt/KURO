@@ -8,7 +8,9 @@ import { isAndroidNative, somtodayBridge } from '../../providers/capacitor/Somto
 import { zermeloBridge } from '../../providers/capacitor/ZermeloBridge'
 import { getSomtodayWebStatus } from '../../providers/somtoday/webProvider'
 import { getZermeloWebStatus } from '../../providers/zermelo/webProvider'
+import { clearStoredSomtodaySchool } from '../../lib/somtodaySchools'
 import {
+  defaultNotificationPreferences,
   readNotificationPreferences,
   readProfileImage,
   removeProfileImage,
@@ -24,6 +26,7 @@ export function SettingsPage() {
     language,
     seedColor,
     setLanguage,
+    resetAppearance,
     setSeedColor,
     setSystemColors,
     setTheme,
@@ -62,6 +65,8 @@ export function SettingsPage() {
   const profileImage = profileState.image
   const profileError = profileState.error
   const [profileNotice, setProfileNotice] = useState('')
+  const [resetNotice, setResetNotice] = useState('')
+  const [resetError, setResetError] = useState('')
   const connectedProviders = [
     somtodayConnectionQuery.data?.connected ? {
       name: 'Somtoday',
@@ -178,6 +183,26 @@ export function SettingsPage() {
     value: NotificationPreferences[K],
   ) {
     updateNotificationPreferences({ ...notificationPreferences, [key]: value })
+  }
+
+  function resetSettings() {
+    if (!window.confirm(t('settings.resetConfirm'))) return
+    setResetNotice('')
+    setResetError('')
+    try {
+      clearStoredSomtodaySchool()
+      saveNotificationPreferences(defaultNotificationPreferences)
+      removeProfileImage()
+      setLanguage('nl')
+      resetAppearance()
+      setNotificationState({ preferences: defaultNotificationPreferences, error: null })
+      setProfileState({ image: null, error: null })
+      setProfileNotice('')
+      window.dispatchEvent(new Event('kuro-notification-preferences-changed'))
+      setResetNotice(t('settings.resetSuccess'))
+    } catch (error) {
+      setResetError(error instanceof Error ? error.message : t('settings.saveError'))
+    }
   }
 
   return (
@@ -427,6 +452,23 @@ export function SettingsPage() {
             <RotateCcw size={15} aria-hidden="true" />
             {t('settings.resetSeedColor')}
           </button>
+        </div>
+      </section>
+
+      <section className="settings-section settings-reset-section">
+        <div className="settings-section-heading">
+          <span><RotateCcw size={20} aria-hidden="true" /></span>
+          <div>
+            <h2>{t('settings.resetTitle')}</h2>
+            <p>{t('settings.resetDescription')}</p>
+          </div>
+        </div>
+        <div className="settings-reset-action">
+          <button type="button" className="theme-builder-action" onClick={resetSettings}>
+            <RotateCcw size={15} aria-hidden="true" />{t('settings.resetButton')}
+          </button>
+          {resetNotice && <p className="settings-inline-notice" role="status">{resetNotice}</p>}
+          {resetError && <p className="settings-inline-error" role="alert">{resetError}</p>}
         </div>
       </section>
 
