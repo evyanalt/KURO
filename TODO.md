@@ -34,7 +34,7 @@
     - [ ] For a graph, use the react bits activity ribbon.
 - [x] Add school selector with uuid's so the user doesn't have to find it themselves.
   - [x] Make it also auto-select a schedule profile if it's available for that school.
-- [ ] Add html tags support in homework, since somtoday returns homework with tags like <p> and <strong>.
+- [x] Add html tags support in homework, since somtoday returns homework with tags like <p> and <strong>.
 - [ ] Get Somtoday's approval for our site's callback.
 - [x] Fix settings displaying not connected when connected.
 - [ ] Add first load setup with things like school.

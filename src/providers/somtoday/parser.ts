@@ -46,6 +46,11 @@ function text(value: unknown): string | undefined {
   return cleaned || undefined
 }
 
+function html(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined
+  return value.trim() || undefined
+}
+
 function number(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) ? value : undefined
 }
@@ -244,9 +249,9 @@ export function parseSomtodayHomework(
       ?? text(item.onderwerp)
       ?? text(subject)
       ?? 'Huiswerk'
-    const description = text(studyItem?.omschrijving)
-      ?? text(item.omschrijving)
-      ?? text(assignment?.omschrijving)
+    const description = html(studyItem?.omschrijving)
+      ?? html(item.omschrijving)
+      ?? html(assignment?.omschrijving)
       ?? ''
     const providerId = itemId(item) ?? itemId(assignment ?? {}) ?? `${dueDate}:${title}`
     const completionItems = array(nestedObject(item, 'additionalObjects', 'swigemaaktVinkjes')?.items)

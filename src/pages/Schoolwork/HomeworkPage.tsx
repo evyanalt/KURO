@@ -2,6 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { BookOpenCheck, Check, Circle, Plus, RefreshCw, Trash2 } from 'lucide-react'
 import { AnimatedList, type AnimatedListItem } from '../../components/schoolwork/AnimatedList'
+import { HomeworkDescription } from '../../components/schoolwork/HomeworkDescription'
 import { getSubjectIcon } from '../../lib/subjectIcons'
 import type { HomeworkAssignment as ProviderHomeworkAssignment } from '../../models/homework'
 import type { HomeworkAssignment as LocalHomeworkAssignment } from '../../models/schoolwork'
@@ -158,7 +159,9 @@ export function HomeworkPage() {
         <div className="homework-item-copy">
           <strong>{entry.title}</strong>
           <span className={overdue ? 'homework-date-overdue' : undefined}>{detail}</span>
-          {entry.description && <p>{entry.description}</p>}
+          {entry.description && (isLocal
+            ? <p>{entry.description}</p>
+            : <HomeworkDescription html={entry.description} />)}
         </div>
         {isLocal && (
           <button

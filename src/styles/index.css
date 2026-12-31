@@ -316,7 +316,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .homework-item-copy, .grade-item-copy { display: grid; min-width: 0; gap: 3px; }
 .homework-item-copy > strong, .grade-item-copy > strong { overflow: hidden; color: var(--color-ink); font-size: 11px; text-overflow: ellipsis; }
 .homework-item-copy > span, .grade-item-copy > span { color: var(--color-ink-muted); font-size: 9px; }
-.homework-item-copy > p { margin: 3px 0 0; color: var(--color-ink-soft); font-size: 10px; line-height: 1.45; white-space: pre-wrap; }
+.homework-item-copy > p, .homework-description { margin: 3px 0 0; color: var(--color-ink-soft); font-size: 10px; line-height: 1.45; white-space: pre-wrap; }
+.homework-description > :first-child { margin-top: 0; }
+.homework-description > :last-child { margin-bottom: 0; }
+.homework-description ul, .homework-description ol { margin: 4px 0; padding-left: 18px; }
+.homework-description blockquote { margin: 4px 0; padding-left: 8px; border-left: 2px solid var(--color-border); }
 .homework-item-completed .homework-item-copy > strong { color: var(--color-ink-muted); text-decoration: line-through; }
 .homework-item-overdue { border-color: color-mix(in srgb, var(--color-danger) 48%, var(--color-border)); }
 .homework-item-overdue .homework-item-copy > span { color: var(--color-danger); }
@@ -326,13 +330,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .homework-next-day-item { min-width: 0; padding: 14px; border: 1px solid color-mix(in srgb, var(--color-accent-strong) 38%, var(--color-border)); border-radius: var(--radius-inner); background: var(--color-accent-soft); }
 .homework-animated-content { display: grid; width: 100%; min-width: 0; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 8px; }
 .homework-animated-content .homework-item-copy > strong { white-space: normal; }
-.homework-animated-content .homework-item-copy > p { white-space: pre-wrap; }
+.homework-animated-content .homework-item-copy > p, .homework-animated-content .homework-description { white-space: pre-wrap; }
 .homework-animated-content .homework-check { width: 30px; height: 30px; }
 .homework-subject-icon { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 10px; background: var(--color-surface); color: var(--color-accent-strong); }
 .homework-date-overdue { color: var(--color-danger) !important; }
 .homework-next-day-item .homework-item-copy > strong { font-size: 13px; }
 .homework-next-day-item .homework-item-copy > span { font-size: 10px; }
-.homework-next-day-item .homework-item-copy > p { font-size: 11px; }
+.homework-next-day-item .homework-item-copy > p, .homework-next-day-item .homework-description { font-size: 11px; }
 .homework-animated-provider { cursor: default; }
 .homework-animated-provider:hover { border-color: var(--color-border); background: var(--color-surface-soft); }
 .schoolwork-form { display: grid; gap: 12px; }
