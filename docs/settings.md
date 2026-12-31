@@ -6,7 +6,11 @@ The settings page includes appearance, language, schedule-profile, account-statu
 
 The account panel identifies the current source as demo data and states that no school account is connected. Sign-in remains unavailable until provider authentication and synchronization are implemented; the login screen makes this limitation explicit.
 
-Notification options are saved in browser `localStorage` as `kuro.notificationPreferences`. They cover lesson lead time, break reminders, timetable changes, and a daily reminder time. These controls store preferences only: KURO does not yet request notification permission or send/schedule notifications. Delivery depends on later provider integration and platform support.
+Notification options are saved in browser `localStorage` as `kuro.notificationPreferences`. They cover lesson lead time, reminders before a profile-defined break ends, break-end reminders, timetable changes, and a daily reminder time. KURO asks for platform permission only after the user selects **Enable notifications**.
+
+When permission is granted and Somtoday or Zermelo is connected, KURO schedules lesson, break, and daily reminders from the provider timetable for the current day through 21 days ahead. It reconciles pending notifications when the timetable, selected schedule profile, or notification preferences change. The first successful timetable read establishes a baseline; later provider updates can notify about changed days. Notification schedules and change fingerprints stay on the device and contain no credentials.
+
+Android uses local notifications, which can be delivered while KURO is closed. Android may delay alarms unless the user also allows exact alarms in the app settings; the separate **Allow precise reminders** action opens that system setting. On the web, reminders use browser notifications and timers and only work while KURO remains open in a supported browser tab. Browser notifications do not provide server push or reliable closed-tab delivery. A denied permission must be changed in browser or Android system settings. Reminders are not generated for the demo provider or cancelled lessons.
 
 ## Profile picture
 

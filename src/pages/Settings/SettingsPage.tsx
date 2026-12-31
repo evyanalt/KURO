@@ -17,9 +17,11 @@ import {
   type NotificationPreferences,
 } from '../../lib/uiPreferences'
 import { ScheduleProfilesPanel } from './ScheduleProfilesPanel'
+import { useNotifications } from '../../providers/NotificationProvider'
 
 export function SettingsPage() {
   const { language, seedColor, setLanguage, setSeedColor, setTheme, t, theme } = usePreferences()
+  const notificationDelivery = useNotifications()
   const nativeAndroid = isAndroidNative()
   const somtodayConnectionQuery = useQuery({
     queryKey: ['somtoday-connection'],
@@ -89,11 +91,19 @@ export function SettingsPage() {
       : connectedProviders.length > 0
         ? 'connected'
         : 'disconnected'
+  const notificationPermissionLabels = {
+    checking: t('settings.notificationsPermissionChecking'),
+    granted: t('settings.notificationsPermissionGranted'),
+    prompt: t('settings.notificationsPermissionPrompt'),
+    denied: t('settings.notificationsPermissionDenied'),
+    unsupported: t('settings.notificationsUnsupported'),
+  }
 
   function updateNotificationPreferences(next: NotificationPreferences) {
     try {
       saveNotificationPreferences(next)
       setNotificationState({ preferences: next, error: null })
+      window.dispatchEvent(new Event('kuro-notification-preferences-changed'))
     } catch (error) {
       setNotificationState((current) => ({
         ...current,
@@ -281,7 +291,41 @@ export function SettingsPage() {
           </label>
         </div>
         <p className="settings-capability-note">{t('settings.notificationsNotActive')}</p>
+        <div className="theme-builder-actions notification-permission-actions">
+          <p className="settings-notification-status" role="status">
+            {notificationPermissionLabels[notificationDelivery.permission]}
+          </p>
+          {notificationDelivery.permission === 'prompt' && (
+            <button
+              type="button"
+              className="theme-builder-action theme-builder-primary"
+              onClick={() => void notificationDelivery.requestPermission()}
+              disabled={notificationDelivery.requestingPermission}
+            >
+              {notificationDelivery.requestingPermission
+                ? t('settings.notificationsRequesting')
+                : t('settings.enableNotifications')}
+            </button>
+          )}
+          {isAndroidNative() && notificationDelivery.permission === 'granted' && notificationDelivery.exactAlarmAllowed === false && (
+            <>
+              <p className="settings-notification-status">{t('settings.notificationsExactAlarmHint')}</p>
+              <button
+                type="button"
+                className="theme-builder-action"
+                onClick={() => void notificationDelivery.requestExactAlarmAccess()}
+              >
+                {t('settings.enableExactAlarms')}
+              </button>
+            </>
+          )}
+        </div>
         {notificationError && <p className="settings-inline-error" role="alert">{notificationError}</p>}
+        {notificationDelivery.error && (
+          <p className="settings-inline-error" role="alert">
+            {t('settings.notificationsError', { error: notificationDelivery.error })}
+          </p>
+        )}
       </section>
 
       <section className="settings-section">

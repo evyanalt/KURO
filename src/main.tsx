@@ -7,6 +7,7 @@ import { ScheduleProfilesProvider } from './providers/ScheduleProfilesProvider'
 import { ThemeLibraryProvider } from './providers/ThemeLibraryProvider'
 import { SchoolworkProvider } from './providers/SchoolworkProvider'
 import { NativeRuntime, NativeSystemBars } from './providers/NativeRuntime'
+import { NotificationProvider } from './providers/NotificationProvider'
 import App from './App'
 import './styles/index.css'
 
@@ -28,8 +29,10 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           <ThemeLibraryProvider>
             <SchoolworkProvider>
               <BrowserRouter>
-                <NativeRuntime />
-                <App />
+                <NotificationProvider>
+                  <NativeRuntime />
+                  <App />
+                </NotificationProvider>
               </BrowserRouter>
             </SchoolworkProvider>
           </ThemeLibraryProvider>

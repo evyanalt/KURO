@@ -21,6 +21,7 @@ Icon: Pattern Waves
 - Moved the school selector page to a seperate page.
 
 # New features
+- Added opt-in lesson, break, daily, and timetable-change notifications with Android local scheduling, permission controls, and browser foreground delivery.
 - Discontinued the Android live-wallpaper feature because KURO cannot reproduce the React/WebGL animated backgrounds on a native `WallpaperService` with sufficient parity.
 - Added experimental, read-only Somtoday grade pulling on web and Android; both return 404.
 - Homework displays on the top of the day it's date is set to.

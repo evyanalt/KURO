@@ -20,7 +20,7 @@
 - [x] Extend context-aware M3 Expressive connected radii across schedule controls, settings cards, and profile lists/editor groups.
 - [x] Add account and provider status settings that clearly identify demo data and unavailable sign-in.
 - [x] Add persisted notification preference controls for lessons, breaks, changes, and daily reminders.
-- [ ] Deliver notifications after provider sync and platform permission support.
+- [x] Deliver lesson, break, daily, and timetable-change notifications after provider sync with platform permission support.
 - [x] Document the local-only settings and notification delivery limitation.
 - [ ] Add automated component and integration tests.
 - [ ] Add accessibility and keyboard-navigation checks.
@@ -108,7 +108,7 @@
 - **Discontinued:** Android live wallpapers — the app cannot reproduce the React/WebGL animated backgrounds with sufficient native parity.
 - [ ] Scaffold the native Kotlin/Compose application.
 - [ ] Integrate normalized providers and Android secure storage.
-- [ ] Implement settings and notification permissions.
+- [x] Implement notification settings and Android permission handling.
 - [ ] Add a setting to enable/disable Android dynamic system wallpaper colors where supported, with the KURO seed color as fallback.
 - [x] Implement lesson and timetable widgets.
 - [ ] Implement widget configuration format and preview.
