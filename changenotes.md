@@ -18,6 +18,7 @@ Icon: Pattern Waves
 - Moved the school selector page to a seperate page.
 
 # New features
+- Discontinued the Android live-wallpaper feature because KURO cannot reproduce the React/WebGL animated backgrounds on a native `WallpaperService` with sufficient parity.
 - Added experimental, read-only Somtoday grade pulling on web and Android; both return 404.
 - Homework displays on the top of the day it's date is set to.
 - Added React Bits wheel and dropdown animated-background selectors, one-second auto-apply, expandable settings, and a hide action that also disables the background.

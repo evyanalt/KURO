@@ -134,6 +134,7 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
     }
   }, [themeAppearance])
 
+
   const value = useMemo<PreferencesContextValue>(() => ({
     language,
     locale,
