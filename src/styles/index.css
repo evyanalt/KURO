@@ -295,6 +295,39 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .settings-reset-section { align-items: flex-start; }
 .settings-reset-action { display: grid; justify-items: start; gap: 7px; }
 .settings-reset-action p { margin: 0; font-size: 10px; }
+.info-personal-note { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: start; gap: 14px; margin-bottom: 14px; padding: 18px 20px; border: 1px solid color-mix(in srgb, var(--color-accent) 30%, var(--color-border)); border-radius: var(--radius-xl); background: var(--color-accent-soft); color: var(--color-accent-strong); }
+.info-personal-note-icon { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 16px; background: color-mix(in srgb, var(--color-surface) 72%, transparent); }
+.info-personal-note > div { display: grid; gap: 4px; }
+.info-personal-note > div > span { font-size: 9px; font-weight: 850; letter-spacing: .12em; }
+.info-personal-note h2 { margin: 0; color: var(--color-ink); font: 820 16px var(--font-display); }
+.info-personal-note p { max-width: 760px; margin: 3px 0 0; color: var(--color-ink-muted); font-size: 11px; line-height: 1.65; }
+.info-project-card { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 18px; min-height: 150px; margin-bottom: 14px; padding: 22px; border: 1px solid var(--color-border); border-radius: var(--radius-xl); background: var(--color-surface); box-shadow: var(--shadow-1); }
+.info-project-mark { display: grid; width: 64px; height: 64px; place-items: center; border-radius: 22px; background: var(--color-accent-soft); }
+.info-project-mark img { width: 42px; height: 42px; object-fit: contain; }
+:root[data-theme="dark"] .info-project-mark img { filter: invert(1); }
+.info-project-card > div:nth-child(2) { display: grid; gap: 4px; }
+.info-project-card > div:nth-child(2) > span { color: var(--color-accent); font-size: 9px; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
+.info-project-card h2 { margin: 0; font: 850 24px var(--font-display); letter-spacing: -.03em; }
+.info-project-card p { max-width: 620px; margin: 2px 0 0; color: var(--color-ink-muted); font-size: 11px; line-height: 1.55; }
+.info-alpha-badge { padding: 7px 10px; border-radius: var(--radius-pill); background: var(--color-accent-soft); color: var(--color-accent-strong); font-size: 9px; font-weight: 850; white-space: nowrap; }
+.info-build-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.info-build-card { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 82px; padding: 13px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
+.info-build-card > span { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 13px; background: var(--color-accent-soft); color: var(--color-accent-strong); font-size: 9px; font-weight: 850; }
+.info-build-card > div { display: grid; min-width: 0; gap: 4px; }
+.info-build-card small { color: var(--color-ink-muted); font-size: 9px; }
+.info-build-card strong { overflow: hidden; font-size: 11px; text-overflow: ellipsis; }
+.info-links { padding: 20px 22px 22px; border: 1px solid var(--color-border); border-radius: var(--radius-xl); background: var(--color-surface); }
+.info-links-heading { margin-bottom: 14px; }
+.info-links-heading span { color: var(--color-accent); font-size: 9px; font-weight: 850; letter-spacing: .12em; }
+.info-links-heading h2 { margin: 4px 0 0; font: 820 18px var(--font-display); }
+.info-link-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.info-link-grid a { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 78px; padding: 12px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface-soft); transition: border-color var(--motion), transform var(--motion), background var(--motion); }
+.info-link-grid a:hover { border-color: var(--color-accent); background: var(--color-accent-soft); transform: translateY(-1px); }
+.info-link-grid a > span { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 14px; background: var(--color-surface); color: var(--color-accent-strong); }
+.info-link-grid a > div { display: grid; min-width: 0; gap: 3px; }
+.info-link-grid a strong { font-size: 11px; }
+.info-link-grid a small { color: var(--color-ink-muted); font-size: 9px; line-height: 1.35; }
+.info-link-grid a > svg { color: var(--color-ink-muted); }
 .schoolwork-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 18px; }
 .schoolwork-summary-card { display: grid; min-height: 92px; align-content: center; gap: 3px; padding: 16px 18px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
 .schoolwork-summary-card > span { color: var(--color-ink-muted); font-size: 10px; font-weight: 750; }
@@ -727,6 +760,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .profile-optional-toggle { grid-column: 1 / -1; }
   .profile-section-heading { align-items: flex-start; }
   .profile-section-heading .profile-primary-action { flex: 0 0 auto; }
+  .info-build-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .info-link-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 480px) {
@@ -768,6 +803,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .profile-section-heading { flex-direction: column; }
   .profile-section-heading .profile-primary-action { width: 100%; }
   .profile-editor { padding: 13px; }
+  .info-personal-note { grid-template-columns: 42px minmax(0, 1fr); padding: 15px; }
+  .info-personal-note-icon { width: 42px; height: 42px; border-radius: 14px; }
+  .info-project-card { grid-template-columns: 54px minmax(0, 1fr); gap: 12px; padding: 17px; }
+  .info-project-mark { width: 54px; height: 54px; border-radius: 18px; }
+  .info-project-mark img { width: 36px; height: 36px; }
+  .info-alpha-badge { grid-column: 1 / -1; justify-self: start; }
+  .info-build-grid { grid-template-columns: 1fr; }
   .profile-editor-header { align-items: flex-start; flex-direction: column; }
   .profile-editor-header > div:last-child { width: 100%; }
   .profile-editor-header > div:last-child > button { flex: 1; }

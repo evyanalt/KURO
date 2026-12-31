@@ -40,11 +40,11 @@
 - [x] Add first load setup with things like school.
 - [ ] Add animations.
 - [ ] Remove all demo things.
-- [ ] Add info page, accessible via settings.
-  - [ ] Build info
-  - [ ] Link to github
-  - [ ] Link to discord (https://discord.gg/2BMdZQ75Nb)
-  - [ ] Link to reactbits for components and backgrounds (https://reactbits.dev/)
+- [x] Add info page, accessible via settings.
+  - [x] Build info
+  - [x] Link to github
+  - [x] Link to discord (https://discord.gg/2BMdZQ75Nb)
+  - [x] Link to reactbits for components and backgrounds (https://reactbits.dev/)
 
 ## Schedule Profiles
 

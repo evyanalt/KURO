@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Bell, Camera, Languages, LayoutGrid, Link2, Monitor, Moon, Palette, RotateCcw, Sun, UserRound, X } from 'lucide-react'
+import { Bell, Camera, Info, Languages, LayoutGrid, Link2, Monitor, Moon, Palette, RotateCcw, Sun, UserRound, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { usePreferences } from '../../providers/PreferencesProvider'
 import { defaultSeedColor } from '../../lib/theme'
@@ -214,6 +214,19 @@ export function SettingsPage() {
         </div>
       </header>
       <p className="page-subtitle">{t('settings.subtitle')}</p>
+
+      <section className="settings-section">
+        <div className="settings-section-heading">
+          <span><Info size={20} aria-hidden="true" /></span>
+          <div>
+            <h2>{t('settings.info')}</h2>
+            <p>{t('settings.infoHint')}</p>
+          </div>
+        </div>
+        <Link to="/settings/info" className="theme-builder-action">
+          {t('settings.openInfo')}
+        </Link>
+      </section>
 
       {isAndroidNative() && (
         <section className="settings-section widget-settings-link">
