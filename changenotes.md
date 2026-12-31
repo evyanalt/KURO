@@ -13,6 +13,7 @@ Icon: Pattern Waves
 ## Other
 - Made the provider selector cogwheel spin a full 360 so the rotation animation is seamless.
 - Fixed border radiusses in the settings.
+- Made the provider state actually display correctly on the settings page.
 
 # New features
 - Added experimental, read-only Somtoday grade pulling on web and Android; both the documented grade request and homework-style pagination fallback returned HTTP 404 on the connected test account.

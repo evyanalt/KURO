@@ -557,10 +557,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .somtoday-school-results > p { margin: 0; padding: 12px; color: var(--color-ink-muted); font-size: 10px; }
 .provider-status { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; gap: 8px 10px; min-width: min(460px, 100%); }
 .provider-status-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--color-warning); }
+.provider-status-dot-connected { background: var(--color-accent); }
+.provider-status-dot-unavailable { background: var(--color-danger); }
 .provider-status > div { display: grid; gap: 3px; }
 .provider-status > div strong { color: var(--color-ink); font-size: 10px; }
 .provider-status > div span { color: var(--color-ink-muted); font-size: 9px; line-height: 1.4; }
 .provider-status .provider-status-badge { grid-column: 2; justify-self: start; padding: 4px 8px; border-radius: var(--radius-pill); background: var(--color-warning-soft); color: var(--color-warning-ink); font-size: 8px; font-weight: 800; }
+.provider-status .provider-status-badge-connected { background: var(--color-accent-soft); color: var(--color-accent-strong); }
+.provider-status .provider-status-badge-unavailable { background: var(--color-danger-soft); color: var(--color-danger-ink); }
 .provider-status > a { grid-column: 3; grid-row: 1 / span 2; }
 .login-status-note { margin: 0 0 18px; padding: 12px 14px; border: 1px solid var(--color-border); border-radius: var(--radius-inner); background: var(--color-warning-soft); color: var(--color-warning-ink); font-size: 11px; line-height: 1.55; }
 .provider-card .provider-status-badge { grid-column: 2; justify-self: start; padding: 4px 8px; border-radius: var(--radius-pill); background: var(--color-warning-soft); color: var(--color-warning-ink); font-size: 8px; font-weight: 800; }

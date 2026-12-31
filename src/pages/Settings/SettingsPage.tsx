@@ -1,8 +1,13 @@
 import { useState, type ChangeEvent } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Bell, Camera, Languages, LayoutGrid, Link2, Monitor, Moon, Palette, RotateCcw, Sun, UserRound, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { usePreferences } from '../../providers/PreferencesProvider'
 import { defaultSeedColor } from '../../lib/theme'
+import { isAndroidNative, somtodayBridge } from '../../providers/capacitor/SomtodayBridge'
+import { zermeloBridge } from '../../providers/capacitor/ZermeloBridge'
+import { getSomtodayWebStatus } from '../../providers/somtoday/webProvider'
+import { getZermeloWebStatus } from '../../providers/zermelo/webProvider'
 import {
   readNotificationPreferences,
   readProfileImage,
@@ -13,10 +18,30 @@ import {
 } from '../../lib/uiPreferences'
 import { ScheduleProfilesPanel } from './ScheduleProfilesPanel'
 import { SomtodaySchoolSelector } from './SomtodaySchoolSelector'
-import { isAndroidNative } from '../../providers/capacitor/SomtodayBridge'
 
 export function SettingsPage() {
   const { language, seedColor, setLanguage, setSeedColor, setTheme, t, theme } = usePreferences()
+  const nativeAndroid = isAndroidNative()
+  const somtodayConnectionQuery = useQuery({
+    queryKey: ['somtoday-connection'],
+    queryFn: async () => {
+      const status = nativeAndroid ? await somtodayBridge.getStatus() : await getSomtodayWebStatus()
+      return { connected: status.connected, schoolName: status.schoolName }
+    },
+    retry: false,
+  })
+  const zermeloConnectionQuery = useQuery({
+    queryKey: ['zermelo-connection'],
+    queryFn: async () => {
+      const status = nativeAndroid ? await zermeloBridge.getStatus() : await getZermeloWebStatus()
+      return {
+        connected: status.connected,
+        displayName: status.displayName,
+        portal: status.portal,
+      }
+    },
+    retry: false,
+  })
   const [notificationState, setNotificationState] = useState(readNotificationPreferences)
   const notificationPreferences = notificationState.preferences
   const notificationError = notificationState.error
@@ -24,6 +49,47 @@ export function SettingsPage() {
   const profileImage = profileState.image
   const profileError = profileState.error
   const [profileNotice, setProfileNotice] = useState('')
+  const connectedProviders = [
+    somtodayConnectionQuery.data?.connected ? {
+      name: 'Somtoday',
+      detail: somtodayConnectionQuery.data.schoolName,
+    } : null,
+    zermeloConnectionQuery.data?.connected ? {
+      name: 'Zermelo',
+      detail: zermeloConnectionQuery.data.displayName || zermeloConnectionQuery.data.portal,
+    } : null,
+  ].filter((provider) => provider !== null)
+  const connectionChecking = somtodayConnectionQuery.isLoading || zermeloConnectionQuery.isLoading
+  const connectionErrors = [somtodayConnectionQuery, zermeloConnectionQuery]
+    .filter((query) => query.isError)
+    .map((query) => query.error instanceof Error ? query.error.message : t('settings.connectionStatusUnavailable'))
+  const providerName = connectedProviders.length > 1
+    ? t('settings.multipleConnectedProviders')
+    : connectedProviders[0]?.name ?? t('settings.demoProvider')
+  const connectedProviderDetails = connectedProviders.length > 1
+    ? connectedProviders.map((provider) => `${provider.name}: ${provider.detail || t('login.connected')}`).join(' · ')
+    : connectedProviders[0]?.detail || t('login.connected')
+  const providerDetail = connectedProviders.length > 0
+    ? connectedProviderDetails
+    : connectionChecking
+      ? t('login.checking')
+      : connectionErrors.length > 0
+        ? t('settings.connectionStatusUnavailable')
+        : t('settings.demoProviderDetail')
+  const connectionStatus = connectionChecking
+    ? t('login.checking')
+    : connectionErrors.length > 0 && connectedProviders.length === 0
+      ? t('settings.connectionStatusUnavailable')
+      : connectedProviders.length > 0
+        ? t('login.connected')
+        : t('settings.notConnected')
+  const connectionStatusClass = connectionChecking
+    ? 'checking'
+    : connectionErrors.length > 0 && connectedProviders.length === 0
+      ? 'unavailable'
+      : connectedProviders.length > 0
+        ? 'connected'
+        : 'disconnected'
 
   function updateNotificationPreferences(next: NotificationPreferences) {
     try {
@@ -151,11 +217,14 @@ export function SettingsPage() {
           </div>
         </div>
         <div className="provider-status">
-          <span className="provider-status-dot" />
-          <div><strong>{t('settings.demoProvider')}</strong><span>{t('settings.demoProviderDetail')}</span></div>
-          <span className="provider-status-badge">{t('settings.notConnected')}</span>
+          <span className={`provider-status-dot provider-status-dot-${connectionStatusClass}`} />
+          <div><strong>{providerName}</strong><span>{providerDetail}</span></div>
+          <span className={`provider-status-badge provider-status-badge-${connectionStatusClass}`}>{connectionStatus}</span>
           <Link to="/login" className="theme-builder-action">{t('settings.providerDetails')}</Link>
         </div>
+        {connectionErrors.length > 0 && (
+          <p className="settings-inline-error" role="alert">{connectionErrors.join(' ')}</p>
+        )}
         <SomtodaySchoolSelector />
       </section>
 
