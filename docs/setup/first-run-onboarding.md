@@ -50,7 +50,7 @@ Let users choose light, dark, or device-following system appearance; choose an a
 
 Appearance choices apply immediately and are saved through KURO's existing preference provider. Users can skip this step without losing their current appearance settings.
 
-New installs start with the Vesper seed color (`#FFC799`), system light/dark mode, and the Plasma background. Users can change these defaults during setup.
+New installs start with the Vesper seed color (`#FFC799`), system light/dark mode, and a randomly selected supported animated background. Users can change or disable the background during setup.
 
 ### 6. Connect an account
 
@@ -76,6 +76,6 @@ Show the KURO logo again, then softly float in the completion message, optional 
 | School | Onboarding and Settings use the same local school setting; the school directory also includes some Zermelo portal mappings. |
 | Notifications | Preferences are stored locally; permission is requested separately when enabling notifications. |
 | Appearance | Onboarding reuses KURO's light, dark, system, seed-color, and Android M3 preferences; Vesper is the default seed palette. |
-| Background | Plasma is the first-run default; onboarding lets users choose another supported effect or disable animation. |
+| Background | A supported animated effect is randomly selected as the first-run default; onboarding lets users choose another effect or disable animation. |
 
 Related details: [Settings](../settings.md), [Themes](../themes.md), and [Somtoday setup](SOMTODAY_SETUP.md).

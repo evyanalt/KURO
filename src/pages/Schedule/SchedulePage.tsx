@@ -11,7 +11,6 @@ import {
   Circle,
   List,
   RefreshCw,
-  Sparkles,
   UserRound,
 } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -239,7 +238,6 @@ export function SchedulePage() {
     <section className={`schedule-page${view === 'week' ? ' schedule-page-week' : ''}`}>
       <header className="page-header">
         <div>
-          <span className="page-kicker">{t('schedule.eyebrow')}</span>
           <h1>{t('schedule.title')}</h1>
         </div>
         <Link className="account-button" to="/login" aria-label={t('schedule.account')}>
@@ -305,18 +303,6 @@ export function SchedulePage() {
           {t('schedule.loadErrorDetail')}
         </p>
       )}
-
-      <section className="day-summary-card" aria-label={t('schedule.summaryToday')}>
-        <div className="summary-icon"><Sparkles size={21} aria-hidden="true" /></div>
-        <div className="summary-copy">
-          <span>{isToday ? t('schedule.today') : new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(selected)}</span>
-          <strong>{isLoading ? '—' : `${lessons.length} ${lessonLabel}`}</strong>
-        </div>
-        <div className="summary-date">
-          <strong>{new Intl.DateTimeFormat(locale, { day: 'numeric' }).format(selected)}</strong>
-          <span>{new Intl.DateTimeFormat(locale, { month: 'short' }).format(selected)}</span>
-        </div>
-      </section>
 
       {view === 'day' && data && (
         <div className={`schedule-refresh-status${isError || isCached ? ' schedule-refresh-status-stale' : ''}`} role="status">
@@ -522,7 +508,6 @@ export function SchedulePage() {
             </div>
           ) : lessons.length === 0 ? (
             <div className="empty-state empty-state-calm">
-              <Sparkles size={24} aria-hidden="true" />
               <h3>{t('schedule.emptyTitle')}</h3>
               <p>{t('schedule.emptyDetail')}</p>
             </div>

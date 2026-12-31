@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { defaultSeedColor, getSeedThemeColors } from './theme'
 import {
   createKuroThemeCss,
+  animatedBackgroundEffectIds,
   defaultAnimatedBackground,
   defaultAppAnimatedBackground,
   parseAnimatedBackground,
@@ -80,12 +81,17 @@ describe('KURO theme builder format', () => {
       .toEqual(defaultAnimatedBackground())
   })
 
-  it('uses the Vesper palette seed and Plasma as the first-run app defaults', () => {
+  it('uses the Vesper palette seed and a random supported background by default', () => {
     expect(defaultSeedColor).toBe('#ffc799')
+    const random = vi.spyOn(Math, 'random')
+      .mockReturnValueOnce(0)
+      .mockReturnValueOnce(0.999)
     expect(defaultAppAnimatedBackground()).toMatchObject({
       enabled: true,
-      effect: 'plasma',
+      effect: animatedBackgroundEffectIds[0],
     })
+    expect(defaultAppAnimatedBackground().effect).toBe(animatedBackgroundEffectIds.at(-1))
+    random.mockRestore()
   })
 
   it('round-trips each supported React Bits effect', () => {

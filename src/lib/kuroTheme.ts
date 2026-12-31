@@ -101,7 +101,9 @@ export function defaultAppAnimatedBackground(): AnimatedBackgroundConfig {
   return {
     ...defaultAnimatedBackground(),
     enabled: true,
-    effect: 'plasma',
+    effect: animatedBackgroundEffectIds[
+      Math.floor(Math.random() * animatedBackgroundEffectIds.length)
+    ],
   }
 }
 
