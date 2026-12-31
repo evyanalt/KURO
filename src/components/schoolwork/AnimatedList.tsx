@@ -16,6 +16,7 @@ interface AnimatedListProps<T extends AnimatedListItem> {
   className?: string
   itemClassName?: string
   style?: CSSProperties
+  ariaLabel?: string
   maxHeight?: number | string
   stagger?: number
 }
@@ -27,6 +28,7 @@ export function AnimatedList<T extends AnimatedListItem>({
   className = '',
   itemClassName = '',
   style,
+  ariaLabel,
   maxHeight = 440,
   stagger = 0.05,
 }: AnimatedListProps<T>) {
@@ -76,6 +78,7 @@ export function AnimatedList<T extends AnimatedListItem>({
         className="animated-list__viewport"
         role="listbox"
         tabIndex={0}
+        aria-label={ariaLabel}
         aria-activedescendant={selected >= 0 ? `${listId}-${items[selected]?.id}` : undefined}
         style={{ maxHeight }}
         onKeyDown={onKeyDown}

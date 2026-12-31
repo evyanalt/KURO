@@ -17,7 +17,6 @@ import {
   type NotificationPreferences,
 } from '../../lib/uiPreferences'
 import { ScheduleProfilesPanel } from './ScheduleProfilesPanel'
-import { SomtodaySchoolSelector } from './SomtodaySchoolSelector'
 
 export function SettingsPage() {
   const { language, seedColor, setLanguage, setSeedColor, setTheme, t, theme } = usePreferences()
@@ -225,7 +224,9 @@ export function SettingsPage() {
         {connectionErrors.length > 0 && (
           <p className="settings-inline-error" role="alert">{connectionErrors.join(' ')}</p>
         )}
-        <SomtodaySchoolSelector />
+        <div className="theme-builder-actions">
+          <Link to="/settings/school" className="theme-builder-action">{t('settings.manageSomtodaySchool')}</Link>
+        </div>
       </section>
 
       <section className="settings-section settings-notifications-section">

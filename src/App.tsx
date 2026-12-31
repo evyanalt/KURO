@@ -4,6 +4,7 @@ import { AppLayout } from './components/layout/AppLayout'
 import { LoginPage } from './pages/Login/LoginPage'
 import { SchedulePage } from './pages/Schedule/SchedulePage'
 import { SettingsPage } from './pages/Settings/SettingsPage'
+import { SomtodaySchoolPage } from './pages/Settings/SomtodaySchoolPage'
 import { ThemesPage } from './pages/Themes/ThemesPage'
 import { ThemeBackgroundsPage } from './pages/Themes/ThemeBackgroundsPage'
 import { ThemeDetailsPage } from './pages/Themes/ThemeDetailsPage'
@@ -28,6 +29,7 @@ export default function App() {
         <Route path="homework" element={<HomeworkPage />} />
         <Route path="grades" element={<GradesPage />} />
         <Route path="settings" element={<SettingsPage />} />
+        <Route path="settings/school" element={<SomtodaySchoolPage />} />
         <Route path="widgets" element={<Suspense fallback={null}><WidgetGalleryPage /></Suspense>} />
         <Route path="widgets/edit/:type" element={<Suspense fallback={null}><WidgetBuilderPage /></Suspense>} />
         <Route path="widgets/edit/:type/:widgetId" element={<Suspense fallback={null}><WidgetBuilderPage /></Suspense>} />
