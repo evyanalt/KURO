@@ -15,3 +15,7 @@ Android uses local notifications, which can be delivered while KURO is closed. A
 ## Profile picture
 
 The selected PNG, JPEG, or WebP image is resized to at most 512 pixels on its longest side, converted to JPEG, and saved in browser `localStorage` as `kuro.profileImage`. The original upload is limited to 8 MB and the stored image is size-bounded. This image is local to this browser profile and device; it is not uploaded or synchronized. Users can replace or remove it in Settings.
+
+## Android system colors
+
+On Android, Settings offers **Use dynamic system colors**. When enabled on Android 12 or later, KURO requests the device's Material 3 light and dark color schemes and applies the one matching KURO's current light/dark appearance. The preference is stored locally as `kuro.systemColors`. If system colors are unsupported or cannot be read, KURO uses the saved KURO seed color instead. The option does not change the appearance setting (light, dark, or system), and system colors refresh when KURO returns to the foreground.

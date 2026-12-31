@@ -78,6 +78,10 @@ export function NativeRuntime() {
       }
     }
 
+    const refreshNativeTheme = () => {
+      window.dispatchEvent(new Event('kuro-native-theme-refresh'))
+    }
+
     async function consumeWidgetRoute() {
       try {
         const { route } = await somtodayBridge.consumeWidgetRoute()
@@ -91,7 +95,10 @@ export function NativeRuntime() {
     }
 
     const appStateListener = App.addListener('appStateChange', ({ isActive }) => {
-      if (isActive) void synchronize()
+      if (isActive) {
+        refreshNativeTheme()
+        void synchronize()
+      }
     })
     const dataListener = somtodayBridge.addListener('dataUpdated', () => {
       void Promise.all([
@@ -181,6 +188,7 @@ export function NativeRuntime() {
     window.addEventListener('kuro-widget-open', widgetOpenListener)
     document.addEventListener('click', externalLinkListener)
     void consumeWidgetRoute()
+    refreshNativeTheme()
     void synchronize()
 
     return () => {

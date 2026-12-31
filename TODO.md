@@ -109,7 +109,7 @@
 - [ ] Scaffold the native Kotlin/Compose application.
 - [ ] Integrate normalized providers and Android secure storage.
 - [x] Implement notification settings and Android permission handling.
-- [ ] Add a setting to enable/disable Android dynamic system wallpaper colors where supported, with the KURO seed color as fallback.
+- [x] Add a setting to enable/disable Android dynamic system wallpaper colors where supported, with the KURO seed color as fallback.
 - [x] Implement lesson and timetable widgets.
 - [ ] Implement widget configuration format and preview.
 - [x] Document Android refresh throttling.

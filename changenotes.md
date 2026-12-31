@@ -27,6 +27,7 @@ Icon: Pattern Waves
 - Homework displays on the top of the day it's date is set to.
 - Added React Bits wheel and dropdown animated-background selectors, one-second auto-apply, expandable settings, and a hide action that also disables the background.
 - Per-release app icon with all verions listed in media/brand/logo-fx/versioncodes.md
+- Added the option to use the system's material you 3 theme.
 
 # Links
 [This release on Github]() | [Download this release's apk]() | [Cloudflare website](https://kuro-24h.pages.dev/) (Only demo.)

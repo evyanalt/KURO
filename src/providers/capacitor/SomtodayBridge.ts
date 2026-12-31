@@ -18,6 +18,15 @@ export interface NativeConnectionStatus {
   providerId: 'somtoday'
 }
 
+export type NativeSystemColorPalettes = Record<'light' | 'dark', Record<string, string>>
+
+interface SystemThemeBridgePlugin {
+  getColorSchemes(): Promise<{
+    available: boolean
+    palettes?: NativeSystemColorPalettes
+  }>
+}
+
 interface SomtodayBridgePlugin {
   setActiveProvider(options: { providerId: ScheduleSource }): Promise<{ providerId: ScheduleSource }>
   consumeWidgetRoute(): Promise<{ route?: string | null }>
@@ -50,6 +59,7 @@ interface SomtodayBridgePlugin {
 }
 
 export const somtodayBridge = registerPlugin<SomtodayBridgePlugin>('SomtodayBridge')
+export const systemThemeBridge = registerPlugin<SystemThemeBridgePlugin>('SystemTheme')
 
 export function isAndroidNative(): boolean {
   return Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android'

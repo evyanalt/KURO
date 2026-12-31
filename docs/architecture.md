@@ -175,7 +175,7 @@ Android and Wear OS use their native storage and synchronization mechanisms.
 
 `src/styles/index.css` defines semantic CSS roles for surface, container, primary, text, outline, error, and warning colors. Components must use these roles instead of hardcoded presentation colors.
 
-The web implementation supports persisted light/dark/system appearance and a saved accent seed color. Material Color Utilities generates a Material 3 light/dark scheme from that seed; semantic primary, secondary, tertiary, error, surface, outline, and container roles drive the application styling. Android wallpaper-derived dynamic colors are planned as a separate mobile setting, with the saved KURO seed color as a fallback.
+The web implementation supports persisted light/dark/system appearance and a saved accent seed color. Material Color Utilities generates a Material 3 light/dark scheme from that seed; semantic primary, secondary, tertiary, error, surface, outline, and container roles drive the application styling. On Android, a separate local setting can instead request the OS-provided Material 3 light/dark dynamic color schemes (Android 12+), with the saved KURO seed color as a fallback.
 
 Somtoday theme assets are separate from KURO application themes:
 

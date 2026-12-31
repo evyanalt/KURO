@@ -3,12 +3,14 @@ package com.evyan.kuro
 import android.content.Intent
 import android.os.Bundle
 import com.evyan.kuro.nativebridge.SomtodayBridgePlugin
+import com.evyan.kuro.nativebridge.SystemThemePlugin
 import com.evyan.kuro.nativebridge.ZermeloBridgePlugin
 import com.getcapacitor.BridgeActivity
 
 class MainActivity : BridgeActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         registerPlugin(SomtodayBridgePlugin::class.java)
+        registerPlugin(SystemThemePlugin::class.java)
         registerPlugin(ZermeloBridgePlugin::class.java)
         super.onCreate(savedInstanceState)
     }

@@ -58,6 +58,8 @@ dependencies {
     implementation(project(":core"))
     implementation(project(":somtoday"))
     implementation(project(":capacitor-android"))
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.appauth)
     implementation(libs.kotlinx.coroutines.android)

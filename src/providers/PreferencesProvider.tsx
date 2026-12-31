@@ -16,6 +16,7 @@ import {
   type KuroThemeAppearance,
   type KuroThemeDocument,
 } from '../lib/kuroTheme'
+import { isAndroidNative, systemThemeBridge, type NativeSystemColorPalettes } from './capacitor/SomtodayBridge'
 
 export type { ThemeMode } from '../lib/theme'
 
@@ -25,12 +26,16 @@ interface PreferencesContextValue {
   theme: ThemeMode
   resolvedTheme: ResolvedTheme
   seedColor: string
+  systemColors: boolean
+  systemColorsAvailable: boolean | null
+  systemColorsError: string | null
   paletteColors: { primary: string; secondary: string; tertiary: string }
   animatedBackground: AnimatedBackgroundConfig
   themeAppearanceError: string | null
   setLanguage: (language: Language) => void
   setTheme: (theme: ThemeMode) => void
   setSeedColor: (seedColor: string) => void
+  setSystemColors: (enabled: boolean) => void
   setAnimatedBackground: (value: AnimatedBackgroundConfig) => void
   applyKuroTheme: (theme: KuroThemeDocument) => void
   t: (key: TranslationKey, values?: Record<string, string | number>) => string
@@ -53,6 +58,10 @@ function storedSeedColor() {
   return stored && /^#[\da-f]{6}$/i.test(stored) ? stored.toLowerCase() : defaultSeedColor
 }
 
+function storedSystemColors() {
+  return localStorage.getItem('kuro.systemColors') === 'true'
+}
+
 function storedThemeAppearance(): { appearance: KuroThemeAppearance | null; error: string | null } {
   const stored = localStorage.getItem('kuro.themeAppearance')
   if (!stored) return { appearance: null, error: null }
@@ -73,11 +82,24 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
     () => resolveTheme(theme, window.matchMedia('(prefers-color-scheme: dark)').matches),
   )
   const [seedColor, setSeedColor] = useState(storedSeedColor)
+  const [systemColors, setSystemColors] = useState(storedSystemColors)
+  const [systemColorPalettes, setSystemColorPalettes] = useState<NativeSystemColorPalettes | null>(null)
+  const [systemColorsAvailable, setSystemColorsAvailable] = useState<boolean | null>(null)
+  const [systemColorsError, setSystemColorsError] = useState<string | null>(null)
   const [appearanceState, setAppearanceState] = useState(storedThemeAppearance)
   const themeAppearance = appearanceState.appearance
   const animatedBackground = themeAppearance?.animatedBackground ?? defaultBackgroundSettings
   const locale = language === 'nl' ? 'nl-NL' : 'en-GB'
   const paletteColors = useMemo(() => {
+    if (systemColors) {
+      const palette = systemColorPalettes?.[resolvedTheme]
+      const colors = palette ?? getSeedThemeColors(seedColor, resolvedTheme)
+      return {
+        primary: colors.primary,
+        secondary: colors.secondary,
+        tertiary: colors.tertiary,
+      }
+    }
     const colors = {
       ...getSeedThemeColors(seedColor, resolvedTheme),
       ...themeAppearance?.palettes[resolvedTheme],
@@ -87,7 +109,7 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
       secondary: colors.secondary,
       tertiary: colors.tertiary,
     }
-  }, [resolvedTheme, seedColor, themeAppearance])
+  }, [resolvedTheme, seedColor, systemColorPalettes, systemColors, themeAppearance])
 
   useEffect(() => {
     document.documentElement.lang = language
@@ -98,6 +120,7 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
   useEffect(() => {
     localStorage.setItem('kuro.theme', theme)
     localStorage.setItem('kuro.seedColor', seedColor)
+    localStorage.setItem('kuro.systemColors', String(systemColors))
 
     const colorScheme = window.matchMedia('(prefers-color-scheme: dark)')
     const applyTheme = () => {
@@ -105,10 +128,12 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
       setResolvedTheme(resolvedTheme)
       const root = document.documentElement
       root.dataset.theme = resolvedTheme
-      const colors = {
-        ...getSeedThemeColors(seedColor, resolvedTheme),
-        ...themeAppearance?.palettes[resolvedTheme],
-      }
+      const colors = systemColors
+        ? systemColorPalettes?.[resolvedTheme] ?? getSeedThemeColors(seedColor, resolvedTheme)
+        : {
+            ...getSeedThemeColors(seedColor, resolvedTheme),
+            ...themeAppearance?.palettes[resolvedTheme],
+          }
       Object.entries(colors).forEach(([role, color]) => {
         root.style.setProperty(`--md-sys-color-${role}`, color)
       })
@@ -124,7 +149,38 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
     if (theme !== 'system') return
     colorScheme.addEventListener('change', applyTheme)
     return () => colorScheme.removeEventListener('change', applyTheme)
-  }, [seedColor, theme, themeAppearance])
+  }, [seedColor, systemColorPalettes, systemColors, theme, themeAppearance])
+
+  useEffect(() => {
+    if (!systemColors || !isAndroidNative()) {
+      setSystemColorPalettes(null)
+      setSystemColorsAvailable(null)
+      setSystemColorsError(null)
+      return
+    }
+    let active = true
+    const loadSystemColors = async () => {
+      try {
+        const result = await systemThemeBridge.getColorSchemes()
+        if (!active) return
+        setSystemColorsAvailable(result.available)
+        setSystemColorPalettes(result.available ? result.palettes ?? null : null)
+        setSystemColorsError(null)
+      } catch (error) {
+        if (!active) return
+        setSystemColorsAvailable(false)
+        setSystemColorPalettes(null)
+        setSystemColorsError(error instanceof Error ? error.message : 'System colors could not be loaded.')
+      }
+    }
+    const refresh = () => void loadSystemColors()
+    window.addEventListener('kuro-native-theme-refresh', refresh)
+    refresh()
+    return () => {
+      active = false
+      window.removeEventListener('kuro-native-theme-refresh', refresh)
+    }
+  }, [systemColors])
 
   useEffect(() => {
     if (themeAppearance) {
@@ -141,6 +197,9 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
     theme,
     resolvedTheme,
     seedColor,
+    systemColors,
+    systemColorsAvailable,
+    systemColorsError,
     paletteColors,
     animatedBackground,
     themeAppearanceError: appearanceState.error,
@@ -164,6 +223,7 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
         }))
       }
     },
+    setSystemColors,
     setAnimatedBackground: (value: AnimatedBackgroundConfig) => {
       const parsed = parseAnimatedBackground(value)
       setAppearanceState((current) => {
@@ -199,7 +259,7 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
         String(values?.[name] ?? match),
       )
     },
-  }), [appearanceState.error, animatedBackground, language, locale, paletteColors, resolvedTheme, seedColor, theme])
+  }), [appearanceState.error, animatedBackground, language, locale, paletteColors, resolvedTheme, seedColor, systemColors, systemColorsAvailable, systemColorsError, theme])
 
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>
 }

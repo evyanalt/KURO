@@ -20,7 +20,19 @@ import { ScheduleProfilesPanel } from './ScheduleProfilesPanel'
 import { useNotifications } from '../../providers/NotificationProvider'
 
 export function SettingsPage() {
-  const { language, seedColor, setLanguage, setSeedColor, setTheme, t, theme } = usePreferences()
+  const {
+    language,
+    seedColor,
+    setLanguage,
+    setSeedColor,
+    setSystemColors,
+    setTheme,
+    systemColors,
+    systemColorsAvailable,
+    systemColorsError,
+    t,
+    theme,
+  } = usePreferences()
   const notificationDelivery = useNotifications()
   const nativeAndroid = isAndroidNative()
   const somtodayConnectionQuery = useQuery({
@@ -369,6 +381,23 @@ export function SettingsPage() {
             {t('settings.system')}
           </button>
         </div>
+        {nativeAndroid && (
+          <div className="system-colors-control">
+            <NotificationToggle
+              checked={systemColors}
+              label={t('settings.systemColors')}
+              onChange={setSystemColors}
+            />
+            <p className="settings-capability-note">{t('settings.systemColorsHint')}</p>
+            {systemColors && systemColorsAvailable === false && (
+              <p className={systemColorsError ? 'settings-inline-error' : 'settings-capability-note'} role={systemColorsError ? 'alert' : 'status'}>
+                {systemColorsError
+                  ? t('settings.systemColorsError')
+                  : t('settings.systemColorsUnavailable')}
+              </p>
+            )}
+          </div>
+        )}
       </section>
 
       <section className="settings-section">
