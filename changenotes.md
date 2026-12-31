@@ -4,7 +4,7 @@ Version code: 6
 Version name: v0.1.0-alpha.5
 Build date: x
 Icon: Pattern Waves
-
+## It's reccomended to delete/reset the old version of the app before installing this one!
 # Changes
 ## Themes
 - Added standalone Somtoday Mod CSS import to the theme builder.
@@ -15,7 +15,7 @@ Icon: Pattern Waves
 - Set the default appearance to the Vesper seed palette with the Plasma background.
 - Added a settings reset action for local preferences while preserving connected accounts and timetable data.
 ## Homework
-- Made homework display in a scrollable list instead of one huge list. (reactbits: Animated List)
+- Made homework display in a scrollable list instead of one huge list.
 - Fixed homework icons.
 - Made homework for the next day display expanded as it's own section.
 - Added html tag support for homework.
@@ -33,6 +33,16 @@ Icon: Pattern Waves
 - Added React Bits wheel and dropdown animated-background selectors, one-second auto-apply, expandable settings, and a hide action that also disables the background.
 - Per-release app icon with all verions listed in media/brand/logo-fx/versioncodes.md
 - Added the option to use the system's material you 3 theme.
+
+# Testing focuses
+- Test the standalone Somtoday Mod CSS import and verify feedback for both KURO and Somtoday Mod formats.
+- Complete first-run setup, including school/provider selection, notifications, appearance, inline account connection, and the finished screen.
+- Verify the settings reset preserves connected accounts and timetable data, and that provider/school state and border styling are correct.
+- Check scrollable homework, expanded next-day homework, HTML formatting, dates, icons, and top-of-day placement.
+- Test lesson, break, daily, and timetable-change notifications, including Android scheduling and permission prompts.
+- Try the experimental Somtoday grade pulling on web and Android and confirm the read-only behavior and 404 response handling.
+- Test animated wheel/dropdown backgrounds, auto-apply, expandable settings, and hiding a background without issues.
+- Verify Material You 3 appearance, Vesper/Plasma defaults, provider animation, and the app icon.
 
 # Links
 [This release on Github]() | [Download this release's apk]() | [Cloudflare website](https://kuro-24h.pages.dev/) (Only demo.)
