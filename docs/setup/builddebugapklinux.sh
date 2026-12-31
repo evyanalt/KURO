@@ -1,7 +1,8 @@
-echo "[build] settings up script colors"
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 RESET='\033[0m'
+START_TIME=$(date +%s)
+trap 'ELAPSED=$(( $(date +%s) - START_TIME )); echo -e "\033[34m[build]\033[0m Total execution time: ${ELAPSED}s"' EXIT
 BLUE='\033[0;34m'
 echo -e "\033[34m[build]\033[0m Starting android debug build process"
 cd /home/evyans/Documents/KURO/android

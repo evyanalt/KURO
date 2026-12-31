@@ -1,4 +1,5 @@
 import type { HomeworkSnapshot } from '../models/homework'
+import type { GradeSnapshot } from '../models/schoolwork'
 import type {
   ScheduleDay,
   ScheduleWarning,
@@ -242,6 +243,73 @@ export class TimetableRepository {
       warnings: [],
       partial: false,
       source: 'none',
+    }
+  }
+
+  async getGrades(): Promise<RepositoryResult<GradeSnapshot>> {
+    const cached = this.cache.readGrades(this.provider.id, this.accountId)
+    if (cached && this.isGradesFresh(cached)) return this.gradesCacheResult(cached, 'fresh')
+    return this.refreshGrades()
+  }
+
+  async refreshGrades(): Promise<RepositoryResult<GradeSnapshot>> {
+    if (!this.provider.getGrades) {
+      return {
+        freshness: 'unavailable',
+        error: {
+          code: 'UNAVAILABLE',
+          message: 'This provider does not expose grades.',
+        },
+        warnings: [],
+        partial: false,
+        source: 'none',
+      }
+    }
+    const result = await this.provider.getGrades()
+    if (result.ok) {
+      this.cache.writeGrades(result.data)
+      const freshness: TimetableFreshness = this.isGradesFresh(result.data) ? 'fresh' : 'stale'
+      return {
+        data: result.data,
+        freshness,
+        lastSuccessfulUpdate: result.data.fetchedAt,
+        warnings: result.data.warnings,
+        partial: result.data.completeness === 'partial',
+        source: freshness === 'stale' ? 'cache' : 'network',
+      }
+    }
+    const cached = this.cache.readGrades(this.provider.id, this.accountId)
+    if (cached) {
+      return {
+        ...this.gradesCacheResult(cached, 'stale'),
+        error: result.error,
+      }
+    }
+    return {
+      freshness: 'unavailable',
+      error: result.error,
+      warnings: [],
+      partial: false,
+      source: 'none',
+    }
+  }
+
+  private isGradesFresh(snapshot: GradeSnapshot): boolean {
+    const fetchedAt = Date.parse(snapshot.fetchedAt)
+    return Number.isFinite(fetchedAt) && Date.now() - fetchedAt < 5 * 60 * 1000
+  }
+
+  private gradesCacheResult(
+    snapshot: GradeSnapshot,
+    freshness: TimetableFreshness,
+  ): RepositoryResult<GradeSnapshot> {
+    return {
+      data: snapshot,
+      freshness,
+      lastSuccessfulUpdate: snapshot.fetchedAt,
+      warnings: snapshot.warnings,
+      partial: snapshot.completeness === 'partial',
+      source: 'cache',
     }
   }
 

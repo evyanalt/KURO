@@ -42,4 +42,7 @@ interface ScheduleProvider {
         startDate: LocalDate,
         endDate: LocalDate,
     ): ProviderResult<HomeworkSnapshot>
+
+    suspend fun fetchGrades(): ProviderResult<GradeSnapshot> =
+        ProviderResult.Failure(ProviderError.Unavailable("This provider does not expose grades."))
 }

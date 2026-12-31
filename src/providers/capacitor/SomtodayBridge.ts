@@ -1,6 +1,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core'
 import type { PluginListenerHandle } from '@capacitor/core'
 import type { HomeworkSnapshot } from '../../models/homework'
+import type { GradeSnapshot } from '../../models/schoolwork'
 import type { ScheduleSource, TimetableSnapshot } from '../../models/schedule'
 import type { WidgetConfiguration, WidgetType } from '../../lib/widgetConfiguration'
 
@@ -35,6 +36,7 @@ interface SomtodayBridgePlugin {
   startConnect(options: { tenantUuid: string; schoolName?: string }): Promise<{ started: boolean }>
   getTimetableRange(options: { startDate: string; endDate: string }): Promise<NativeResource<TimetableSnapshot>>
   getHomeworkRange(options: { startDate: string; endDate: string }): Promise<NativeResource<HomeworkSnapshot>>
+  getGrades(): Promise<NativeResource<GradeSnapshot>>
   refresh(options: { startDate: string; endDate: string }): Promise<{
     timetable: NativeResource<TimetableSnapshot>
     homework: NativeResource<HomeworkSnapshot>

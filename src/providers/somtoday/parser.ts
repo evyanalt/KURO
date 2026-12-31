@@ -1,4 +1,5 @@
 import type { HomeworkAssignment } from '../../models/homework'
+import type { GradeRecord } from '../../models/schoolwork'
 import type { Lesson, ScheduleDay, ScheduleWarning } from '../../models/schedule'
 
 type JsonObject = Record<string, unknown>
@@ -47,6 +48,12 @@ function text(value: unknown): string | undefined {
 
 function number(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) ? value : undefined
+}
+
+function gradeNumber(value: unknown): number | undefined {
+  if (typeof value !== 'string' && typeof value !== 'number') return undefined
+  const parsed = typeof value === 'number' ? value : Number(value.replace(',', '.'))
+  return Number.isFinite(parsed) ? parsed : undefined
 }
 
 function nestedObject(record: JsonObject | undefined, ...keys: string[]): JsonObject | undefined {
@@ -277,6 +284,52 @@ export function parseSomtodayHomework(
   }
   return [...assignments.values()].sort((left, right) =>
     (left.dueAt ?? left.dueDate ?? '').localeCompare(right.dueAt ?? right.dueDate ?? ''),
+  )
+}
+
+export function parseSomtodayGrades(
+  items: unknown[],
+  accountId: string,
+): GradeRecord[] {
+  const grades = new Map<string, GradeRecord>()
+  for (const value of items) {
+    const item = object(value)
+    if (!item || item.teltNietmee === true || item.toetsNietGemaakt === true) continue
+    const type = text(item.type) ?? ''
+    if (/gemiddelde|berekendrapportcijfer/i.test(type)) continue
+    const score = gradeNumber(item.geldendResultaat ?? item.resultaat)
+    if (score === undefined || score < 0 || score > 10) continue
+    const subjectObject = object(item.vak)
+      ?? nestedObject(item, 'additionalObjects', 'vak')
+    const subject = text(subjectObject?.naam) ?? text(subjectObject?.afkorting)
+    if (!subject) continue
+    const enteredAt = parseDateTime(item.datumInvoer)
+    if (!enteredAt) continue
+    const providerId = itemId(item)
+    if (!providerId) continue
+    const title = text(item.toetssoortnaam)
+      ?? text(nestedObject(item, 'additionalObjects', 'resultaatkolom')?.naam)
+      ?? text(item.omschrijving)
+      ?? (type || 'Resultaat')
+    const providerWeight = gradeNumber(item.gewicht) ?? gradeNumber(item.weging)
+    const weight = providerWeight !== undefined && providerWeight > 0 && providerWeight <= 100
+      ? providerWeight
+      : 1
+    const grade: GradeRecord = {
+      id: `somtoday:${accountId}:${providerId}`,
+      subject,
+      title,
+      score,
+      maxScore: 10,
+      weight,
+      date: enteredAt.date,
+      source: 'somtoday',
+      providerId,
+    }
+    grades.set(grade.id, grade)
+  }
+  return [...grades.values()].sort((first, second) =>
+    second.date.localeCompare(first.date) || first.subject.localeCompare(second.subject),
   )
 }
 

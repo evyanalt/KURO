@@ -192,6 +192,33 @@ data class HomeworkSnapshot(
 )
 
 @Serializable
+data class GradeRecord(
+    val id: String,
+    val subject: String,
+    val title: String,
+    val score: Double,
+    val maxScore: Double,
+    val weight: Double,
+    @Serializable(with = LocalDateIsoSerializer::class)
+    val date: LocalDate,
+    val source: ProviderId,
+    val providerId: String? = null,
+)
+
+@Serializable
+data class GradeSnapshot(
+    val modelSchemaVersion: Int = 1,
+    val snapshotId: String,
+    val providerId: ProviderId,
+    val accountId: String,
+    @Serializable(with = InstantIsoSerializer::class)
+    val fetchedAt: Instant,
+    val completeness: String,
+    val warnings: List<ScheduleWarning>,
+    val grades: List<GradeRecord>,
+)
+
+@Serializable
 data class CacheMetadata(
     val freshness: String,
     @Serializable(with = InstantIsoSerializer::class)

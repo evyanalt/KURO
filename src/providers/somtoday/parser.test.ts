@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  parseSomtodayGrades,
   parseSomtodayHomework,
   parseSomtodayLesson,
   parseSomtodayTimetable,
@@ -122,5 +123,46 @@ describe('Somtoday response parser', () => {
       title: 'Read chapter 5',
       description: 'Read chapter 5\nBring a copy & notes.',
     })
+  })
+
+  it('maps individual numeric results and excludes average/non-counting records', () => {
+    const grades = parseSomtodayGrades([
+      {
+        links: [{ id: 101 }],
+        resultaat: '6,8',
+        geldendResultaat: '7.1',
+        datumInvoer: '2026-12-19T13:41:11.805+01:00',
+        type: 'Toetskolom',
+        teltNietmee: false,
+        vak: { naam: 'Wiskunde' },
+      },
+      {
+        links: [{ id: 102 }],
+        resultaat: '8.0',
+        datumInvoer: '2026-12-19T13:41:11.805+01:00',
+        type: 'ToetssoortGemiddeldeKolom',
+        vak: { naam: 'Wiskunde' },
+      },
+      {
+        links: [{ id: 103 }],
+        resultaat: '9.0',
+        datumInvoer: '2026-12-19T13:41:11.805+01:00',
+        type: 'Toetskolom',
+        teltNietmee: true,
+        vak: { naam: 'Wiskunde' },
+      },
+    ], 'account-1')
+
+    expect(grades).toEqual([{
+      id: 'somtoday:account-1:101',
+      subject: 'Wiskunde',
+      title: 'Toetskolom',
+      score: 7.1,
+      maxScore: 10,
+      weight: 1,
+      date: '2026-12-19',
+      source: 'somtoday',
+      providerId: '101',
+    }])
   })
 })

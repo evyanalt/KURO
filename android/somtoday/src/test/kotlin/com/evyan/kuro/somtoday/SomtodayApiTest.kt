@@ -76,6 +76,153 @@ class SomtodayApiTest {
     }
 
     @Test
+    fun gradesUseRangePaginationAndOmitPrecomputedAverages() = runBlocking {
+        var gradePage = 0
+        val transport = SomtodayTransport { request ->
+            when {
+                request.url.contains("/leerlingen") -> HttpResponse(
+                    200,
+                    mapOf("Content-Range" to "items 0-0/1"),
+                    """{"items":[{"links":[{"id":42}]}]}""",
+                )
+                request.url.contains("/resultaten/huidigVoorLeerling/42") -> {
+                    gradePage++
+                    assertEquals(
+                        if (gradePage == 1) "items=0-1" else "items=2-3",
+                        request.headers["Range"],
+                    )
+                    assertTrue(!request.url.contains("items="))
+                    HttpResponse(
+                        200,
+                        mapOf(
+                            "Content-Range" to if (gradePage == 1) "items 0-1/3" else "items 2-2/3",
+                        ),
+                        if (gradePage == 1) {
+                            """{"items":[{"links":[{"id":101}],"resultaat":"6,8","geldendResultaat":"7.1","datumInvoer":"2026-12-19T13:41:11.805+01:00","type":"Toetskolom","vak":{"naam":"Math"}},{"links":[{"id":100}],"resultaat":"8.0","datumInvoer":"2026-12-19T13:41:11.805+01:00","type":"ToetssoortGemiddeldeKolom","vak":{"naam":"Math"}}]}"""
+                        } else {
+                            """{"items":[{"links":[{"id":102}],"resultaat":"5.4","datumInvoer":"2026-12-20T13:41:11.805+01:00","type":"Toetskolom","teltNietmee":true,"vak":{"naam":"Math"}}]}"""
+                        },
+                    )
+                }
+                else -> error("Unexpected URL")
+            }
+        }
+        val api = SomtodayApi(
+            transport,
+            FixedToken(),
+            "account-1",
+            "https://api.somtoday.nl",
+            pageSize = 2,
+        )
+
+        val result = api.fetchGrades()
+
+        assertTrue(result is ProviderResult.Success)
+        val snapshot = (result as ProviderResult.Success).value
+        assertEquals(2, gradePage)
+        assertEquals(1, snapshot.grades.size)
+        assertEquals("somtoday:account-1:101", snapshot.grades.single().id)
+        assertEquals(7.1, snapshot.grades.single().score, 0.001)
+        assertEquals("Math", snapshot.grades.single().subject)
+    }
+
+    @Test
+    fun gradeNotFoundErrorNamesEndpointAndRedactsStudentId() = runBlocking {
+        val transport = SomtodayTransport { request ->
+            if (request.url.contains("/leerlingen")) {
+                HttpResponse(
+                    200,
+                    mapOf("Content-Range" to "items 0-0/1"),
+                    """{"items":[{"links":[{"id":42}]}]}""",
+                )
+            } else {
+                HttpResponse(404, emptyMap(), "")
+            }
+        }
+        val api = SomtodayApi(transport, FixedToken(), "account-1", "https://api.somtoday.nl")
+
+        val result = api.fetchGrades()
+
+        assertTrue(result is ProviderResult.Failure)
+        val message = (result as ProviderResult.Failure).error.message
+        assertTrue(message.contains("/rest/v1/resultaten/huidigVoorLeerling/{studentId}"))
+        assertTrue(!message.contains("42"))
+    }
+
+    @Test
+    fun debugGradeNotFoundErrorIncludesProviderMessage() = runBlocking {
+        val transport = SomtodayTransport { request ->
+            if (request.url.contains("/leerlingen")) {
+                HttpResponse(
+                    200,
+                    mapOf("Content-Range" to "items 0-0/1"),
+                    """{"items":[{"links":[{"id":42}]}]}""",
+                )
+            } else {
+                HttpResponse(
+                    404,
+                    mapOf("Content-Type" to "application/json"),
+                    """{"message":"Result endpoint disabled; access_token=secret-test-value"}""",
+                )
+            }
+        }
+        val api = SomtodayApi(
+            transport,
+            FixedToken(),
+            "account-1",
+            "https://api.somtoday.nl",
+            includeServerErrorDetails = true,
+        )
+
+        val result = api.fetchGrades()
+
+        assertTrue(result is ProviderResult.Failure)
+        val message = (result as ProviderResult.Failure).error.message
+        assertTrue(message.contains("Result endpoint disabled"))
+        assertTrue(message.contains("access_token=[redacted]"))
+        assertTrue(!message.contains("secret-test-value"))
+    }
+
+    @Test
+    fun grade404RetriesUsingHomeworkStyleItemsQuery() = runBlocking {
+        val gradeRequests = mutableListOf<Pair<String?, Boolean>>()
+        val transport = SomtodayTransport { request ->
+            when {
+                request.url.contains("/leerlingen") -> HttpResponse(
+                    200,
+                    mapOf("Content-Range" to "items 0-0/1"),
+                    """{"items":[{"links":[{"id":42}]}]}""",
+                )
+                request.url.contains("/resultaten/huidigVoorLeerling/42") -> {
+                    val range = request.headers["Range"]
+                    val hasQueryItems = request.url.contains("items=0-99")
+                    gradeRequests += range to hasQueryItems
+                    if (range != null) {
+                        HttpResponse(404, emptyMap(), "")
+                    } else {
+                        HttpResponse(
+                            200,
+                            mapOf("Content-Range" to "items 0-0/1"),
+                            """{"items":[{"links":[{"id":101}],"resultaat":"7.8","datumInvoer":"2026-12-21T13:00:00+01:00","type":"Toetskolom","vak":{"naam":"Dutch"}}]}""",
+                        )
+                    }
+                }
+                else -> error("Unexpected URL")
+            }
+        }
+        val api = SomtodayApi(transport, FixedToken(), "account-1", "https://api.somtoday.nl")
+
+        val result = api.fetchGrades()
+
+        assertEquals(
+            listOf("items=0-99" to false, null to true),
+            gradeRequests,
+        )
+        assertTrue(result is ProviderResult.Success)
+        assertEquals(1, (result as ProviderResult.Success).value.grades.size)
+    }
+
+    @Test
     fun invalidRangeIsRejectedBeforeNetworkRequest() = runBlocking {
         val api = SomtodayApi(
             SomtodayTransport { error("No request expected") },

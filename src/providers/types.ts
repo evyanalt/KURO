@@ -1,4 +1,5 @@
 import type { HomeworkSnapshot } from '../models/homework'
+import type { GradeSnapshot } from '../models/schoolwork'
 import type {
   ScheduleDay,
   ScheduleSource,
@@ -31,6 +32,7 @@ export interface ScheduleProvider {
   getSchedule(date: string): Promise<ProviderResult<ScheduleDay>>
   getScheduleRange?(startDate: string, endDate: string): Promise<ProviderResult<ScheduleDay[]>>
   getHomeworkRange?(startDate: string, endDate: string): Promise<ProviderResult<HomeworkSnapshot>>
+  getGrades?(): Promise<ProviderResult<GradeSnapshot>>
   getConnectionState?(): Promise<ConnectionState>
   connect?(): Promise<void>
   disconnect?(): Promise<void>

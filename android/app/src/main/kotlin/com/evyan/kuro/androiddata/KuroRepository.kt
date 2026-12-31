@@ -1,6 +1,7 @@
 package com.evyan.kuro.androiddata
 
 import com.evyan.kuro.core.HomeworkSnapshot
+import com.evyan.kuro.core.GradeSnapshot
 import com.evyan.kuro.core.ProviderResult
 import com.evyan.kuro.core.TimetableSnapshot
 import com.evyan.kuro.somtoday.SomtodayApi
@@ -40,6 +41,33 @@ class KuroRepository(
         snapshotStore.readHomework(accountId)?.let {
             ResourceState(it, DataFreshness.cached)
         } ?: ResourceState(null, DataFreshness.unavailable)
+
+    fun cachedGrades(accountId: String): ResourceState<GradeSnapshot> =
+        snapshotStore.readGrades(accountId)?.let {
+            ResourceState(it, DataFreshness.cached)
+        } ?: ResourceState(null, DataFreshness.unavailable)
+
+    suspend fun refreshGrades(accountId: String): ResourceState<GradeSnapshot> {
+        val api = if (credentialStore.read(accountId) == null) null else apiFactory(accountId)
+        if (api == null) return stale(cachedGrades(accountId), "Somtoday is disconnected.")
+        return try {
+            when (val result = api.fetchGrades()) {
+                is ProviderResult.Success -> {
+                    snapshotStore.writeGrades(result.value)
+                    ResourceState(
+                        result.value,
+                        DataFreshness.fresh,
+                        result.warnings.firstOrNull()?.message,
+                    )
+                }
+                is ProviderResult.Failure -> stale(cachedGrades(accountId), result.error.message)
+            }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            stale(cachedGrades(accountId), "Grades refresh failed unexpectedly.")
+        }
+    }
 
     suspend fun refresh(
         accountId: String,

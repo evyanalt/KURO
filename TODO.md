@@ -27,7 +27,8 @@
 - [x] Add user profile picture settings with the notice that it's local only, and does not sync between browsers and devices.
 - [x] Add local-first homework tracking with due dates, completion, and notes.
 - [x] Add a local gradebook with weighted overall and per-subject averages.
-- [ ] Add provider-synced homework and grade records.
+- [x] Fetch and display read-only Somtoday homework and individual numeric grade records on web and Android.
+  - [ ] Verify the grade endpoint, result mapping, and weighting against sanitized live Somtoday responses; both documented `Range` pagination and the homework-style `items=0-99` fallback returned empty HTTP 404 responses on the connected test account. Confirm the current endpoint with an authoritative Somtoday API contract.
   - [ ] Add automatic generators for things like "Als ik een ... wil staan moet ik een ... halen"
   - [ ] Add an overview for each subject and the average.
     - [ ] For a graph, use the react bits activity ribbon.

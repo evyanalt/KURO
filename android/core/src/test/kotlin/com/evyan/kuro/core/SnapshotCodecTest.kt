@@ -56,4 +56,30 @@ class SnapshotCodecTest {
         assertNull(restored.assignments.single().dueAt)
         assertNull(restored.assignments.single().completed)
     }
+
+    @Test
+    fun gradeSnapshotRoundTripsProviderRecords() {
+        val grade = GradeRecord(
+            id = "somtoday:account-1:101",
+            subject = "Math",
+            title = "Toetskolom",
+            score = 7.1,
+            maxScore = 10.0,
+            weight = 1.0,
+            date = LocalDate.parse("2026-12-19"),
+            source = ProviderId.somtoday,
+            providerId = "101",
+        )
+        val snapshot = GradeSnapshot(
+            snapshotId = "grades-1",
+            providerId = ProviderId.somtoday,
+            accountId = "account-1",
+            fetchedAt = Instant.parse("2026-12-19T13:00:00Z"),
+            completeness = "full",
+            warnings = emptyList(),
+            grades = listOf(grade),
+        )
+
+        assertEquals(snapshot, SnapshotCodec.decodeGrades(SnapshotCodec.encode(snapshot)))
+    }
 }

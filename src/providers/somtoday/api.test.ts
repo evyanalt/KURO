@@ -98,6 +98,165 @@ describe('Somtoday API client', () => {
     expect(result.data.warnings).toHaveLength(1)
   })
 
+  it('loads all grade pages using the documented Range header and returns normalized grades', async () => {
+    const store = new InMemorySomtodayCredentialStore()
+    await store.put({
+      accountId: 'somtoday-account',
+      accessToken: 'access',
+      expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+      apiBaseUrl: 'https://api.somtoday.nl',
+    })
+    const gradeRequests: string[] = []
+    const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = new URL(String(input))
+      if (url.pathname === '/rest/v1/leerlingen') {
+        return jsonResponse({ items: [{ links: [{ id: 42 }] }] }, 200,
+          { 'Content-Range': 'items 0-0/1' })
+      }
+      if (url.pathname.endsWith('/resultaten/huidigVoorLeerling/42')) {
+        gradeRequests.push(String(new Headers(init?.headers).get('Range')))
+        expect(url.searchParams.get('items')).toBeNull()
+        const secondPage = gradeRequests.length === 2
+        return jsonResponse({
+          items: secondPage
+            ? [{
+              links: [{ id: 102 }],
+              resultaat: '8.2',
+              datumInvoer: '2026-12-22T13:00:00+01:00',
+              type: 'Toetskolom',
+              vak: { naam: 'Nederlands' },
+            }]
+            : [
+              {
+                links: [{ id: 101 }],
+                resultaat: '7.4',
+                geldendResultaat: '7.8',
+                datumInvoer: '2026-12-21T13:00:00+01:00',
+                type: 'Toetskolom',
+                vak: { naam: 'Nederlands' },
+              },
+              {
+                links: [{ id: 100 }],
+                resultaat: '8.0',
+                datumInvoer: '2026-12-21T13:00:00+01:00',
+                type: 'ToetssoortGemiddeldeKolom',
+                vak: { naam: 'Nederlands' },
+              },
+            ],
+        }, 200, {
+          'Content-Range': secondPage ? 'items 2-2/3' : 'items 0-1/3',
+        })
+      }
+      return jsonResponse({}, 404)
+    }) as typeof fetch
+    const auth = new SomtodayAuth(store, fetchImpl)
+    const api = new SomtodayApiClient({
+      credentialStore: store,
+      auth,
+      accountId: 'somtoday-account',
+      fetchImpl,
+      pageSize: 2,
+    })
+
+    const result = await api.fetchGrades()
+
+    expect(gradeRequests).toEqual(['items=0-1', 'items=2-3'])
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.data.grades).toHaveLength(2)
+    expect(result.data.grades.find((grade) => grade.providerId === '101')).toMatchObject({
+      id: 'somtoday:somtoday-account:42:101',
+      score: 7.8,
+      maxScore: 10,
+      source: 'somtoday',
+    })
+  })
+
+  it('reports the failing grade endpoint on 404 without exposing the student ID', async () => {
+    const store = new InMemorySomtodayCredentialStore()
+    await store.put({
+      accountId: 'somtoday-account',
+      accessToken: 'access',
+      expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+      apiBaseUrl: 'https://api.somtoday.nl',
+    })
+    const fetchImpl = (async (input: RequestInfo | URL) => {
+      const url = new URL(String(input))
+      if (url.pathname === '/rest/v1/leerlingen') {
+        return jsonResponse({ items: [{ links: [{ id: 42 }] }] }, 200,
+          { 'Content-Range': 'items 0-0/1' })
+      }
+      return jsonResponse({}, 404)
+    }) as typeof fetch
+    const auth = new SomtodayAuth(store, fetchImpl)
+    const api = new SomtodayApiClient({
+      credentialStore: store,
+      auth,
+      accountId: 'somtoday-account',
+      fetchImpl,
+    })
+
+    const result = await api.fetchGrades()
+
+    expect(result).toMatchObject({
+      ok: false,
+      error: {
+        code: 'NOT_FOUND',
+        message: expect.stringContaining('/rest/v1/resultaten/huidigVoorLeerling/{studentId}'),
+      },
+    })
+    if (!result.ok) expect(result.error.message).not.toContain('42')
+  })
+
+  it('retries grades with homework-style query pagination when Range pagination returns 404', async () => {
+    const store = new InMemorySomtodayCredentialStore()
+    await store.put({
+      accountId: 'somtoday-account',
+      accessToken: 'access',
+      expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+      apiBaseUrl: 'https://api.somtoday.nl',
+    })
+    const gradeRequests: Array<{ range: string | null; items: string | null }> = []
+    const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = new URL(String(input))
+      if (url.pathname === '/rest/v1/leerlingen') {
+        return jsonResponse({ items: [{ links: [{ id: 42 }] }] }, 200,
+          { 'Content-Range': 'items 0-0/1' })
+      }
+      if (url.pathname.endsWith('/resultaten/huidigVoorLeerling/42')) {
+        const range = new Headers(init?.headers).get('Range')
+        gradeRequests.push({ range, items: url.searchParams.get('items') })
+        if (range) return jsonResponse({}, 404)
+        return jsonResponse({
+          items: [{
+            links: [{ id: 101 }],
+            resultaat: '7.8',
+            datumInvoer: '2026-12-21T13:00:00+01:00',
+            type: 'Toetskolom',
+            vak: { naam: 'Nederlands' },
+          }],
+        }, 200, { 'Content-Range': 'items 0-0/1' })
+      }
+      return jsonResponse({}, 404)
+    }) as typeof fetch
+    const auth = new SomtodayAuth(store, fetchImpl)
+    const api = new SomtodayApiClient({
+      credentialStore: store,
+      auth,
+      accountId: 'somtoday-account',
+      fetchImpl,
+    })
+
+    const result = await api.fetchGrades()
+
+    expect(gradeRequests).toEqual([
+      { range: 'items=0-99', items: null },
+      { range: null, items: '0-99' },
+    ])
+    expect(result.ok).toBe(true)
+    if (result.ok) expect(result.data.grades).toHaveLength(1)
+  })
+
   it('returns unauthorized instead of fabricating timetable data', async () => {
     const store = new InMemorySomtodayCredentialStore()
     const auth = new SomtodayAuth(store)

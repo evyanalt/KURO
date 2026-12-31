@@ -1,4 +1,5 @@
 import type { HomeworkSnapshot } from '../models/homework'
+import type { GradeSnapshot } from '../models/schoolwork'
 import type {
   ScheduleSource,
   TimetableFreshness,
@@ -52,6 +53,10 @@ export class TimetableCache {
 
   private homeworkKey(providerId: ScheduleSource, accountId: string, startDate: string, endDate: string) {
     return `kuro:homework:${this.config.schemaVersion}:${providerId}:${accountId}:${startDate}:${endDate}`
+  }
+
+  private gradesKey(providerId: ScheduleSource, accountId: string) {
+    return `kuro:grades:${this.config.schemaVersion}:${providerId}:${accountId}:all`
   }
 
   readDay(providerId: ScheduleSource, accountId: string, date: string, now = Date.now()):
@@ -137,6 +142,32 @@ export class TimetableCache {
         snapshot.modelSchemaVersion !== 1
         || snapshot.providerId !== providerId
         || snapshot.accountId !== accountId
+      ) return undefined
+      return snapshot
+    } catch {
+      return undefined
+    }
+  }
+
+  writeGrades(snapshot: GradeSnapshot) {
+    if (!this.storage) return
+    this.storage.setItem(
+      this.gradesKey(snapshot.providerId, snapshot.accountId),
+      JSON.stringify(snapshot),
+    )
+  }
+
+  readGrades(providerId: ScheduleSource, accountId: string): GradeSnapshot | undefined {
+    if (!this.storage) return undefined
+    const raw = this.storage.getItem(this.gradesKey(providerId, accountId))
+    if (!raw) return undefined
+    try {
+      const snapshot = JSON.parse(raw) as GradeSnapshot
+      if (
+        snapshot.modelSchemaVersion !== 1
+        || snapshot.providerId !== providerId
+        || snapshot.accountId !== accountId
+        || !Array.isArray(snapshot.grades)
       ) return undefined
       return snapshot
     } catch {

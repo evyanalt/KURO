@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { HomeworkSnapshot } from '../models/homework'
+import type { GradeSnapshot } from '../models/schoolwork'
 import type { ScheduleDay, ScheduleWarning } from '../models/schedule'
 import { TimetableCache } from './cache'
 import type { CacheStorage } from './cache'
@@ -58,6 +59,29 @@ function homeworkSnapshot(fetchedAt: string): HomeworkSnapshot {
     completeness: 'full',
     warnings: [],
     assignments: [],
+  }
+}
+
+function gradeSnapshot(fetchedAt: string): GradeSnapshot {
+  return {
+    modelSchemaVersion: 1,
+    snapshotId: 'somtoday-grades',
+    providerId: 'somtoday',
+    accountId: 'somtoday-account',
+    fetchedAt,
+    completeness: 'full',
+    warnings: [],
+    grades: [{
+      id: 'somtoday:somtoday-account:1',
+      subject: 'Biology',
+      title: 'Test',
+      score: 8,
+      maxScore: 10,
+      weight: 1,
+      date: '2026-12-21',
+      source: 'somtoday',
+      providerId: '1',
+    }],
   }
 }
 
@@ -202,6 +226,36 @@ describe('timetable repository', () => {
     expect(result.data?.snapshotId).toBe('mock-homework')
     expect(result.freshness).toBe('stale')
     expect(result.error?.code).toBe('NETWORK')
+  })
+
+  it('uses a fresh grade cache and falls back to stale grades on refresh failure', async () => {
+    const cache = new TimetableCache(new MemoryStorage())
+    cache.writeGrades(gradeSnapshot(new Date().toISOString()))
+    let requestCount = 0
+    const gradeProvider: ScheduleProvider = {
+      ...provider(),
+      id: 'somtoday',
+      async getGrades(): Promise<ProviderResult<GradeSnapshot>> {
+        requestCount += 1
+        return {
+          ok: false,
+          error: { code: 'NETWORK', message: 'No network connection' },
+        }
+      },
+    }
+    const repository = new TimetableRepository(gradeProvider, cache, 'somtoday-account')
+
+    const fresh = await repository.getGrades()
+    expect(fresh.data?.grades).toHaveLength(1)
+    expect(fresh.freshness).toBe('fresh')
+    expect(requestCount).toBe(0)
+
+    cache.writeGrades(gradeSnapshot(new Date(Date.now() - 10 * 60 * 1000).toISOString()))
+    const stale = await repository.refreshGrades()
+    expect(stale.data?.snapshotId).toBe('somtoday-grades')
+    expect(stale.freshness).toBe('stale')
+    expect(stale.error?.code).toBe('NETWORK')
+    expect(requestCount).toBe(1)
   })
 
   it('unavailable data stays unavailable without a cache or provider failure', async () => {

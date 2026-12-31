@@ -3,6 +3,7 @@
 Version code: 6
 Version name: v0.1.0-alpha.5
 Build date: x
+Icon: Pattern Waves
 
 # Changes
 ## Homework
@@ -11,8 +12,11 @@ Build date: x
 - Made homework for the next day display expanded as it's own section
 
 # New features
+- Added experimental, read-only Somtoday grade pulling on web and Android; both the documented grade request and homework-style pagination fallback returned HTTP 404 on the connected test account.
+- Debug builds include a short, sanitized provider response for Somtoday API failures; the live 404 has no body and includes Somtoday-path Cloudflare response headers. Homework requests and the student lookup succeed, so an authoritative current grade endpoint contract is needed.
 - Homework displays on the top of the day it's date is set to
 - Added React Bits wheel and dropdown animated-background selectors, one-second auto-apply, expandable settings, and a hide action that also disables the background.
+- Per-release app icon with all verions listed in media/brand/logo-fx/versioncodes.md
 
 # Other
 

@@ -29,4 +29,14 @@ object SnapshotCodec {
         }
         return snapshot
     }
+
+    fun encode(snapshot: GradeSnapshot): String = json.encodeToString(snapshot)
+
+    fun decodeGrades(value: String): GradeSnapshot {
+        val snapshot = json.decodeFromString<GradeSnapshot>(value)
+        if (snapshot.modelSchemaVersion != 1) {
+            throw SerializationException("Unsupported grades schema version")
+        }
+        return snapshot
+    }
 }

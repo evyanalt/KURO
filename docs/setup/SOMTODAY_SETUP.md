@@ -11,8 +11,9 @@ KURO has a reusable Somtoday API foundation:
 - Paginated `/rest/v1/afspraken` fetching
 - Student resolution
 - Homework fetching from all three documented Somtoday endpoints
+- Grade fetching from the community-documented individual-results endpoint
 - Independent timetable and homework results
-- Normalized lesson and homework mapping
+- Normalized lesson, homework, and grade mapping
 - Mockable HTTP and sanitized fixture tests
 
 The API adapters, Android authentication and a Cloudflare Pages web-backend scaffold now exist. Android connectivity was confirmed during development; **web OAuth is not yet deployable until Somtoday approves KURO's HTTPS callback/client and Cloudflare is configured**. See [Android setup and status](ANDROID_SETUP.md) and [Cloudflare web sync setup](CLOUDFLARE_WEB_SYNC.md).
@@ -32,6 +33,8 @@ The discovery document confirms:
 - Refresh-token grant support
 
 Community-documented timetable and homework mappings remain subject to real-response verification.
+
+The community Somtoday API docs also describe `GET /rest/v1/resultaten/huidigVoorLeerling/{id}` with `Range: items=...` pagination. KURO requests that documented form first, then retries with the homework-style `items=...` query parameter if the grade request returns 404. On the connected Android test account, both the documented form and the `items=0-99` fallback returned empty 404 responses. The `Server: cloudflare` header is part of Somtoday's API response path, not evidence that KURO's proxy handled it. KURO excludes aggregate average rows and maps numeric individual results to the gradebook. Grade weighting and maximum-score semantics are not established by that reference, so KURO currently assumes grades are out of 10 with a default weight of 1. An authoritative current Somtoday API contract is needed to resolve the 404. See [provider research](../integrations/PROVIDER_RESEARCH.md#somtoday-grades).
 
 ## Browser authentication status
 
@@ -86,6 +89,7 @@ The implementation maps:
 - `/rest/v1/studiewijzeritemafspraaktoekenningen`
 - `/rest/v1/studiewijzeritemdagtoekenningen`
 - `/rest/v1/studiewijzeritemweektoekenningen`
+- `/rest/v1/resultaten/huidigVoorLeerling/{leerlingId}`
 
 The API client:
 
@@ -97,6 +101,7 @@ The API client:
 - Returns explicit `unauthorized`, `network`, `API`, `parsing`, and `pagination` failures.
 - Keeps homework failures independent from timetable success.
 - Exposes partial homework warnings without discarding valid assignments.
+- Uses the documented `Range` header for grade pagination, with a homework-style query-parameter fallback on HTTP 404, and filters average rows before displaying results.
 
 ## Credential custody
 
@@ -126,4 +131,4 @@ Run the Android suites from `android/`:
 .\gradlew.bat :core:test :somtoday:test :app:testDebugUnitTest :app:assembleDebug
 ```
 
-Android unit tests cover normalized snapshot serialization, provider mapping/pagination/partial homework behavior, and PKCE/state/callback-shape helpers. Live OAuth, Android Keystore behavior, and actual account API responses still require device/instrumentation verification.
+Android unit tests cover normalized snapshot serialization, provider mapping/pagination/partial homework and grade behavior, and PKCE/state/callback-shape helpers. Live OAuth, Android Keystore behavior, and actual account API responses still require device/instrumentation verification.

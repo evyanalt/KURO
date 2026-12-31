@@ -1,9 +1,11 @@
 import type { HomeworkAssignment, HomeworkSnapshot } from '../../models/homework'
+import type { GradeSnapshot } from '../../models/schoolwork'
 import type { ScheduleDay, ScheduleWarning } from '../../models/schedule'
 import type { ProviderError, ProviderResult } from '../types'
 import { SomtodayAuth, validateSomtodayApiBase } from './auth'
 import {
   parseSomtodayHomework,
+  parseSomtodayGrades,
   parseSomtodayTimetable,
   partialWarning,
 } from './parser'
@@ -67,11 +69,12 @@ export class SomtodayApiClient {
     return validateSomtodayApiBase(credentials.apiBaseUrl)
   }
 
-  private async paged(path: string, params: URLSearchParams):
+  private async paged(path: string, params: URLSearchParams, useRangeHeader = false):
     Promise<ProviderResult<unknown[]>> {
     const all: unknown[] = []
+    let rangeStart = 0
     for (let page = 0; page < this.maxPages; page += 1) {
-      const start = page * this.pageSize
+      const start = useRangeHeader ? rangeStart : page * this.pageSize
       const end = start + this.pageSize - 1
       let apiBase: string
       try {
@@ -87,7 +90,12 @@ export class SomtodayApiClient {
       }
       const url = new URL(path, `${apiBase}/`)
       for (const [key, value] of params.entries()) url.searchParams.append(key, value)
-      url.searchParams.set('items', `${start}-${end}`)
+      if (!useRangeHeader) url.searchParams.set('items', `${start}-${end}`)
+      const requestHeaders = (token: string) => ({
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
+        ...(useRangeHeader ? { Range: `items=${start}-${end}` } : {}),
+      })
       let accessToken: string
       try {
         accessToken = await this.auth.getAccessToken(this.accountId)
@@ -104,10 +112,7 @@ export class SomtodayApiClient {
       let response: Response
       try {
         response = await this.fetchImpl(url.toString(), {
-          headers: {
-            Accept: 'application/json',
-            Authorization: `Bearer ${accessToken}`,
-          },
+          headers: requestHeaders(accessToken),
         })
       } catch {
         return {
@@ -120,10 +125,7 @@ export class SomtodayApiClient {
         try {
           const refreshed = await this.auth.refresh(this.accountId)
           const retry = await this.fetchImpl(url.toString(), {
-            headers: {
-              Accept: 'application/json',
-              Authorization: `Bearer ${refreshed.accessToken}`,
-            },
+            headers: requestHeaders(refreshed.accessToken),
           })
           if (retry.status === 401) {
             return {
@@ -148,7 +150,7 @@ export class SomtodayApiClient {
                 retry.status === 403 ? 'FORBIDDEN'
                   : retry.status === 404 ? 'NOT_FOUND'
                     : 'UNAVAILABLE',
-                `Somtoday request failed (HTTP ${retry.status}).`,
+                    somtodayHttpError(path, retry.status),
                 retry.status,
               ),
             }
@@ -180,7 +182,7 @@ export class SomtodayApiClient {
             response.status === 403 ? 'FORBIDDEN'
               : response.status === 404 ? 'NOT_FOUND'
                 : 'UNAVAILABLE',
-            `Somtoday request failed (HTTP ${response.status}).`,
+              somtodayHttpError(path, response.status),
             response.status,
           ),
         }
@@ -199,14 +201,61 @@ export class SomtodayApiClient {
       all.push(...items)
 
       const contentRange = response.headers.get('Content-Range')
-      if (!contentRange) break
+      if (!contentRange) {
+        if (useRangeHeader && items.length >= this.pageSize) {
+          if (page === this.maxPages - 1) {
+            return {
+              ok: false,
+              error: providerError('PAGINATION_LIMIT', 'Somtoday returned more pages than KURO allows.'),
+            }
+          }
+          rangeStart = end + 1
+          continue
+        }
+        break
+      }
       const match = contentRange.match(/items\s+(\d+)-(\d+)\/(\d+|\*)/i)
-      if (!match) break
+      if (!match) {
+        if (useRangeHeader) {
+          return {
+            ok: false,
+            error: providerError('INVALID_RESPONSE', 'Somtoday returned invalid grade pagination metadata.'),
+          }
+        }
+        break
+      }
+      const receivedStart = Number(match[1])
       const receivedEnd = Number(match[2])
       const total = match[3] === '*' ? undefined : Number(match[3])
-      if (items.length === 0 || receivedEnd < start || end < start) break
-      if (items.length < this.pageSize) break
+      if (items.length === 0 || receivedStart !== start || receivedEnd < start || receivedEnd > end) {
+        if (useRangeHeader) {
+          return {
+            ok: false,
+            error: providerError('INVALID_RESPONSE', 'Somtoday returned an unexpected grade page range.'),
+          }
+        }
+        break
+      }
       if (total !== undefined && receivedEnd + 1 >= total) break
+      if (items.length < this.pageSize && total === undefined) break
+      if (items.length < this.pageSize && total !== undefined && receivedEnd + 1 < total) {
+        if (!useRangeHeader) break
+        if (page === this.maxPages - 1) {
+          return {
+            ok: false,
+            error: providerError('PAGINATION_LIMIT', 'Somtoday returned more pages than KURO allows.'),
+          }
+        }
+        rangeStart = receivedEnd + 1
+        continue
+      }
+      if (page === this.maxPages - 1) {
+        return {
+          ok: false,
+          error: providerError('PAGINATION_LIMIT', 'Somtoday returned more pages than KURO allows.'),
+        }
+      }
+      if (useRangeHeader) rangeStart = receivedEnd + 1
     }
     if (all.length > this.pageSize * this.maxPages) {
       return {
@@ -351,6 +400,45 @@ export class SomtodayApiClient {
     }
     return { ok: true, data: { snapshot, warnings } }
   }
+
+  async fetchGrades(): Promise<ProviderResult<GradeSnapshot>> {
+    const student = await this.findStudentId()
+    if (!student.ok) return student
+    const params = new URLSearchParams()
+    for (const additional of [
+      'berekendRapportCijfer',
+      'samengesteldeToetskolomId',
+      'resultaatkolomId',
+      'cijferkolomId',
+      'toetssoortnaam',
+      'huidigeAnderVakKolommen',
+    ]) params.append('additional', additional)
+    const path = `/rest/v1/resultaten/huidigVoorLeerling/${encodeURIComponent(student.data)}`
+    let result = await this.paged(
+      path,
+      params,
+      true,
+    )
+    if (!result.ok && result.error.code === 'NOT_FOUND') {
+      result = await this.paged(path, params)
+    }
+    if (!result.ok) return result
+    const now = new Date().toISOString()
+    const grades = parseSomtodayGrades(result.data, `${this.accountId}:${student.data}`)
+    return {
+      ok: true,
+      data: {
+        modelSchemaVersion: 1,
+        snapshotId: `somtoday-grades-${this.accountId}-${now}`,
+        providerId: 'somtoday',
+        accountId: this.accountId,
+        fetchedAt: now,
+        completeness: 'full',
+        warnings: [],
+        grades,
+      },
+    }
+  }
 }
 
 function rangeLength(startDate: string, endDate: string): number | undefined {
@@ -361,4 +449,15 @@ function rangeLength(startDate: string, endDate: string): number | undefined {
   }
   const milliseconds = end.getTime() - start.getTime()
   return Math.round(milliseconds / 86_400_000) + 1
+}
+
+function somtodayHttpError(path: string, status: number): string {
+  if (status === 404) {
+    const safePath = path.replace(
+      /\/huidigVoorLeerling\/[^/]+$/,
+      '/huidigVoorLeerling/{studentId}',
+    )
+    return `Somtoday returned HTTP 404 for ${safePath}. The endpoint may be unavailable or this account may not have access.`
+  }
+  return `Somtoday request failed (HTTP ${status}).`
 }

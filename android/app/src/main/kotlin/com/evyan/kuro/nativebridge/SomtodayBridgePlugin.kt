@@ -16,6 +16,7 @@ import com.evyan.kuro.androiddata.DataFreshness
 import com.evyan.kuro.androiddata.RefreshResult
 import com.evyan.kuro.androiddata.ResourceState
 import com.evyan.kuro.core.HomeworkSnapshot
+import com.evyan.kuro.core.GradeSnapshot
 import com.evyan.kuro.core.SnapshotCodec
 import com.evyan.kuro.core.TimetableSnapshot
 import com.evyan.kuro.core.ProviderId
@@ -222,6 +223,16 @@ class SomtodayBridgePlugin : Plugin() {
     }
 
     @PluginMethod
+    fun getGrades(call: PluginCall) {
+        kuro.applicationScope.launchAndResolve(call) {
+            val credential = kuro.credentials.read()
+                ?: return@launchAndResolve unavailable("Somtoday is not connected.")
+            val result = kuro.repository.refreshGrades(credential.accountId)
+            gradesResult(result)
+        }
+    }
+
+    @PluginMethod
     fun refresh(call: PluginCall) {
         val range = parseRange(call) ?: return
         kuro.applicationScope.launchAndResolve(call) {
@@ -320,6 +331,13 @@ class SomtodayBridgePlugin : Plugin() {
             .put("error", state.error)
             .put("lastSuccessfulUpdate", state.data?.fetchedAt?.toString())
     }
+
+    private fun gradesResult(state: ResourceState<GradeSnapshot>): JSObject =
+        JSObject()
+            .put("snapshot", state.data?.let { JSONObject(SnapshotCodec.encode(it)) })
+            .put("freshness", freshness(state.data?.fetchedAt, state.freshness, state.error))
+            .put("error", state.error)
+            .put("lastSuccessfulUpdate", state.data?.fetchedAt?.toString())
 
     private fun refreshResult(
         result: RefreshResult,

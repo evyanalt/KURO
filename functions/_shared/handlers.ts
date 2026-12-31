@@ -5,6 +5,7 @@ import {
 } from '../../src/providers/somtoday/auth'
 import type { ProviderResult } from '../../src/providers/types'
 import type { HomeworkSnapshot } from '../../src/models/homework'
+import type { GradeSnapshot } from '../../src/models/schoolwork'
 import type { ScheduleDay } from '../../src/models/schedule'
 import type { Env } from './env'
 import {
@@ -198,6 +199,17 @@ export const homeworkHandler: PagesFunction<Env> = async ({ request, env }) => {
     .fetchHomework(range.startDate, range.endDate)
   if (!result.ok) return providerResultResponse<HomeworkSnapshot>(result)
   return jsonResponse({ ok: true, data: result.data.snapshot })
+}
+
+export const gradesHandler: PagesFunction<Env> = async ({ request, env }) => {
+  const config = getWebAuthConfig(env)
+  if (!config) return jsonResponse({ error: 'Somtoday web authentication is not configured.' }, 503)
+  const session = await getWebSession(request, env)
+  if (!session) return jsonResponse({ ok: false, error: { code: 'UNAUTHORIZED', message: 'Connect Somtoday first.' } }, 401)
+
+  const result = await createSomtodayApi(env, session.store).fetchGrades()
+  if (!result.ok) return providerResultResponse<GradeSnapshot>(result)
+  return jsonResponse({ ok: true, data: result.data })
 }
 
 export const refreshHandler: PagesFunction<Env> = async ({ request, env }) => {

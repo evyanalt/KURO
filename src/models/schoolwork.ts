@@ -23,6 +23,17 @@ export interface GradeRecord {
   providerId?: string
 }
 
+export interface GradeSnapshot {
+  modelSchemaVersion: 1
+  snapshotId: string
+  providerId: 'somtoday'
+  accountId: string
+  fetchedAt: string
+  completeness: 'full' | 'partial'
+  warnings: import('./schedule').ScheduleWarning[]
+  grades: GradeRecord[]
+}
+
 export interface SchoolworkState {
   schemaVersion: 1
   homework: HomeworkAssignment[]

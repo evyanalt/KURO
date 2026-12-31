@@ -1,8 +1,12 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { Award, Plus, Trash2 } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { Award, Plus, RefreshCw, Trash2 } from 'lucide-react'
 import { calculateWeightedAverage } from '../../lib/schoolworkStorage'
 import { usePreferences } from '../../providers/PreferencesProvider'
 import { useSchoolwork } from '../../providers/SchoolworkProvider'
+import { createScheduleRepository } from '../../hooks/useSchedule'
+import { isAndroidNative, somtodayBridge } from '../../providers/capacitor/SomtodayBridge'
+import { getSomtodayWebStatus } from '../../providers/somtoday/webProvider'
 
 function todayKey() {
   const date = new Date()
@@ -12,6 +16,39 @@ function todayKey() {
 export function GradesPage() {
   const { locale, t } = usePreferences()
   const { grades, addGrade, deleteGrade, storageError } = useSchoolwork()
+  const nativeAndroid = isAndroidNative()
+  const connectionQuery = useQuery({
+    queryKey: ['somtoday-connection'],
+    queryFn: async () => nativeAndroid
+      ? somtodayBridge.getStatus()
+      : getSomtodayWebStatus(),
+    retry: false,
+  })
+  const providerGradesQuery = useQuery({
+    queryKey: ['somtoday-grades'],
+    queryFn: async () => {
+      if (nativeAndroid) {
+        const resource = await somtodayBridge.getGrades()
+        if (!resource.snapshot) throw new Error(resource.error || t('grades.providerError'))
+        return {
+          snapshot: resource.snapshot,
+          freshness: resource.freshness,
+          error: resource.error,
+        }
+      }
+      const result = await createScheduleRepository('somtoday').refreshGrades()
+      if (!result.data) throw new Error(result.error?.message ?? t('grades.providerError'))
+      return {
+        snapshot: result.data,
+        freshness: result.freshness,
+        error: result.error?.message,
+      }
+    },
+    enabled: Boolean(connectionQuery.data?.connected),
+    staleTime: 5 * 60 * 1000,
+  })
+  const providerGrades = providerGradesQuery.data?.snapshot.grades ?? []
+  const allGrades = useMemo(() => [...grades, ...providerGrades], [grades, providerGrades])
   const [subject, setSubject] = useState('')
   const [title, setTitle] = useState('')
   const [score, setScore] = useState('7.5')
@@ -20,14 +57,14 @@ export function GradesPage() {
   const [date, setDate] = useState(todayKey)
   const [formError, setFormError] = useState('')
   const numberFormat = useMemo(() => new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 2 }), [locale])
-  const average = useMemo(() => calculateWeightedAverage(grades), [grades])
+  const average = useMemo(() => calculateWeightedAverage(allGrades), [allGrades])
   const gradesBySubject = useMemo(() => {
     const grouped = new Map<string, typeof grades>()
-    for (const grade of grades) grouped.set(grade.subject, [...(grouped.get(grade.subject) ?? []), grade])
+    for (const grade of allGrades) grouped.set(grade.subject, [...(grouped.get(grade.subject) ?? []), grade])
     return [...grouped.entries()].map(([name, records]) => {
       return { name, records, mean: calculateWeightedAverage(records) ?? 0 }
     }).sort((first, second) => first.name.localeCompare(second.name))
-  }, [grades])
+  }, [allGrades])
 
   function submitGrade(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -74,7 +111,7 @@ export function GradesPage() {
         </article>
         <article className="schoolwork-summary-card">
           <span>{t('grades.recordCount')}</span>
-          <strong>{grades.length}</strong>
+          <strong>{allGrades.length}</strong>
         </article>
       </div>
 
@@ -85,10 +122,42 @@ export function GradesPage() {
           <div className="schoolwork-panel-heading">
             <div>
               <h2>{t('grades.listTitle')}</h2>
-              <p>{t('grades.localNotice')}</p>
+              <p>{t(connectionQuery.data?.connected ? 'grades.providerNotice' : 'grades.localNotice')}</p>
             </div>
+            {connectionQuery.data?.connected && (
+              <div className="somtoday-homework-actions">
+                {(providerGradesQuery.data?.freshness === 'stale'
+                  || providerGradesQuery.data?.freshness === 'cached') && (
+                  <span className="provider-status-badge">{t('schedule.staleDetail')}</span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void providerGradesQuery.refetch()}
+                  disabled={providerGradesQuery.isFetching}
+                  aria-label={t(providerGradesQuery.isFetching ? 'grades.refreshing' : 'grades.refresh')}
+                >
+                  <RefreshCw size={15} aria-hidden="true" />
+                  <span>{t(providerGradesQuery.isFetching ? 'grades.refreshing' : 'grades.refresh')}</span>
+                </button>
+              </div>
+            )}
           </div>
-          {grades.length === 0 ? (
+          {connectionQuery.data?.connected && providerGradesQuery.isLoading && (
+            <p role="status">{t('grades.refreshing')}</p>
+          )}
+          {connectionQuery.data?.connected && providerGradesQuery.isError && (
+            <p className="schoolwork-form-error" role="alert">
+              {providerGradesQuery.error instanceof Error
+                ? providerGradesQuery.error.message
+                : t('grades.providerError')}
+            </p>
+          )}
+          {connectionQuery.data?.connected && providerGradesQuery.data?.error && (
+            <p className="schedule-refresh-status schedule-refresh-status-stale" role="status">
+              {providerGradesQuery.data.error}
+            </p>
+          )}
+          {allGrades.length === 0 ? (
             <div className="schoolwork-empty">
               <Award size={22} aria-hidden="true" />
               <p>{t('grades.empty')}</p>
@@ -106,12 +175,14 @@ export function GradesPage() {
                       <li className="grade-item" key={grade.id}>
                         <div className="grade-item-copy">
                           <strong>{grade.title}</strong>
-                          <span>{formatDate(grade.date)} · {t('grades.weight', { weight: numberFormat.format(grade.weight) })}</span>
+                          <span>{grade.source === 'somtoday' ? `${t('grades.providerSource')} · ` : ''}{formatDate(grade.date)} · {t('grades.weight', { weight: numberFormat.format(grade.weight) })}</span>
                         </div>
                         <strong className="grade-score">{numberFormat.format(grade.score)}<small> / {numberFormat.format(grade.maxScore)}</small></strong>
-                        <button className="schoolwork-delete" type="button" onClick={() => deleteGrade(grade.id)} aria-label={t('grades.delete', { title: grade.title })}>
-                          <Trash2 size={16} aria-hidden="true" />
-                        </button>
+                        {grade.source === 'local' && (
+                          <button className="schoolwork-delete" type="button" onClick={() => deleteGrade(grade.id)} aria-label={t('grades.delete', { title: grade.title })}>
+                            <Trash2 size={16} aria-hidden="true" />
+                          </button>
+                        )}
                       </li>
                     ))}
                   </ul>

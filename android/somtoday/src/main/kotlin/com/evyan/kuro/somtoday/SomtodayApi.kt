@@ -2,6 +2,8 @@ package com.evyan.kuro.somtoday
 
 import com.evyan.kuro.core.HomeworkAssignment
 import com.evyan.kuro.core.HomeworkSnapshot
+import com.evyan.kuro.core.GradeRecord
+import com.evyan.kuro.core.GradeSnapshot
 import com.evyan.kuro.core.Lesson
 import com.evyan.kuro.core.LessonStatus
 import com.evyan.kuro.core.ProviderCapabilities
@@ -42,6 +44,7 @@ class SomtodayApi(
     private val pageSize: Int = 100,
     private val maxPages: Int = 20,
     private val maxTimetableDays: Int = 31,
+    private val includeServerErrorDetails: Boolean = false,
 ) : ScheduleProvider {
     private val apiBaseUrl = validateApiBase(apiBaseUrl)
     private val json = Json { ignoreUnknownKeys = true }
@@ -52,7 +55,7 @@ class SomtodayApi(
         homework = true,
         cancellation = true,
         replacement = true,
-        grades = false,
+        grades = true,
     )
 
     override suspend fun fetchTimetable(
@@ -171,6 +174,43 @@ class SomtodayApi(
         return ProviderResult.Success(snapshot, warnings)
     }
 
+    override suspend fun fetchGrades(): ProviderResult<GradeSnapshot> {
+        val studentResult = resolveStudentId()
+        if (studentResult is ProviderResult.Failure) return studentResult
+        val studentId = (studentResult as ProviderResult.Success).value
+        val params = listOf(
+            "additional" to "berekendRapportCijfer",
+            "additional" to "samengesteldeToetskolomId",
+            "additional" to "resultaatkolomId",
+            "additional" to "cijferkolomId",
+            "additional" to "toetssoortnaam",
+            "additional" to "huidigeAnderVakKolommen",
+        )
+        val gradesPath = "/rest/v1/resultaten/huidigVoorLeerling/${encode(studentId)}"
+        var fetched = paged(
+            gradesPath,
+            params,
+            useRangeHeader = true,
+        )
+        val gradeFailure = fetched as? ProviderResult.Failure
+        if ((gradeFailure?.error as? ProviderError.Api)?.statusCode == 404) {
+            fetched = paged(gradesPath, params)
+        }
+        if (fetched is ProviderResult.Failure) return fetched
+        val grades = (fetched as ProviderResult.Success).value.mapNotNull(::parseGrade)
+        val now = Clock.System.now()
+        val snapshot = GradeSnapshot(
+            snapshotId = "somtoday-grades-$accountId-${now.toEpochMilliseconds()}",
+            providerId = ProviderId.somtoday,
+            accountId = accountId,
+            fetchedAt = now,
+            completeness = "full",
+            warnings = emptyList(),
+            grades = grades,
+        )
+        return ProviderResult.Success(snapshot)
+    }
+
     private suspend fun resolveStudentId(): ProviderResult<String> {
         val result = paged("/rest/v1/leerlingen", emptyList())
         if (result is ProviderResult.Failure) return result
@@ -191,14 +231,19 @@ class SomtodayApi(
     private suspend fun paged(
         path: String,
         params: List<Pair<String, String>>,
+        useRangeHeader: Boolean = false,
     ): ProviderResult<List<JsonObject>> {
         val items = mutableListOf<JsonObject>()
+        var rangeStart = 0
         for (page in 0 until maxPages) {
-            val first = page * pageSize
+            val first = if (useRangeHeader) rangeStart else page * pageSize
             val last = first + pageSize - 1
-            val query = params + ("items" to "$first-$last")
+            val query = if (useRangeHeader) params else params + ("items" to "$first-$last")
             val url = "$apiBaseUrl$path?${query.joinToString("&") { "${encode(it.first)}=${encode(it.second)}" }}"
-            val response = authorizedRequest(url)
+            val response = authorizedRequest(
+                url,
+                if (useRangeHeader) mapOf("Range" to "items=$first-$last") else emptyMap(),
+            )
             if (response is ProviderResult.Failure) return response
             val http = (response as ProviderResult.Success).value
             if (http.statusCode !in 200..299) {
@@ -223,29 +268,50 @@ class SomtodayApi(
                         ProviderError.Pagination("Somtoday pagination could not be completed after $maxPages pages."),
                     )
                 }
+                if (useRangeHeader) rangeStart = last + 1
                 continue
             }
             val match = CONTENT_RANGE.matchEntire(contentRange.trim())
             if (match == null) {
-                if (pageItems.size < pageSize) break
+                if (pageItems.size < pageSize && !useRangeHeader) break
                 return ProviderResult.Failure(
                     ProviderError.Pagination("Somtoday returned invalid pagination metadata."),
                 )
             }
+            val receivedStart = match.groupValues[1].toIntOrNull() ?: first
             val receivedEnd = match.groupValues[2].toIntOrNull() ?: break
             val total = match.groupValues[3].takeUnless { it == "*" }?.toIntOrNull()
-            if (pageItems.isEmpty() || receivedEnd < first || pageItems.size < pageSize) break
+            if (pageItems.isEmpty()) break
+            if (useRangeHeader && (receivedStart != first || receivedEnd < first || receivedEnd > last)) {
+                return ProviderResult.Failure(
+                    ProviderError.Pagination("Somtoday returned an unexpected grade page range."),
+                )
+            }
             if (total != null && receivedEnd + 1 >= total) break
+            if (pageItems.size < pageSize) {
+                if (!useRangeHeader || total == null || receivedEnd + 1 >= total) break
+                if (page == maxPages - 1) {
+                    return ProviderResult.Failure(
+                        ProviderError.Pagination("Somtoday returned more than $maxPages pages."),
+                    )
+                }
+                rangeStart = receivedEnd + 1
+                continue
+            }
             if (page == maxPages - 1) {
                 return ProviderResult.Failure(
                     ProviderError.Pagination("Somtoday returned more than $maxPages pages."),
                 )
             }
+            if (useRangeHeader) rangeStart = receivedEnd + 1
         }
         return ProviderResult.Success(items)
     }
 
-    private suspend fun authorizedRequest(url: String): ProviderResult<HttpResponse> {
+    private suspend fun authorizedRequest(
+        url: String,
+        additionalHeaders: Map<String, String> = emptyMap(),
+    ): ProviderResult<HttpResponse> {
         val firstToken = try {
             tokens.accessToken()
         } catch (error: CancellationException) {
@@ -256,7 +322,7 @@ class SomtodayApi(
             )
         }
         val first = try {
-            transport.execute(HttpRequest("GET", url, headers(firstToken)))
+            transport.execute(HttpRequest("GET", url, headers(firstToken) + additionalHeaders))
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
@@ -264,7 +330,7 @@ class SomtodayApi(
                 ProviderError.Network("Could not reach Somtoday. Check your connection."),
             )
         }
-        if (first.statusCode != 401) return classifyHttp(first)
+        if (first.statusCode != 401) return classifyHttp(first, url)
         val refreshed = try {
             tokens.accessToken(forceRefresh = true)
         } catch (error: CancellationException) {
@@ -275,7 +341,7 @@ class SomtodayApi(
             )
         }
         val retry = try {
-            transport.execute(HttpRequest("GET", url, headers(refreshed)))
+            transport.execute(HttpRequest("GET", url, headers(refreshed) + additionalHeaders))
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
@@ -288,10 +354,10 @@ class SomtodayApi(
                 ProviderError.Authentication("Somtoday rejected the refreshed session."),
             )
         }
-        return classifyHttp(retry)
+        return classifyHttp(retry, url)
     }
 
-    private fun classifyHttp(response: HttpResponse): ProviderResult<HttpResponse> =
+    private fun classifyHttp(response: HttpResponse, requestUrl: String): ProviderResult<HttpResponse> =
         when (response.statusCode) {
             in 200..299 -> ProviderResult.Success(response)
             401 -> ProviderResult.Failure(
@@ -301,7 +367,12 @@ class SomtodayApi(
                 ProviderError.Api(403, "Somtoday denied access to this information."),
             )
             404 -> ProviderResult.Failure(
-                ProviderError.Api(404, "The requested Somtoday resource was not found."),
+                ProviderError.Api(
+                    404,
+                    "Somtoday returned HTTP 404 from $apiBaseUrl${diagnosticPath(requestUrl)}. "
+                        + "The endpoint may be unavailable or this account may not have access."
+                        + diagnosticDetail(response),
+                ),
             )
             429 -> ProviderResult.Failure(
                 ProviderError.RateLimited(
@@ -313,6 +384,57 @@ class SomtodayApi(
                 ProviderError.Api(response.statusCode, "Somtoday request failed (HTTP ${response.statusCode})."),
             )
         }
+
+    private fun diagnosticDetail(response: HttpResponse): String {
+        if (!includeServerErrorDetails) return ""
+        val body = runCatching { json.parseToJsonElement(response.body).jsonObject }.getOrNull()
+        val errorObject = body?.obj("error")
+        val detail = body?.text("message")
+            ?: body?.text("detail")
+            ?: body?.text("error_description")
+            ?: errorObject?.text("message")
+            ?: errorObject?.text("description")
+            ?: (body?.get("error") as? JsonPrimitive)?.contentOrNull
+            ?: response.body
+        val safeDetail = sanitizeDiagnosticText(detail)
+        val safeHeaders = listOf(
+            "Content-Type",
+            "Content-Range",
+            "Server",
+            "CF-Ray",
+            "X-Request-Id",
+        )
+            .mapNotNull { name ->
+                response.header(name)?.let { "$name=${sanitizeDiagnosticText(it).take(100)}" }
+            }
+        val details = listOfNotNull(
+            safeHeaders.takeIf { it.isNotEmpty() }?.joinToString(", "),
+            safeDetail.takeIf { it.isNotBlank() }?.let { "body=$it" },
+        )
+        return if (details.isEmpty()) "" else " Provider response: ${details.joinToString("; ")}"
+    }
+
+    private fun sanitizeDiagnosticText(value: String): String =
+        value
+            .replace(Regex("""<[^>]*>"""), " ")
+            .replace(Regex("""[\u0000-\u001f]+"""), " ")
+            .replace(Regex("""(?i)\b(access[_ -]?token|refresh[_ -]?token|authorization|password|client[_ -]?secret)\b\s*[:=]\s*[^,;\s]+""")) {
+                "${it.groupValues[1]}=[redacted]"
+            }
+            .replace(Regex("""(?i)\bBearer\s+\S+"""), "Bearer [redacted]")
+            .replace(Regex("""\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b""", RegexOption.IGNORE_CASE), "[email]")
+            .replace(Regex("""\b\d{5,}\b"""), "[number]")
+            .replace(Regex("""\s+"""), " ")
+            .trim()
+            .take(240)
+
+    private fun diagnosticPath(requestUrl: String): String =
+        requestUrl.removePrefix(apiBaseUrl)
+            .substringBefore('?')
+            .replace(
+                Regex("""/huidigVoorLeerling/[^/]+$"""),
+                "/huidigVoorLeerling/{studentId}",
+            )
 
     private fun headers(token: String) = mapOf(
         "Accept" to "application/json",
@@ -424,6 +546,44 @@ class SomtodayApi(
             completed = made,
             completionSource = "provider",
             updatedAt = Clock.System.now(),
+        )
+    }
+
+    private fun parseGrade(item: JsonObject): GradeRecord? {
+        if (item.boolean("teltNietmee") == true || item.boolean("toetsNietGemaakt") == true) return null
+        val type = item.text("type").orEmpty()
+        if (type.contains("gemiddelde", ignoreCase = true)
+            || type.contains("berekendrapportcijfer", ignoreCase = true)
+        ) return null
+        val score = (item.text("geldendResultaat") ?: item.text("resultaat"))
+            ?.replace(',', '.')?.toDoubleOrNull()
+            ?.takeIf { it in 0.0..10.0 }
+            ?: return null
+        val subjectObject = item.obj("vak")
+            ?: item.obj("additionalObjects")?.obj("vak")
+        val subject = subjectObject?.text("naam") ?: subjectObject?.text("afkorting")
+            ?: return null
+        val date = item.text("datumInvoer")?.take(10)
+            ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            ?: return null
+        val providerId = item.firstLinkId() ?: return null
+        val providerWeight = (item.text("gewicht") ?: item.text("weging"))
+            ?.replace(',', '.')?.toDoubleOrNull()
+        val weight = providerWeight?.takeIf { it in 0.01..100.0 } ?: 1.0
+        val title = item.text("toetssoortnaam")
+            ?: item.obj("additionalObjects")?.obj("resultaatkolom")?.text("naam")
+            ?: item.text("omschrijving")
+            ?: type.ifBlank { "Resultaat" }
+        return GradeRecord(
+            id = "somtoday:$accountId:$providerId",
+            subject = subject,
+            title = title,
+            score = score,
+            maxScore = 10.0,
+            weight = weight,
+            date = date,
+            source = ProviderId.somtoday,
+            providerId = providerId,
         )
     }
 

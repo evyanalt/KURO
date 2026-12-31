@@ -1,4 +1,5 @@
 import type { HomeworkSnapshot } from '../../models/homework'
+import type { GradeSnapshot } from '../../models/schoolwork'
 import type { ScheduleDay, TimetableSnapshot } from '../../models/schedule'
 import { TimetableCache } from '../cache'
 import type {
@@ -24,7 +25,7 @@ const capabilities: ScheduleProvider['capabilities'] = {
   cancellation: true,
   replacement: true,
   versions: true,
-  grades: false,
+  grades: true,
 }
 
 export async function getSomtodayWebStatus(): Promise<SomtodayWebStatus> {
@@ -133,6 +134,9 @@ export const webSomtodayProvider: ScheduleProvider = {
   getHomeworkRange(startDate, endDate) {
     const params = new URLSearchParams({ startDate, endDate })
     return requestProviderResult<HomeworkSnapshot>(`/api/somtoday/homework?${params}`)
+  },
+  getGrades() {
+    return requestProviderResult<GradeSnapshot>('/api/somtoday/grades')
   },
   async getConnectionState(): Promise<ConnectionState> {
     try {

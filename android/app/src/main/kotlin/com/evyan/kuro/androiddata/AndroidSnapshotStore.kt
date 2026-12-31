@@ -3,6 +3,7 @@ package com.evyan.kuro.androiddata
 import android.content.Context
 import android.util.Log
 import com.evyan.kuro.core.HomeworkSnapshot
+import com.evyan.kuro.core.GradeSnapshot
 import com.evyan.kuro.core.SnapshotCodec
 import com.evyan.kuro.core.TimetableSnapshot
 import kotlinx.serialization.SerializationException
@@ -32,11 +33,23 @@ class AndroidSnapshotStore(context: Context) {
         ) { "Unable to persist the homework cache." }
     }
 
+    fun readGrades(accountId: String): GradeSnapshot? =
+        readSnapshot("grades:$accountId", SnapshotCodec::decodeGrades)
+
+    fun writeGrades(snapshot: GradeSnapshot) {
+        check(
+            preferences.edit()
+                .putString("grades:${snapshot.accountId}", SnapshotCodec.encode(snapshot))
+                .commit(),
+        ) { "Unable to persist the grades cache." }
+    }
+
     fun clearAccount(accountId: String) {
         check(
             preferences.edit()
                 .remove("timetable:$accountId")
                 .remove("homework:$accountId")
+                .remove("grades:$accountId")
                 .commit(),
         ) { "Unable to clear the account cache." }
     }

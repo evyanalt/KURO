@@ -1,4 +1,5 @@
 import type { HomeworkSnapshot } from '../../models/homework'
+import type { GradeSnapshot } from '../../models/schoolwork'
 import type { ScheduleDay } from '../../models/schedule'
 import { SomtodayApiClient } from './api'
 import { SomtodayAuth } from './auth'
@@ -48,7 +49,7 @@ export function createSomtodayProvider(
       cancellation: true,
       replacement: true,
       versions: true,
-      grades: false,
+      grades: true,
     },
     credentialStore,
     authClient,
@@ -141,6 +142,19 @@ export function createSomtodayProvider(
       const result = await apiClient.fetchHomework(startDate, endDate)
       if (!result.ok) return result
       return { ok: true, data: result.data.snapshot }
+    },
+    async getGrades(): Promise<ProviderResult<GradeSnapshot>> {
+      const state = await authClient.getState()
+      if (state.status !== 'connected') {
+        return {
+          ok: false,
+          error: {
+            code: 'UNAUTHORIZED',
+            message: 'Somtoday is not connected.',
+          },
+        }
+      }
+      return apiClient.fetchGrades()
     },
   }
 

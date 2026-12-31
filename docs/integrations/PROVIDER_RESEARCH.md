@@ -84,6 +84,12 @@ The browser sends the linking code to KURO's same-origin Pages Function; the fun
 
 Before calling the integration verified, test with a consenting account on a real school portal, preserve only sanitized fixtures, confirm all request/response fields and token lifetime, and update this section if portal variants require different behavior.
 
+## Somtoday grades
+
+The community docs describe `GET /rest/v1/resultaten/huidigVoorLeerling/{leerlingId}` and `Range: items={start}-{end}` pagination, with a maximum page size of 100. KURO resolves one student using `/rest/v1/leerlingen`, requests the documented result-column additional fields, and maps individual numeric rows into the shared grade model. If the documented `Range` request returns HTTP 404, KURO retries using the same `items={start}-{end}` query parameter used by its homework endpoints. On the connected Android test account, both the documented request and the `items=0-99` fallback returned empty 404 responses from `api.somtoday.nl`; the lookup of `/rest/v1/leerlingen` and homework requests work on that account. The grade responses include `Server: cloudflare` but no body, which identifies the API's response infrastructure and does not indicate that KURO's Cloudflare proxy handled the request. KURO uses `geldendResultaat` when present, otherwise `resultaat`; `datumInvoer` is the current date field in the available example. Average rows, excluded results, unmade tests, non-numeric values, and records without a stable ID or subject are omitted. An authoritative current Somtoday API contract is needed to resolve whether this path is available to this account/API host.
+
+The reference example does not establish a reliable weighting or maximum-score field. KURO currently treats numeric results as values out of 10 and uses weight 1 unless a positive `gewicht`/`weging` is present. These mappings are compatibility assumptions, not an official Somtoday contract, and need sanitized real-response verification. Somtoday grade rows are read-only; the current local manual records remain independent and may be double-counted if the user enters the same result twice.
+
 ## Shared provider contract
 
 Both providers must map their data into a normalized timetable model and expose:

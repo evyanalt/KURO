@@ -1,4 +1,5 @@
 import type { HomeworkSnapshot } from '../../models/homework'
+import type { GradeSnapshot } from '../../models/schoolwork'
 import type { ScheduleDay, ScheduleWarning, TimetableSnapshot } from '../../models/schedule'
 import { somtodayBridge, toTimetableFreshness } from './SomtodayBridge'
 import type { NativeResource } from './SomtodayBridge'
@@ -17,7 +18,7 @@ const capabilities: ScheduleProvider['capabilities'] = {
   cancellation: true,
   replacement: true,
   versions: true,
-  grades: false,
+  grades: true,
 }
 
 function providerError(message: string, code: ProviderError['code'] = 'UNAVAILABLE'): ProviderError {
@@ -123,6 +124,17 @@ export const nativeSomtodayProvider: ScheduleProvider = {
       return { ok: true, data: { ...resource.snapshot, warnings } }
     } catch {
       return { ok: false, error: providerError('Unable to read native Somtoday homework.') }
+    }
+  },
+  async getGrades(): Promise<ProviderResult<GradeSnapshot>> {
+    try {
+      const resource = await somtodayBridge.getGrades()
+      if (!resource.snapshot) {
+        return { ok: false, error: fromNativeError(resource) ?? providerError('Somtoday grades are unavailable.') }
+      }
+      return { ok: true, data: resource.snapshot }
+    } catch {
+      return { ok: false, error: providerError('Unable to read native Somtoday grades.') }
     }
   },
   async getConnectionState(): Promise<ConnectionState> {

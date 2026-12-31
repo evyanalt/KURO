@@ -51,6 +51,8 @@ class KuroApplication : Application(), Configuration.Provider {
                         tokens = auth,
                         accountId = accountId,
                         apiBaseUrl = it.apiBaseUrl,
+                        includeServerErrorDetails =
+                            applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0,
                     )
                 }
             },
@@ -68,6 +70,8 @@ class KuroApplication : Application(), Configuration.Provider {
             tokens = auth,
             accountId = accountId,
             apiBaseUrl = credential.apiBaseUrl,
+            includeServerErrorDetails =
+                applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0,
         )
     }
 }
