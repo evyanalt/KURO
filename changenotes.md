@@ -10,6 +10,9 @@ Icon: Pattern Waves
 - Made homework display in a scrollable list instead of one huge list (reactbits: Animated List)
 - Fixed homework icons
 - Made homework for the next day display expanded as it's own section
+## Other
+- Made the provider selector cogwheel spin a full 360 so the rotation animation is seamless.
+- Fixed border radiusses in the settings.
 
 # New features
 - Added experimental, read-only Somtoday grade pulling on web and Android; both the documented grade request and homework-style pagination fallback returned HTTP 404 on the connected test account.
@@ -18,5 +21,6 @@ Icon: Pattern Waves
 - Added React Bits wheel and dropdown animated-background selectors, one-second auto-apply, expandable settings, and a hide action that also disables the background.
 - Per-release app icon with all verions listed in media/brand/logo-fx/versioncodes.md
 
-# Other
-
+# Links
+[This release on Github]() | [Download this release's apk]() | [Cloudflare website](https://kuro-24h.pages.dev/) (Only demo.)
+-# only download apk's from github!

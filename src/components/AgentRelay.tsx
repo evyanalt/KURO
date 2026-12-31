@@ -99,7 +99,7 @@ export function AgentRelay({
       )
     })
     const spin = hub.current.animate(
-      [{ transform: 'rotate(0deg)' }, { transform: 'rotate(90deg)' }],
+      [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }],
       { duration: ms * 0.84, easing: 'cubic-bezier(.2,.82,.22,1)' },
     )
     const arrival = target.current.animate(
