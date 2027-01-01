@@ -60,6 +60,7 @@ export function OnboardingPage() {
     animatedBackground,
     language,
     paletteColors,
+    persistAnimatedBackground,
     resolvedTheme,
     setAnimatedBackground,
     setLanguage,
@@ -182,6 +183,7 @@ export function OnboardingPage() {
   function finishSetup() {
     setFinishError('')
     try {
+      persistAnimatedBackground(animatedBackground)
       completeOnboarding()
       navigate('/schedule', { replace: true })
     } catch (error) {

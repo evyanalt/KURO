@@ -38,6 +38,7 @@ interface PreferencesContextValue {
   setSeedColor: (seedColor: string) => void
   setSystemColors: (enabled: boolean) => void
   setAnimatedBackground: (value: AnimatedBackgroundConfig) => void
+  persistAnimatedBackground: (value: AnimatedBackgroundConfig) => void
   applyKuroTheme: (theme: KuroThemeDocument) => void
   resetAppearance: () => void
   t: (key: TranslationKey, values?: Record<string, string | number>) => string
@@ -75,6 +76,22 @@ function storedThemeAppearance(): { appearance: KuroThemeAppearance | null; erro
       error: error instanceof Error ? error.message : 'Saved theme appearance is invalid.',
     }
   }
+}
+
+function appearanceWithAnimatedBackground(
+  appearance: KuroThemeAppearance | null,
+  seedColor: string,
+  animatedBackground: AnimatedBackgroundConfig,
+): KuroThemeAppearance {
+  const current = appearance ?? {
+    palettes: {
+      light: getSeedThemeColors(seedColor, 'light'),
+      dark: getSeedThemeColors(seedColor, 'dark'),
+    },
+    backgrounds: { light: null, dark: null },
+    animatedBackground: defaultAnimatedBackground(),
+  }
+  return { ...current, animatedBackground }
 }
 
 export function PreferencesProvider({ children }: { children: React.ReactNode }) {
@@ -229,19 +246,20 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
     setAnimatedBackground: (value: AnimatedBackgroundConfig) => {
       const parsed = parseAnimatedBackground(value)
       setAppearanceState((current) => {
-        const appearance = current.appearance ?? {
-          palettes: {
-            light: getSeedThemeColors(seedColor, 'light'),
-            dark: getSeedThemeColors(seedColor, 'dark'),
-          },
-          backgrounds: { light: null, dark: null },
-          animatedBackground: defaultAnimatedBackground(),
-        }
         return {
-          appearance: { ...appearance, animatedBackground: parsed },
+          appearance: appearanceWithAnimatedBackground(current.appearance, seedColor, parsed),
           error: null,
         }
       })
+    },
+    persistAnimatedBackground: (value: AnimatedBackgroundConfig) => {
+      const nextAppearance = appearanceWithAnimatedBackground(
+        appearanceState.appearance,
+        seedColor,
+        parseAnimatedBackground(value),
+      )
+      localStorage.setItem('kuro.themeAppearance', JSON.stringify(nextAppearance))
+      setAppearanceState({ appearance: nextAppearance, error: null })
     },
     applyKuroTheme: (value: KuroThemeDocument) => {
       const parsed = parseKuroThemeDocument(value)
@@ -267,7 +285,7 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
         String(values?.[name] ?? match),
       )
     },
-  }), [appearanceState.error, animatedBackground, language, locale, paletteColors, resolvedTheme, seedColor, systemColors, systemColorsAvailable, systemColorsError, theme])
+  }), [appearanceState, animatedBackground, language, locale, paletteColors, resolvedTheme, seedColor, systemColors, systemColorsAvailable, systemColorsError, theme])
 
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>
 }
