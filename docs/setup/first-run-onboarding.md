@@ -23,9 +23,9 @@ Users can skip a step or jump to the finished page at any point. Completing setu
 
 ### 2. Choose a school (optional)
 
-Offer school search and selection, with a clear **Skip** action. Save the choice so it is available in Settings and can prefill the provider login details.
+Offer school search and selection, with a clear **Skip** action. Save the choice so it is available in Settings and can prefill the provider login details. When a matching schedule profile is available, select it too; if none is found, keep the current profile.
 
-The step searches KURO's school directory and saves the selection using the same local school setting used by Settings. Directory entries that have a Zermelo portal can prefill that portal.
+The step searches KURO's school directory and saves the selection using the same local school setting used by Settings. It searches built-in, community, and custom schedule profiles using the same school-name matching rules as Settings. Directory entries that have a Zermelo portal can prefill that portal.
 
 ### 3. Choose a provider
 
@@ -73,7 +73,7 @@ Show the KURO logo again, then softly float in the completion message, optional 
 | --- | --- |
 | Language | Dutch and English are available and stored locally. |
 | Providers | Somtoday and Zermelo login flows exist; onboarding presents only the chosen provider's login section and resumes after Somtoday web authorization. |
-| School | Onboarding and Settings use the same local school setting; the school directory also includes some Zermelo portal mappings. |
+| School | Onboarding and Settings use the same local school setting and schedule-profile matching behavior; the school directory also includes some Zermelo portal mappings. |
 | Notifications | Preferences are stored locally; permission is requested separately when enabling notifications. |
 | Appearance | Onboarding reuses KURO's light, dark, system, seed-color, and Android M3 preferences; Vesper is the default seed palette. |
 | Background | A supported animated effect is randomly selected as the first-run default; onboarding lets users choose another effect or disable animation. |

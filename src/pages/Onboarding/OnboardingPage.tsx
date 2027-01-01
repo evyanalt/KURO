@@ -15,12 +15,14 @@ import {
 } from '../../lib/onboarding'
 import {
   filterSomtodaySchools,
+  findSomtodaySchoolProfile,
   loadSomtodaySchools,
   readStoredSomtodaySchool,
   saveStoredSomtodaySchool,
   type SomtodaySchool,
   type StoredSomtodaySchool,
 } from '../../lib/somtodaySchools'
+import { genericScheduleProfile } from '../../lib/scheduleProfiles'
 import {
   readNotificationPreferences,
   saveNotificationPreferences,
@@ -29,7 +31,9 @@ import {
 import { isAndroidNative } from '../../providers/capacitor/SomtodayBridge'
 import { useNotifications } from '../../providers/NotificationProvider'
 import { usePreferences } from '../../providers/PreferencesProvider'
+import { useScheduleProfiles } from '../../providers/ScheduleProfilesProvider'
 import { useThemeLibrary } from '../../providers/ThemeLibraryProvider'
+import { useCommunityScheduleProfiles } from '../../hooks/useCommunityScheduleProfiles'
 import { setActiveProviderId, getActiveProviderId } from '../../providers/activeProvider'
 import { OnboardingLoginStep } from './OnboardingLoginStep'
 import './OnboardingPage.css'
@@ -71,6 +75,8 @@ export function OnboardingPage() {
     applyKuroTheme,
   } = usePreferences()
   const notificationDelivery = useNotifications()
+  const { customProfiles, selectProfile, selectedProfileId, storageError } = useScheduleProfiles()
+  const communityQuery = useCommunityScheduleProfiles()
   const reduceMotion = useReducedMotion()
   const requestedStep = searchParams.get('step')
   const [step, setStep] = useState<OnboardingStep>(() => isStep(requestedStep) ? requestedStep : 'welcome')
@@ -85,6 +91,10 @@ export function OnboardingPage() {
   const initialSchool = useMemo(() => readStoredSomtodaySchool(), [])
   const [selectedSchool, setSelectedSchool] = useState<StoredSomtodaySchool | null>(initialSchool.school)
   const [schoolError, setSchoolError] = useState<string | null>(initialSchool.error)
+  const [schoolProfileError, setSchoolProfileError] = useState<string | null>(null)
+  const [schoolProfileNotice, setSchoolProfileNotice] = useState('')
+  const [pendingProfileSchool, setPendingProfileSchool] = useState<SomtodaySchool | null>(null)
+  const [profileLookupAttempted, setProfileLookupAttempted] = useState(false)
   const [notificationState, setNotificationState] = useState(readNotificationPreferences)
   const [finishError, setFinishError] = useState('')
   const [preferenceError, setPreferenceError] = useState('')
@@ -131,6 +141,35 @@ export function OnboardingPage() {
   }, [step, t])
 
   useEffect(() => {
+    if (!pendingProfileSchool || communityQuery.isLoading) return
+    const profiles = [genericScheduleProfile, ...(communityQuery.data ?? []), ...customProfiles]
+    const profile = findSomtodaySchoolProfile(pendingProfileSchool, profiles)
+    if (profile) {
+      if (profile.id !== selectedProfileId && !selectProfile(profile.id)) {
+        setSchoolProfileError(storageError ?? t('settings.schoolProfileSaveError'))
+        setSchoolProfileNotice('')
+      } else {
+        setSchoolProfileNotice(t('settings.schoolProfileSelected', { profile: profile.name }))
+      }
+    } else {
+      setSchoolProfileNotice(t(communityQuery.isError
+        ? 'settings.schoolProfileNotFoundWithLoadError'
+        : 'settings.schoolProfileNotFound'))
+    }
+    setPendingProfileSchool(null)
+  }, [
+    communityQuery.data,
+    communityQuery.isError,
+    communityQuery.isLoading,
+    customProfiles,
+    pendingProfileSchool,
+    selectProfile,
+    selectedProfileId,
+    storageError,
+    t,
+  ])
+
+  useEffect(() => {
     setStep(isStep(requestedStep) ? requestedStep : 'welcome')
   }, [requestedStep])
 
@@ -159,8 +198,12 @@ export function OnboardingPage() {
 
   function chooseSchool(school: SomtodaySchool) {
     setSchoolError(null)
+    setSchoolProfileError(null)
+    setSchoolProfileNotice('')
     try {
       setSelectedSchool(saveStoredSomtodaySchool(school))
+      setPendingProfileSchool(school)
+      setProfileLookupAttempted(true)
     } catch (error) {
       setSchoolError(error instanceof Error ? error.message : t('settings.schoolSaveError'))
     }
@@ -392,7 +435,10 @@ export function OnboardingPage() {
                   <p className="onboarding-message" role="status">{t('onboarding.schoolNoResults')}</p>
                 )}
                 {schoolError && <p className="settings-inline-error" role="alert">{t('onboarding.schoolLoadError', { error: schoolError })}</p>}
-                {selectedSchool && <p className="settings-inline-notice" role="status">{t('onboarding.schoolSaved')}</p>}
+                {profileLookupAttempted && communityQuery.isError && <p className="settings-inline-error" role="alert">{t('settings.schoolProfileLoadError')}</p>}
+                {schoolProfileError && <p className="settings-inline-error" role="alert">{schoolProfileError}</p>}
+                {selectedSchool && !schoolProfileNotice && <p className="settings-inline-notice" role="status">{t('onboarding.schoolSaved')}</p>}
+                {schoolProfileNotice && <p className="settings-inline-notice" role="status">{schoolProfileNotice}</p>}
                 <div className="onboarding-actions">
                   <button type="button" className="theme-builder-action theme-builder-primary" onClick={skipStep}>
                     {t('onboarding.continue')}<ArrowRight size={16} aria-hidden="true" />
