@@ -7,6 +7,7 @@ Icon: Plasma Wave
 
 # Changes
 - Made the school selector in the onboarding also set the schedule profile.
+- Keep the randomly chosen onboarding background after setup.
 # New features
 
 # Testing focuses
