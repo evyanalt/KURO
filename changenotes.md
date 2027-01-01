@@ -6,7 +6,7 @@ Build date: x
 Icon: Plasma Wave
 
 # Changes
-
+- Made the school selector in the onboarding also set the schedule profile.
 # New features
 
 # Testing focuses
