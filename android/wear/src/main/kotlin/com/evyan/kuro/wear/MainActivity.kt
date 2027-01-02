@@ -42,6 +42,7 @@ import com.evyan.kuro.core.TimetableSnapshot
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
+import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
@@ -67,7 +68,9 @@ class MainActivity : ComponentActivity() {
         snapshot = repository.cachedTimetable()
         setContent {
             val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+            val now = Clock.System.now()
             val upcomingDays = snapshot?.days?.filter { it.date >= today }.orEmpty()
+            val nextLesson = findNextLesson(upcomingDays, now)
             val primary = wearTheme?.primary?.toComposeColor() ?: Accent
             val onPrimary = wearTheme?.onPrimary?.toComposeColor() ?: Color(0xFF271442)
             val secondary = wearTheme?.secondary?.toComposeColor() ?: Color(0xFFD0C5E2)
@@ -143,6 +146,15 @@ class MainActivity : ComponentActivity() {
                         }
 
                         snapshot?.let { current ->
+                            nextLesson?.let { (day, lesson) ->
+                                NextLessonCard(
+                                    day = day,
+                                    lesson = lesson,
+                                    today = today,
+                                    isInProgress = lesson.startAt <= now,
+                                )
+                            }
+
                             SyncStatus(
                                 snapshot = current,
                                 isOnline = hasSyncedThisLaunch && refreshError == null,
@@ -197,6 +209,66 @@ class MainActivity : ComponentActivity() {
                 isRefreshing = false
             }
         }
+    }
+}
+
+internal fun findNextLesson(
+    days: List<ScheduleDay>,
+    now: Instant,
+): Pair<ScheduleDay, Lesson>? =
+    days.asSequence()
+        .flatMap { day -> day.lessons.asSequence().map { day to it } }
+        .filter { (_, lesson) -> lesson.endAt > now }
+        .minByOrNull { (_, lesson) -> lesson.startAt }
+
+@Composable
+private fun NextLessonCard(
+    day: ScheduleDay,
+    lesson: Lesson,
+    today: LocalDate,
+    isInProgress: Boolean,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(SurfaceVariant)
+            .border(1.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(20.dp))
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        Text(
+            if (isInProgress) "NU BEZIG" else "VOLGENDE LES",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold,
+        )
+        Text(
+            "${day.date.weekdayLabel(today)} · ${lesson.startTime.clockLabel()}",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            lesson.locationLabel(),
+            modifier = Modifier
+                .clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.primary)
+                .padding(horizontal = 10.dp, vertical = 5.dp),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onPrimary,
+            fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            lesson.subjectLabel(),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -278,15 +350,11 @@ private fun DaySection(
 
 @Composable
 private fun LessonCard(lesson: Lesson) {
-    val subject = lesson.subject?.takeIf { it.isNotBlank() }
-        ?: lesson.subjects?.firstOrNull()?.takeIf { it.isNotBlank() }
-        ?: "Les"
+    val subject = lesson.subjectLabel()
     val teacher = lesson.teacher ?: lesson.teachers?.firstOrNull()
-    val room = lesson.room ?: lesson.rooms?.firstOrNull()
     val details = listOfNotNull(
         lesson.period?.let { "${it}e uur" },
         teacher?.takeIf { it.isNotBlank() },
-        room?.takeIf { it.isNotBlank() },
     ).joinToString(" · ")
     val statusLabel = lesson.status.label()
     val accent = when (lesson.status) {
@@ -342,6 +410,14 @@ private fun LessonCard(lesson: Lesson) {
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                lesson.locationLabel(),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -401,6 +477,16 @@ private fun LocalDate.weekdayLabel(today: LocalDate): String = when {
 
 private fun LocalDate.shortDateLabel(): String =
     "${dayOfMonth} ${dutchMonths[monthNumber - 1]}"
+
+private fun Lesson.subjectLabel(): String =
+    subject?.takeIf { it.isNotBlank() }
+        ?: subjects?.firstOrNull()?.takeIf { it.isNotBlank() }
+        ?: "Les"
+
+private fun Lesson.locationLabel(): String =
+    room?.takeIf { it.isNotBlank() }
+        ?: rooms?.firstOrNull { it.isNotBlank() }
+        ?: "Lokaal onbekend"
 
 private fun String.clockLabel(): String = take(5).trimEnd(':')
 
