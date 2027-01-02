@@ -28,6 +28,45 @@ data class WearThemeColors(
     }
 }
 
+enum class WearThemeOption(
+    val key: String,
+    val label: String,
+    private val presetColors: WearThemeColors?,
+) {
+    phone("phone", "Telefoon", null),
+    lavender(
+        "lavender",
+        "Lavendel",
+        WearThemeColors("#D7C3FF", "#271442", "#D0C5E2", "#8FE1BD"),
+    ),
+    ocean(
+        "ocean",
+        "Oceaan",
+        WearThemeColors("#90CAF9", "#06213A", "#B9D8FF", "#80CBC4"),
+    ),
+    sunset(
+        "sunset",
+        "Zonsondergang",
+        WearThemeColors("#FFB4AB", "#442B2A", "#F2B8A2", "#E8C86A"),
+    ),
+    ;
+
+    fun colors(phoneColors: WearThemeColors?): WearThemeColors =
+        presetColors ?: phoneColors ?: DEFAULT_COLORS
+
+    companion object {
+        private val DEFAULT_COLORS = WearThemeColors(
+            primary = "#D7C3FF",
+            onPrimary = "#271442",
+            secondary = "#D0C5E2",
+            tertiary = "#8FE1BD",
+        )
+
+        fun fromKey(key: String?): WearThemeOption =
+            entries.firstOrNull { it.key == key } ?: phone
+    }
+}
+
 class WearThemeStore(context: Context) {
     private val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
 
@@ -64,6 +103,17 @@ class WearThemeStore(context: Context) {
         Log.i(TAG, "KURO colors received from phone.")
     }
 
+    fun selectedOption(): WearThemeOption =
+        WearThemeOption.fromKey(preferences.getString(SELECTED_OPTION_KEY, null))
+
+    fun select(option: WearThemeOption) {
+        check(
+            preferences.edit()
+                .putString(SELECTED_OPTION_KEY, option.key)
+                .commit(),
+        ) { "Unable to save the Wear OS color theme." }
+    }
+
     fun addListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
         preferences.registerOnSharedPreferenceChangeListener(listener)
     }
@@ -80,6 +130,7 @@ class WearThemeStore(context: Context) {
 
     companion object {
         const val PALETTE_KEY = "palette"
+        const val SELECTED_OPTION_KEY = "selected_theme"
         private const val PREFERENCES = "kuro_wear_theme"
         private const val TAG = "KURO-Wear"
     }

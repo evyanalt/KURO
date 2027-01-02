@@ -1,6 +1,12 @@
 package com.evyan.kuro.wear
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -50,11 +56,25 @@ import kotlinx.datetime.toLocalDateTime
 class MainActivity : ComponentActivity() {
     private lateinit var repository: WearScheduleRepository
     private lateinit var themeStore: WearThemeStore
+    private lateinit var notificationSettingsStore: WearNotificationSettingsStore
     private var snapshot by mutableStateOf<TimetableSnapshot?>(null)
     private var wearTheme by mutableStateOf<WearThemeColors?>(null)
+    private var selectedTheme by mutableStateOf(WearThemeOption.phone)
+    private var notificationSettings by mutableStateOf(WearNotificationSettings())
+    private var notificationsAllowed by mutableStateOf(false)
+    private var notificationPermissionRequestable by mutableStateOf(false)
+    private var showSettings by mutableStateOf(false)
     private var isRefreshing by mutableStateOf(false)
     private var refreshError by mutableStateOf<String?>(null)
     private var hasSyncedThisLaunch by mutableStateOf(false)
+    private val notificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            notificationsAllowed = WearLessonNotifications.isAllowed(this)
+            notificationPermissionRequestable = canRequestNotificationPermission()
+            if (granted && notificationsAllowed) {
+                updateNotificationSettings(notificationSettings.copy(lessonRemindersEnabled = true))
+            }
+        }
     private val themeListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == WearThemeStore.PALETTE_KEY) wearTheme = themeStore.read()
     }
@@ -63,17 +83,23 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         repository = WearScheduleRepository(applicationContext)
         themeStore = WearThemeStore(applicationContext)
+        notificationSettingsStore = WearNotificationSettingsStore(applicationContext)
         wearTheme = themeStore.read()
+        selectedTheme = themeStore.selectedOption()
+        notificationSettings = notificationSettingsStore.read()
+        notificationsAllowed = WearLessonNotifications.isAllowed(this)
+        notificationPermissionRequestable = canRequestNotificationPermission()
         snapshot = repository.cachedTimetable()
         setContent {
             val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
             val now = Clock.System.now()
             val upcomingDays = snapshot?.days?.filter { it.date >= today }.orEmpty()
             val nextLesson = findNextLesson(upcomingDays, now)
-            val primary = wearTheme?.primary?.toComposeColor() ?: Accent
-            val onPrimary = wearTheme?.onPrimary?.toComposeColor() ?: Color(0xFF271442)
-            val secondary = wearTheme?.secondary?.toComposeColor() ?: Color(0xFFD0C5E2)
-            val tertiary = wearTheme?.tertiary?.toComposeColor() ?: Success
+            val palette = selectedTheme.colors(wearTheme)
+            val primary = palette.primary.toComposeColor()
+            val onPrimary = palette.onPrimary.toComposeColor()
+            val secondary = palette.secondary.toComposeColor()
+            val tertiary = palette.tertiary.toComposeColor()
 
             MaterialTheme {
                 val colorScheme = (dynamicColorScheme(applicationContext) ?: MaterialTheme.colorScheme).copy(
@@ -126,55 +152,89 @@ class MainActivity : ComponentActivity() {
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold,
                             )
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
+                            if (showSettings) {
+                                Text(
+                                    "Instellingen",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onBackground,
+                                )
+                                CompactButton(
+                                    onClick = { showSettings = false },
+                                ) {
+                                    Text("Rooster")
+                                }
+                            } else {
                                 Text(
                                     "Rooster",
                                     style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onBackground,
                                 )
-                                CompactButton(
-                                    onClick = ::refresh,
-                                    enabled = !isRefreshing,
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
-                                    Text(if (isRefreshing) "Bezig…" else "Ververs")
+                                    CompactButton(
+                                        onClick = ::refresh,
+                                        enabled = !isRefreshing,
+                                    ) {
+                                        Text(if (isRefreshing) "Bezig…" else "Ververs")
+                                    }
+                                    CompactButton(onClick = { showSettings = true }) {
+                                        Text("Instel.")
+                                    }
                                 }
                             }
                         }
 
-                        snapshot?.let { current ->
-                            nextLesson?.let { (day, lesson) ->
-                                NextLessonCard(
-                                    day = day,
-                                    lesson = lesson,
-                                    today = today,
-                                    isInProgress = lesson.startAt <= now,
-                                )
-                            }
-
-                            SyncStatus(
-                                snapshot = current,
-                                isOnline = hasSyncedThisLaunch && refreshError == null,
+                        if (showSettings) {
+                            WearSettingsContent(
+                                notificationSettings = notificationSettings,
+                                notificationsAllowed = notificationsAllowed,
+                                notificationPermissionRequestable = notificationPermissionRequestable,
+                                selectedTheme = selectedTheme,
+                                phoneTheme = wearTheme,
+                                onToggleLessonReminders = ::toggleLessonReminders,
+                                onSelectLeadTime = { minutes ->
+                                    updateNotificationSettings(notificationSettings.copy(lessonLeadMinutes = minutes))
+                                },
+                                onRequestNotificationPermission = ::requestNotificationPermission,
+                                onOpenNotificationSettings = ::openNotificationSettings,
+                                onSelectTheme = ::selectTheme,
+                                themeOptions = WearThemeOption.entries,
                             )
-
-                            refreshError?.let { ErrorMessage(it) }
-
-                            if (upcomingDays.isEmpty()) {
-                                EmptySchedule("Geen lessen meer in je rooster.")
-                            } else {
-                                upcomingDays.forEachIndexed { index, day ->
-                                    DaySection(
+                        } else {
+                            snapshot?.let { current ->
+                                nextLesson?.let { (day, lesson) ->
+                                    NextLessonCard(
                                         day = day,
+                                        lesson = lesson,
                                         today = today,
-                                        isFirst = index == 0,
+                                        isInProgress = lesson.startAt <= now,
                                     )
                                 }
-                            }
-                        } ?: EmptySchedule(
-                            refreshError ?: "Open KURO op je telefoon om je rooster te koppelen.",
-                        )
+
+                                SyncStatus(
+                                    snapshot = current,
+                                    isOnline = hasSyncedThisLaunch && refreshError == null,
+                                )
+
+                                refreshError?.let { ErrorMessage(it) }
+
+                                if (upcomingDays.isEmpty()) {
+                                    EmptySchedule("Geen lessen meer in je rooster.")
+                                } else {
+                                    upcomingDays.forEachIndexed { index, day ->
+                                        DaySection(
+                                            day = day,
+                                            today = today,
+                                            isFirst = index == 0,
+                                        )
+                                    }
+                                }
+                            } ?: EmptySchedule(
+                                refreshError ?: "Open KURO op je telefoon om je rooster te koppelen.",
+                            )
+                        }
                     }
                 }
             }
@@ -185,6 +245,11 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         themeStore.addListener(themeListener)
         wearTheme = themeStore.read()
+        selectedTheme = themeStore.selectedOption()
+        notificationSettings = notificationSettingsStore.read()
+        notificationsAllowed = WearLessonNotifications.isAllowed(this)
+        notificationPermissionRequestable = canRequestNotificationPermission()
+        WearReminderScheduler.scheduleNext(applicationContext)
     }
 
     override fun onStop() {
@@ -199,6 +264,7 @@ class MainActivity : ComponentActivity() {
             try {
                 snapshot = repository.refresh()
                 hasSyncedThisLaunch = true
+                WearReminderScheduler.scheduleNext(applicationContext)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -206,6 +272,181 @@ class MainActivity : ComponentActivity() {
                 snapshot = repository.cachedTimetable()
             } finally {
                 isRefreshing = false
+            }
+        }
+    }
+
+    private fun toggleLessonReminders() {
+        if (notificationSettings.lessonRemindersEnabled) {
+            updateNotificationSettings(notificationSettings.copy(lessonRemindersEnabled = false))
+        } else {
+            requestNotificationPermission()
+        }
+    }
+
+    private fun requestNotificationPermission() {
+        notificationsAllowed = WearLessonNotifications.isAllowed(this)
+        notificationPermissionRequestable = canRequestNotificationPermission()
+        if (notificationsAllowed) {
+            updateNotificationSettings(notificationSettings.copy(lessonRemindersEnabled = true))
+        } else if (notificationPermissionRequestable) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            openNotificationSettings()
+        }
+    }
+
+    private fun canRequestNotificationPermission(): Boolean =
+        Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+
+    private fun openNotificationSettings() {
+        startActivity(
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName),
+        )
+    }
+
+    private fun updateNotificationSettings(settings: WearNotificationSettings) {
+        notificationSettingsStore.save(settings)
+        notificationSettings = settings
+        WearReminderScheduler.scheduleNext(applicationContext)
+    }
+
+    private fun selectTheme(option: WearThemeOption) {
+        themeStore.select(option)
+        selectedTheme = option
+        WearTilesUpdater.requestAll(applicationContext)
+    }
+}
+
+@Composable
+private fun WearSettingsContent(
+    notificationSettings: WearNotificationSettings,
+    notificationsAllowed: Boolean,
+    notificationPermissionRequestable: Boolean,
+    selectedTheme: WearThemeOption,
+    phoneTheme: WearThemeColors?,
+    onToggleLessonReminders: () -> Unit,
+    onSelectLeadTime: (Int) -> Unit,
+    onRequestNotificationPermission: () -> Unit,
+    onOpenNotificationSettings: () -> Unit,
+    onSelectTheme: (WearThemeOption) -> Unit,
+    themeOptions: List<WearThemeOption>,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(
+            "MELDINGEN",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold,
+        )
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                "Lesherinneringen",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            CompactButton(onClick = onToggleLessonReminders) {
+                Text(if (notificationSettings.lessonRemindersEnabled) "Uitschakelen" else "Inschakelen")
+            }
+        }
+        Text(
+            if (notificationsAllowed) {
+                "Melding ${notificationSettings.lessonLeadMinutes} min vóór elke les."
+            } else {
+                "Sta meldingen toe om lesherinneringen te ontvangen."
+            },
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (!notificationsAllowed) {
+            CompactButton(
+                onClick = if (notificationPermissionRequestable) {
+                    onRequestNotificationPermission
+                } else {
+                    onOpenNotificationSettings
+                },
+            ) {
+                Text("Meldingen toestaan")
+            }
+        }
+        Text(
+            "Vooraf waarschuwen",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        WearNotificationSettings.ALLOWED_LEAD_MINUTES.sorted().chunked(2).forEach { minutes ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            ) {
+                minutes.forEach { leadMinutes ->
+                    CompactButton(onClick = { onSelectLeadTime(leadMinutes) }) {
+                        Text(
+                            if (notificationSettings.lessonLeadMinutes == leadMinutes) {
+                                "✓ ${leadMinutes}m"
+                            } else {
+                                "${leadMinutes}m"
+                            },
+                        )
+                    }
+                }
+            }
+        }
+
+        Text(
+            "KLEURTHEMA",
+            modifier = Modifier.padding(top = 8.dp),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold,
+        )
+        Text(
+            "Volg de telefoonkleuren of kies een accent.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        themeOptions.forEach { option ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(SurfaceVariant)
+                    .border(
+                        1.dp,
+                        if (option == selectedTheme) MaterialTheme.colorScheme.primary else Outline,
+                        RoundedCornerShape(18.dp),
+                    )
+                    .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(12.dp)
+                        .clip(CircleShape)
+                        .background(option.colors(phoneTheme).primary.toComposeColor()),
+                )
+                Text(
+                    option.label,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                CompactButton(
+                    onClick = { onSelectTheme(option) },
+                    enabled = option != selectedTheme,
+                ) {
+                    Text(if (option == selectedTheme) "Actief" else "Kies")
+                }
             }
         }
     }

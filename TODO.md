@@ -148,9 +148,11 @@
 - [x] Install the watch app on a physical Galaxy Watch4 (SM-R860, API 36) and verify standalone Wi-Fi and Somtoday host reachability.
 - [x] Verify phone-to-watch account handoff, live timetable fetch, and token rotation on a physical Galaxy Watch4; a live refresh also succeeded with phone Bluetooth disabled (the phone remained powered on and connected to Wi-Fi).
 - [x] Implement next-lesson and timetable Tiles.
+- [x] Add watch-local lesson reminders and notification permission controls.
+- [x] Add a watch settings page with synced-phone and local color themes.
 - [ ] Investigate watch-face support and compatibility.
 - [ ] Add watch background refresh.
-- [ ] Define and implement additional companion-phone customization and notification controls.
+- [ ] Define and implement additional companion-phone customization controls.
 
 ## Documentation
 

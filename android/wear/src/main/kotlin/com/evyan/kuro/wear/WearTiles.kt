@@ -59,7 +59,8 @@ abstract class ScheduleTileService : TileService() {
         val upcomingDays = snapshot?.days?.filter { it.date >= today }.orEmpty()
         val limit = if (this is TimetableTileService) TIMETABLE_TILE_LESSON_LIMIT else 1
         val lessons = findUpcomingLessons(upcomingDays, now, limit)
-        val colors = TileColors.from(WearThemeStore(this).read())
+        val themeStore = WearThemeStore(this)
+        val colors = TileColors.from(themeStore.selectedOption().colors(themeStore.read()))
         val root = buildTileLayout(this, tileContent(snapshot, lessons, today, now), colors)
         val layout = LayoutElementBuilders.Layout.Builder()
             .setRoot(root)
