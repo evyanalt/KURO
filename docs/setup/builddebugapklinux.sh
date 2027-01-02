@@ -4,6 +4,21 @@ RESET='\033[0m'
 START_TIME=$(date +%s)
 trap 'ELAPSED=$(( $(date +%s) - START_TIME )); echo -e "\033[34m[build]\033[0m Total execution time: ${ELAPSED}s"' EXIT
 BLUE='\033[0;34m'
+echo -e "\033[34m[build]\033[0m Checking for ADB devices"
+adb devices | grep -w "device" > /dev/null
+if [ $? -ne 0 ]; then
+    echo -e "\033[31m[build]\033[0m No connected devices found. Do you want to connect a device? Y/n"
+    read response
+    if [ "$response" != "N" ] && [ "$response" != "n" ]; then
+        echo -e "\033[34m[build]\033[0m Device ip and port:"
+        read response
+        adb connect $response
+        if [ $? -ne 0 ]; then
+            echo -e "\033[31m[build]\033[0m Failed to connect to device. Please check the IP and port and try again."
+            exit 1 
+        fi
+    fi
+fi
 echo -e "\033[34m[build]\033[0m Starting android debug build process"
 cd /home/evyans/Documents/KURO/android
 echo -e "\033[32m[build]\033[0m Syncing project with Gradle files"
