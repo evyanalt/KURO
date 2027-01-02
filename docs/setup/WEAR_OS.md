@@ -21,11 +21,12 @@ cd android
 ./gradlew :wear:assembleDebug
 ```
 
-The debug APK is written to `android/wear/build/outputs/apk/debug/wear-debug.apk`. Install the phone and watch apps, pair the devices, sign into Somtoday in the phone app, then open KURO on the phone to provision the account if the watch was not connected during sign-in. On the watch, tap **Ververs** to fetch the timetable.
+The debug APK is written to `android/wear/build/outputs/apk/debug/wear-debug.apk`. Install the phone and watch apps, pair the devices, sign into Somtoday in the phone app, then open KURO on the phone to provision the account if the watch was not connected during sign-in. On the watch, tap **Ververs** to fetch the timetable. To add a Tile, swipe through the watch-face carousel to **Add tiles**, then choose **KURO: volgende les** or **KURO: komende lessen**.
 
 ## Current limitations
 
-- The watch only supports manual timetable refresh. Background refresh, Tiles, watch-face support, notification preferences, and additional phone-driven customization are not implemented.
+- The watch only supports manual timetable refresh. Tiles display locally cached timetable data and are refreshed after a successful manual sync; they do not fetch from Somtoday themselves. Watch-face support, notification preferences, and additional phone-driven customization are not implemented.
+- The **Volgende les** Tile emphasizes the next lesson's room. The **Komende lessen** Tile shows up to three upcoming lessons and their rooms. Both open the watch app when tapped.
 - Phone theme changes sync the active primary, on-primary, secondary, and tertiary colors to the watch. The watch keeps its dark background and surfaces for round-screen readability.
 - Timetable snapshots are app-private on the watch, but are not encrypted at rest. The refresh credential is encrypted with Android Keystore.
 - If the watch is disconnected when the phone logs out, the phone cannot deliver the disconnect message immediately; the watch credential is cleared when that message is next delivered.

@@ -14,15 +14,33 @@ class NextLessonTest {
     fun selectsTheEarliestLessonThatHasNotEndedAcrossDays() {
         val now = Instant.parse("2027-01-02T08:45:00Z")
         val ended = lesson("ended", "08:00", "08:30")
+        val cancelled = lesson("cancelled", "08:50", "09:00").copy(status = LessonStatus.cancelled)
         val next = lesson("next", "09:00", "09:45")
         val later = lesson("later", "10:00", "10:45", "2027-01-03")
-        val today = day("2027-01-02", ended, next)
+        val today = day("2027-01-02", ended, cancelled, next)
         val tomorrow = day("2027-01-03", later)
 
         val selected = findNextLesson(listOf(tomorrow, today), now)
 
         assertEquals(today.date, selected?.first?.date)
         assertEquals("next", selected?.second?.id)
+    }
+
+    @Test
+    fun returnsTheRequestedUpcomingLessonsInStartTimeOrder() {
+        val now = Instant.parse("2027-01-02T08:45:00Z")
+        val first = lesson("first", "09:00", "09:45")
+        val second = lesson("second", "10:00", "10:45")
+        val third = lesson("third", "11:00", "11:45")
+        val tomorrow = lesson("tomorrow", "08:00", "08:45", "2027-01-03")
+
+        val selected = findUpcomingLessons(
+            listOf(day("2027-01-03", tomorrow), day("2027-01-02", third, first, second)),
+            now,
+            limit = 3,
+        )
+
+        assertEquals(listOf("first", "second", "third"), selected.map { it.second.id })
     }
 
     private fun day(date: String, vararg lessons: Lesson) =

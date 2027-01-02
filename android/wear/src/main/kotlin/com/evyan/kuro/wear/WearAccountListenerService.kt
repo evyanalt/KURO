@@ -16,9 +16,13 @@ class WearAccountListenerService : WearableListenerService() {
             )
             WearMessagePaths.DISCONNECT -> {
                 WearAccountStore(this).clearAccount()
+                WearTilesUpdater.requestAll(this)
                 Log.i(TAG, "Somtoday account removed from watch.")
             }
-            WearMessagePaths.THEME -> WearThemeStore(this).save(messageEvent.data.decodeToString())
+            WearMessagePaths.THEME -> {
+                WearThemeStore(this).save(messageEvent.data.decodeToString())
+                WearTilesUpdater.requestAll(this)
+            }
         }
     }
 
@@ -28,6 +32,7 @@ class WearAccountListenerService : WearableListenerService() {
                 .decodeFromString<WearSomtodayCredential>(payload)
                 .validate()
             store.saveCredential(credential)
+            WearTilesUpdater.requestAll(this)
             Log.i(TAG, "Somtoday account received from KURO phone app.")
         } catch (error: SerializationException) {
             Log.w(TAG, "Rejected an invalid Somtoday account handoff.")

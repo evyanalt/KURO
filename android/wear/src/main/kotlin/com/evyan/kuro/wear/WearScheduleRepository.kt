@@ -46,7 +46,10 @@ class WearScheduleRepository(private val context: Context) {
         val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
         val result = api.fetchTimetable(today, today.plus(DatePeriod(days = 13)))
         return when (result) {
-            is ProviderResult.Success -> result.value.also(store::saveTimetable)
+            is ProviderResult.Success -> result.value.also { snapshot ->
+                store.saveTimetable(snapshot)
+                WearTilesUpdater.requestAll(context)
+            }
             is ProviderResult.Failure -> throw IllegalStateException(result.error.message)
         }
     }

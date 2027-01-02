@@ -42,7 +42,6 @@ import com.evyan.kuro.core.TimetableSnapshot
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
@@ -211,15 +210,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-
-internal fun findNextLesson(
-    days: List<ScheduleDay>,
-    now: Instant,
-): Pair<ScheduleDay, Lesson>? =
-    days.asSequence()
-        .flatMap { day -> day.lessons.asSequence().map { day to it } }
-        .filter { (_, lesson) -> lesson.endAt > now }
-        .minByOrNull { (_, lesson) -> lesson.startAt }
 
 @Composable
 private fun NextLessonCard(
@@ -470,23 +460,8 @@ private fun ErrorMessage(message: String) {
     )
 }
 
-private fun LocalDate.weekdayLabel(today: LocalDate): String = when {
-    this == today -> "VANDAAG"
-    else -> dutchWeekdays[dayOfWeek.ordinal].uppercase()
-}
-
 private fun LocalDate.shortDateLabel(): String =
     "${dayOfMonth} ${dutchMonths[monthNumber - 1]}"
-
-private fun Lesson.subjectLabel(): String =
-    subject?.takeIf { it.isNotBlank() }
-        ?: subjects?.firstOrNull()?.takeIf { it.isNotBlank() }
-        ?: "Les"
-
-private fun Lesson.locationLabel(): String =
-    room?.takeIf { it.isNotBlank() }
-        ?: rooms?.firstOrNull { it.isNotBlank() }
-        ?: "Lokaal onbekend"
 
 private fun String.clockLabel(): String = take(5).trimEnd(':')
 
@@ -500,16 +475,6 @@ private fun LessonStatus.label(): String? = when (this) {
 
 private fun String.toComposeColor(): Color =
     Color(android.graphics.Color.parseColor(this))
-
-private val dutchWeekdays = listOf(
-    "maandag",
-    "dinsdag",
-    "woensdag",
-    "donderdag",
-    "vrijdag",
-    "zaterdag",
-    "zondag",
-)
 
 private val dutchMonths = listOf(
     "januari",

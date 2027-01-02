@@ -8,6 +8,7 @@ Icon: Plasma Wave
 # New features
 - WearOS build
   There's now a wearos build, currently only schedule. The theme gets synced from the mobile app.
+- Wear OS Tiles for the next lesson and upcoming timetable.
 - Homework details
 - Schedule caching
 
