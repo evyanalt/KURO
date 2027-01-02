@@ -127,6 +127,28 @@ describe('timetable repository', () => {
     expect(cached.freshness).toBe('fresh')
   })
 
+  it('exposes cached ranges immediately as pending and marks a successful refresh synced', async () => {
+    const cache = new TimetableCache(new MemoryStorage())
+    const initial = new TimetableRepository(provider(), cache)
+    await initial.refreshRange('2026-12-21', '2026-12-21')
+
+    let requestCount = 0
+    const repository = new TimetableRepository(provider({
+      async getScheduleRange(startDate, endDate): Promise<ProviderResult<ScheduleDay[]>> {
+        requestCount += 1
+        return { ok: true, data: [scheduleDay(startDate), scheduleDay(endDate)] }
+      },
+    }), cache)
+
+    const cached = repository.getCachedRange('2026-12-21', '2026-12-21')
+    expect(requestCount).toBe(0)
+    expect(cached.data?.[0].syncStatus).toBe('pending')
+
+    const refreshed = await repository.refreshRange('2026-12-21', '2026-12-21')
+    expect(requestCount).toBe(1)
+    expect(refreshed.data?.[0].syncStatus).toBe('synced')
+  })
+
   it('returns cached timetable data as stale after provider failure', async () => {
     const storage = new MemoryStorage()
     const cache = new TimetableCache(storage)
@@ -145,6 +167,7 @@ describe('timetable repository', () => {
 
     expect(result.source).toBe('cache')
     expect(result.freshness).toBe('stale')
+    expect(result.data?.syncStatus).toBe('pending')
     expect(result.data?.lessons).toHaveLength(1)
     expect(result.error?.code).toBe('NETWORK')
   })

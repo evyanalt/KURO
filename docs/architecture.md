@@ -113,6 +113,8 @@ The mock provider is explicitly identified by `providerId: 'mock'` and account `
 7. Register the provider in `src/providers/registry.ts` only after fixtures and normalization tests pass.
 8. Use `TimetableRepository` for caching and stale fallback rather than storing provider payloads in React state.
 
+Schedule queries seed their initial view from cached days and refresh in the background. Cached data is labeled as a local copy that has not synced yet until a successful provider refresh replaces it.
+
 ### Somtoday
 
 Somtoday integration is community-documented rather than officially documented. It needs verification of OAuth/PKCE behavior, school selection, callback behavior, API mappings, refresh behavior, and web/native security constraints.

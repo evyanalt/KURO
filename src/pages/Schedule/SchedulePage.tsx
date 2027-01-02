@@ -17,7 +17,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { LessonCard } from '../../components/schedule/LessonCard'
 import { HomeworkDetailsDialog, type HomeworkDetails } from '../../components/schoolwork/HomeworkDetailsDialog'
 import { HomeworkDescription } from '../../components/schoolwork/HomeworkDescription'
-import { createScheduleRepository, useScheduleRange } from '../../hooks/useSchedule'
+import { useScheduleRange } from '../../hooks/useSchedule'
 import { useCommunityScheduleProfiles } from '../../hooks/useCommunityScheduleProfiles'
 import { formatTime } from '../../lib/formatting'
 import { getScheduleSnapshot } from '../../lib/scheduleSnapshot'
@@ -148,6 +148,8 @@ export function SchedulePage() {
   const lessonLabel = lessons.length === 1 ? t('schedule.lesson') : t('schedule.lessons')
   const isCached = data?.freshness === 'stale'
   const weekIsCached = Boolean(weekData?.some((day) => day.freshness === 'stale'))
+  const isLocallyPending = data?.syncStatus === 'pending'
+  const weekIsLocallyPending = Boolean(weekData?.some((day) => day.syncStatus === 'pending'))
   const weekIsPartial = Boolean(weekData?.some((day) => day.partial))
   const snapshot = isToday && !isLoading && (!isError || Boolean(data))
     ? getScheduleSnapshot(dayProfile, lessons, now)
@@ -223,9 +225,6 @@ export function SchedulePage() {
       const providerId = getActiveProviderId()
       if (isAndroidNative()) {
         await getScheduleProvider(providerId).refresh?.(startDate, endDate)
-      } else {
-        const refreshed = await createScheduleRepository(providerId).refreshRange(startDate, endDate)
-        if (!refreshed.data) throw new Error(refreshed.error?.message ?? 'Timetable refresh failed.')
       }
       if (homeworkConnectionQuery.data === 'connected' && homeworkProvider.getHomeworkRange) {
         await homeworkQuery.refetch()
@@ -308,23 +307,31 @@ export function SchedulePage() {
       )}
 
       {view === 'day' && data && (
-        <div className={`schedule-refresh-status${isError || isCached ? ' schedule-refresh-status-stale' : ''}`} role="status">
+        <div className={`schedule-refresh-status${isError || isCached || isLocallyPending ? ' schedule-refresh-status-stale' : ''}`} role="status">
           <div className="schedule-refresh-copy">
             <span>
-              {isError || isCached
+              {isLocallyPending
+                ? t('schedule.localPending')
+                : isError || isCached
                 ? t('schedule.staleUpdatedAt', { time: formatUpdatedTime(dataUpdatedAt, locale) })
                 : isFetching
                   ? t('schedule.refreshing')
                   : t('schedule.lastUpdated', { time: formatUpdatedTime(dataUpdatedAt, locale) })}
             </span>
-            {(isError || isCached) && (
+            {isLocallyPending && (
+              <span>
+                {data?.warnings?.find((warning) => warning.code === 'STALE_DATA')?.message
+                  ?? t('schedule.staleDetail')}
+              </span>
+            )}
+            {(isError || isCached) && !isLocallyPending && (
               <span>
                 {data?.warnings?.find((warning) => warning.code === 'STALE_DATA')?.message
                   ?? t('schedule.staleDetail')}
               </span>
             )}
           </div>
-          {(isError || isCached || isFetching) && (
+          {(isError || isCached || isFetching || isLocallyPending) && (
             <button type="button" onClick={() => void refreshCurrentView()} disabled={isFetching}>
               <RefreshCw size={14} aria-hidden="true" />
               {t(isFetching ? 'schedule.refreshing' : 'schedule.refresh')}
@@ -333,11 +340,13 @@ export function SchedulePage() {
         </div>
       )}
 
-      {view === 'week' && (isWeekLoading || isWeekError || isWeekFetching || weekIsCached || weekIsPartial) && (
-        <div className={`schedule-refresh-status${isWeekError || weekIsCached ? ' schedule-refresh-status-stale' : ''}`} role={isWeekError && !weekData ? 'alert' : 'status'}>
+      {view === 'week' && (isWeekLoading || isWeekError || isWeekFetching || weekIsCached || weekIsLocallyPending || weekIsPartial) && (
+        <div className={`schedule-refresh-status${isWeekError || weekIsCached || weekIsLocallyPending ? ' schedule-refresh-status-stale' : ''}`} role={isWeekError && !weekData ? 'alert' : 'status'}>
           <div className="schedule-refresh-copy">
             <span>
-              {isWeekError
+              {weekIsLocallyPending
+                ? t('schedule.localPending')
+                : isWeekError
                 ? weekData
                   ? t('schedule.weekStaleUpdatedAt', {
                     time: formatUpdatedTime(weekScheduleQuery.dataUpdatedAt, locale),
@@ -351,7 +360,8 @@ export function SchedulePage() {
                   ? t('schedule.weekLoading')
                   : t('schedule.refreshing')}
             </span>
-            {(isWeekError || weekIsCached || weekIsPartial) && weekData && (
+            {weekIsLocallyPending && <span>{t('schedule.staleDetail')}</span>}
+            {(isWeekError || weekIsCached || weekIsPartial) && weekData && !weekIsLocallyPending && (
               <span>
                 {weekIsPartial
                   ? t('schedule.partialDetail')

@@ -53,6 +53,7 @@ export class TimetableRepository {
       data: {
         ...day,
         freshness: record.freshness,
+        syncStatus: 'pending',
         lastSuccessfulUpdate: record.lastSuccessfulUpdate,
         providerId: this.provider.id,
       },
@@ -70,6 +71,34 @@ export class TimetableRepository {
     return this.refreshDay(date)
   }
 
+  getCachedRange(startDate: string, endDate: string): RepositoryResult<ScheduleDay[]> {
+    const cached = enumerateDates(startDate, endDate)
+      .map((date) => this.getCachedDay(date))
+      .filter((result) => result.data)
+
+    if (cached.length === 0) {
+      return {
+        freshness: 'unavailable',
+        warnings: [],
+        partial: false,
+        source: 'none',
+      }
+    }
+
+    return {
+      data: cached.map((result) => result.data!),
+      freshness: cached.some((result) => result.freshness === 'stale') ? 'stale' : 'fresh',
+      lastSuccessfulUpdate: cached
+        .map((result) => result.lastSuccessfulUpdate)
+        .filter((value): value is string => Boolean(value))
+        .sort()
+        .at(-1),
+      warnings: mergeWarnings(cached.flatMap((result) => result.warnings)),
+      partial: cached.some((result) => result.partial),
+      source: 'cache',
+    }
+  }
+
   async refreshDay(date: string): Promise<RepositoryResult<ScheduleDay>> {
     const result = await this.provider.getSchedule(date)
     if (result.ok) {
@@ -77,6 +106,7 @@ export class TimetableRepository {
       const day: ScheduleDay = {
         ...result.data,
         freshness: result.data.freshness ?? 'fresh',
+        syncStatus: (result.data.freshness ?? 'fresh') === 'fresh' ? 'synced' : 'pending',
         lastSuccessfulUpdate: result.data.lastSuccessfulUpdate ?? now,
         providerId: this.provider.id,
       }
@@ -122,12 +152,16 @@ export class TimetableRepository {
       const result = await this.provider.getScheduleRange(startDate, endDate)
       if (result.ok) {
         const now = new Date().toISOString()
-        const days = result.data.map((day) => ({
-          ...day,
-          freshness: day.freshness ?? 'fresh',
-          lastSuccessfulUpdate: day.lastSuccessfulUpdate ?? now,
-          providerId: this.provider.id,
-        }))
+        const days = result.data.map((day) => {
+          const freshness = day.freshness ?? 'fresh'
+          return {
+            ...day,
+            freshness,
+            syncStatus: freshness === 'fresh' ? 'synced' as const : 'pending' as const,
+            lastSuccessfulUpdate: day.lastSuccessfulUpdate ?? now,
+            providerId: this.provider.id,
+          }
+        })
         const snapshot = this.createSnapshot(startDate, endDate, days, now)
         this.cache.writeDay(snapshot)
         const freshness = days.some((day) => day.freshness === 'stale') ? 'stale' : 'fresh'

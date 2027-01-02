@@ -43,6 +43,7 @@ export interface ScheduleDay {
   date: string
   lessons: Lesson[]
   freshness?: TimetableFreshness
+  syncStatus?: 'pending' | 'synced'
   lastSuccessfulUpdate?: string
   partial?: boolean
   warnings?: ScheduleWarning[]

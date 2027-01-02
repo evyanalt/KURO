@@ -23,10 +23,13 @@ export function useSchedule(date: string, providerId: ScheduleProviderId = getAc
   return useQuery({
     queryKey: ['schedule', providerId, date],
     queryFn: async () => {
-      const result = await repository.getDay(date)
+      const result = await repository.refreshDay(date)
       if (result.data) return result.data
       throw new Error(result.error?.message ?? 'The timetable is unavailable')
     },
+    initialData: () => repository.getCachedDay(date).data,
+    initialDataUpdatedAt: 0,
+    staleTime: 0,
   })
 }
 
@@ -40,9 +43,12 @@ export function useScheduleRange(
   return useQuery({
     queryKey: ['schedule-range', providerId, startDate, endDate],
     queryFn: async () => {
-      const result = await repository.getRange(startDate, endDate)
+      const result = await repository.refreshRange(startDate, endDate)
       if (result.data) return result.data
       throw new Error(result.error?.message ?? 'The timetable is unavailable')
     },
+    initialData: () => repository.getCachedRange(startDate, endDate).data,
+    initialDataUpdatedAt: 0,
+    staleTime: 0,
   })
 }

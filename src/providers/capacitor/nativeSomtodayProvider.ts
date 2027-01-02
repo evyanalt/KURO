@@ -43,6 +43,7 @@ function withCacheMetadata(day: ScheduleDay, resource: NativeResource<TimetableS
   return {
     ...day,
     freshness,
+    syncStatus: freshness === 'fresh' ? 'synced' : 'pending',
     lastSuccessfulUpdate: resource.lastSuccessfulUpdate ?? resource.snapshot?.fetchedAt,
     warnings,
     providerId: 'somtoday',

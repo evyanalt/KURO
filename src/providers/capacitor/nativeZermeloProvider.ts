@@ -28,6 +28,7 @@ function withCacheMetadata(
   return {
     ...day,
     freshness,
+    syncStatus: freshness === 'fresh' ? 'synced' : 'pending',
     lastSuccessfulUpdate: resource.lastSuccessfulUpdate ?? resource.snapshot?.fetchedAt,
     warnings,
     providerId: 'zermelo',

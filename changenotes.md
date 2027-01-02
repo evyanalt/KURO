@@ -14,6 +14,7 @@ Icon: Plasma Wave
 
 # New features
 - Homework details
+- Schedule caching
 
 # Testing focuses
 
