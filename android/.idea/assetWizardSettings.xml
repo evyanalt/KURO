@@ -80,7 +80,7 @@
                                             <option name="values">
                                               <map>
                                                 <entry key="color" value="000000" />
-                                                <entry key="imagePath" value="$PROJECT_DIR$/../media/brand/logo-fx/patternwaves.png" />
+                                                <entry key="imagePath" value="$PROJECT_DIR$/../media/brand/logo-fx/plasmawave.png" />
                                                 <entry key="scalingPercent" value="60" />
                                               </map>
                                             </option>
