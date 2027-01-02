@@ -15,6 +15,8 @@ import {
 } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { LessonCard } from '../../components/schedule/LessonCard'
+import { HomeworkDetailsDialog, type HomeworkDetails } from '../../components/schoolwork/HomeworkDetailsDialog'
+import { HomeworkDescription } from '../../components/schoolwork/HomeworkDescription'
 import { createScheduleRepository, useScheduleRange } from '../../hooks/useSchedule'
 import { useCommunityScheduleProfiles } from '../../hooks/useCommunityScheduleProfiles'
 import { formatTime } from '../../lib/formatting'
@@ -77,6 +79,7 @@ export function SchedulePage() {
   const [view, setView] = useState<'day' | 'week'>('day')
   const [now, setNow] = useState(() => new Date())
   const [refreshFailed, setRefreshFailed] = useState(false)
+  const [selectedHomework, setSelectedHomework] = useState<HomeworkDetails | null>(null)
 
   useEffect(() => {
     if (validRouteDate) setSelectedDate(validRouteDate)
@@ -478,9 +481,23 @@ export function SchedulePage() {
                   <li key={assignment.id}>
                     <span className="schedule-homework-subject">{getSubjectIcon(assignment.subject)}</span>
                     <div>
-                      <strong>{assignment.title}</strong>
+                      <button
+                        type="button"
+                        className="homework-item-title"
+                        onClick={() => setSelectedHomework({
+                          title: assignment.title,
+                          subject: assignment.subject,
+                          dueDate: assignment.dueDate ?? assignment.dueAt?.slice(0, 10),
+                          description: assignment.description,
+                          descriptionIsHtml: true,
+                          completed: assignment.completed,
+                        })}
+                        aria-label={t('homework.openDetails', { title: assignment.title })}
+                      >
+                        {assignment.title}
+                      </button>
                       {assignment.subject && <span>{assignment.subject}</span>}
-                      {assignment.description && <p>{assignment.description}</p>}
+                      {assignment.description && <HomeworkDescription html={assignment.description} />}
                     </div>
                     {assignment.completed === true
                       ? <Check className="schedule-homework-completed" size={17} aria-label={t('homework.completed')} />
@@ -495,6 +512,7 @@ export function SchedulePage() {
           {homeworkQuery.isError && homeworkConnectionQuery.data === 'connected' && (
             <p className="schedule-homework-error" role="status">{t('homework.providerLoadError')}</p>
           )}
+          <HomeworkDetailsDialog assignment={selectedHomework} onClose={() => setSelectedHomework(null)} />
           <div className="timeline-heading">
             <h2>{t(isToday ? 'schedule.lessonsTodayHeading' : 'schedule.lessonsDayHeading')}</h2>
             <span>{isLoading ? '—' : `${lessons.length} ${lessonLabel}`}</span>

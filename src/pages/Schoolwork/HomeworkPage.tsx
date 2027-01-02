@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { BookOpenCheck, Check, Circle, Plus, RefreshCw, Trash2 } from 'lucide-react'
 import { AnimatedList, type AnimatedListItem } from '../../components/schoolwork/AnimatedList'
 import { HomeworkDescription } from '../../components/schoolwork/HomeworkDescription'
+import { HomeworkDetailsDialog, type HomeworkDetails } from '../../components/schoolwork/HomeworkDetailsDialog'
 import { getSubjectIcon } from '../../lib/subjectIcons'
 import type { HomeworkAssignment as ProviderHomeworkAssignment } from '../../models/homework'
 import type { HomeworkAssignment as LocalHomeworkAssignment } from '../../models/schoolwork'
@@ -50,6 +51,7 @@ export function HomeworkPage() {
   const [homeworkRefreshError, setHomeworkRefreshError] = useState('')
   const [loadingMoreHomework, setLoadingMoreHomework] = useState(false)
   const [loadMoreHomeworkError, setLoadMoreHomeworkError] = useState('')
+  const [selectedAssignment, setSelectedAssignment] = useState<HomeworkDetails | null>(null)
   const nowKey = todayKey()
   const tomorrowKey = dateOffsetKey(1)
   const nativeAndroid = isAndroidNative()
@@ -128,6 +130,17 @@ export function HomeworkPage() {
     }
   }
 
+  function openHomeworkDetails(entry: HomeworkListEntry, isLocal: boolean) {
+    setSelectedAssignment({
+      title: entry.title,
+      subject: entry.subject,
+      dueDate: entry.dueDate,
+      description: entry.description,
+      descriptionIsHtml: !isLocal,
+      completed: entry.completed,
+    })
+  }
+
   function renderHomeworkEntry(entry: HomeworkListEntry, isLocal: boolean) {
     const assignment = entry.assignment
     const date = entry.dueDate
@@ -160,7 +173,17 @@ export function HomeworkPage() {
         ) : null}
         <span className="homework-subject-icon">{getSubjectIcon(entry.subject)}</span>
         <div className="homework-item-copy">
-          <strong>{entry.title}</strong>
+          <button
+            className="homework-item-title"
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation()
+              openHomeworkDetails(entry, isLocal)
+            }}
+            aria-label={t('homework.openDetails', { title: entry.title })}
+          >
+            {entry.title}
+          </button>
           <span className={overdue ? 'homework-date-overdue' : undefined}>{detail}</span>
           {entry.description && (isLocal
             ? <p>{entry.description}</p>
@@ -359,6 +382,7 @@ export function HomeworkPage() {
                 <AnimatedList
                   items={providerRemaining.map(providerListEntry)}
                   renderItem={(entry) => renderHomeworkEntry(entry, false)}
+                  onItemSelect={(entry) => openHomeworkDetails(entry, false)}
                   itemClassName="homework-animated-provider"
                 />
               )}
@@ -420,6 +444,7 @@ export function HomeworkPage() {
                 <AnimatedList
                   items={localRemaining.map(localListEntry)}
                   renderItem={(entry) => renderHomeworkEntry(entry, true)}
+                  onItemSelect={(entry) => openHomeworkDetails(entry, true)}
                   itemClassName="homework-animated-local"
                 />
               )}
@@ -457,6 +482,7 @@ export function HomeworkPage() {
           </button>
         </form>
       </div>
+      <HomeworkDetailsDialog assignment={selectedAssignment} onClose={() => setSelectedAssignment(null)} />
     </section>
   )
 }

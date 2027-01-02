@@ -13,6 +13,7 @@ Icon: Plasma Wave
 - Fixed stale data message showing up when it's not needed.
 
 # New features
+- Homework details
 
 # Testing focuses
 
