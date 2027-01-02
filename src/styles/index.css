@@ -188,11 +188,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .summary-date { z-index: 1; display: grid; width: 74px; height: 74px; place-content: center; justify-items: center; border: 1px solid color-mix(in srgb, currentColor 12%, transparent); border-radius: 24px; background: color-mix(in srgb, var(--color-surface) 18%, transparent); }
 .summary-date strong { font: 820 25px/1 var(--font-display); }
 .summary-date span { margin-top: 4px; font-size: 9px; font-weight: 800; text-transform: uppercase; }
-.schedule-refresh-status { display: flex; min-height: 34px; align-items: center; gap: 10px; margin: 8px 2px 0; color: var(--color-ink-soft); font-size: 10px; flex-wrap: wrap; }
-.schedule-refresh-status > span { min-width: 0; }
-.schedule-refresh-status > span:nth-child(2) { color: var(--color-ink-muted); }
+.schedule-refresh-status { display: grid; min-height: 34px; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; margin: 8px 2px 0; color: var(--color-ink-soft); font-size: 10px; }
+.schedule-refresh-copy { display: grid; min-width: 0; gap: 3px; }
+.schedule-refresh-copy > span { min-width: 0; }
+.schedule-refresh-copy > span:nth-child(2) { color: var(--color-ink-muted); line-height: 1.45; }
 .schedule-refresh-status-stale { color: var(--color-warning-ink); }
-.schedule-refresh-status button { display: inline-flex; height: 30px; align-items: center; gap: 6px; margin-left: auto; padding: 0 10px; border: 1px solid var(--color-border); border-radius: 11px; background: var(--color-surface); color: var(--color-ink); font-size: 9px; font-weight: 800; white-space: nowrap; }
+.schedule-refresh-status button { display: inline-flex; height: 30px; align-items: center; justify-self: end; gap: 6px; padding: 0 10px; border: 1px solid var(--color-border); border-radius: 11px; background: var(--color-surface); color: var(--color-ink); font-size: 9px; font-weight: 800; white-space: nowrap; }
 .schedule-refresh-status button:disabled { opacity: .7; cursor: default; }
 .schedule-refresh-status button:disabled svg { animation: refresh-spin 1s linear infinite; }
 @keyframes refresh-spin { to { transform: rotate(360deg); } }
@@ -365,11 +366,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .homework-next-day-list { display: grid; gap: 8px; }
 .homework-next-day-item { min-width: 0; padding: 14px; border: 1px solid color-mix(in srgb, var(--color-accent-strong) 38%, var(--color-border)); border-radius: var(--radius-inner); background: var(--color-accent-soft); }
 .homework-animated-content { display: grid; width: 100%; min-width: 0; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.homework-unknown-completion { grid-template-columns: auto minmax(0, 1fr); }
 .homework-animated-content .homework-item-copy > strong { white-space: normal; }
 .homework-animated-content .homework-item-copy > p, .homework-animated-content .homework-description { white-space: pre-wrap; }
 .homework-animated-content .homework-check { width: 30px; height: 30px; }
 .homework-subject-icon { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 10px; background: var(--color-surface); color: var(--color-accent-strong); }
 .homework-date-overdue { color: var(--color-danger) !important; }
+.homework-load-more { display: grid; justify-items: center; gap: 8px; margin-top: 12px; }
+.homework-load-more > button { min-height: 36px; padding: 0 14px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-accent-soft); color: var(--color-accent-strong); font-size: 10px; font-weight: 800; }
+.homework-load-more > button:disabled { opacity: .65; cursor: wait; }
 .homework-next-day-item .homework-item-copy > strong { font-size: 13px; }
 .homework-next-day-item .homework-item-copy > span { font-size: 10px; }
 .homework-next-day-item .homework-item-copy > p, .homework-next-day-item .homework-description { font-size: 11px; }

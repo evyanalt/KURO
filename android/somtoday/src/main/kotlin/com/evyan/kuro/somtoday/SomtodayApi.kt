@@ -1,6 +1,7 @@
 package com.evyan.kuro.somtoday
 
 import com.evyan.kuro.core.HomeworkAssignment
+import com.evyan.kuro.core.HomeworkPageCursor
 import com.evyan.kuro.core.HomeworkSnapshot
 import com.evyan.kuro.core.GradeRecord
 import com.evyan.kuro.core.GradeSnapshot
@@ -46,6 +47,11 @@ class SomtodayApi(
     private val maxTimetableDays: Int = 31,
     private val includeServerErrorDetails: Boolean = false,
 ) : ScheduleProvider {
+    private data class PagedItems(
+        val items: List<JsonObject>,
+        val nextOffset: Int? = null,
+    )
+
     private val apiBaseUrl = validateApiBase(apiBaseUrl)
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -81,7 +87,7 @@ class SomtodayApi(
         )
         val fetched = paged("/rest/v1/afspraken", params)
         if (fetched is ProviderResult.Failure) return fetched
-        val items = (fetched as ProviderResult.Success).value
+        val items = (fetched as ProviderResult.Success).value.items
         val lessons = items.mapNotNull { parseLesson(it, studentId) }
         val byDate = lessons.groupBy { it.startAt.toLocalDateInTimeZone(timezone) }
         val days = (0 until numberOfDays).map { offset ->
@@ -112,9 +118,20 @@ class SomtodayApi(
     override suspend fun fetchHomework(
         startDate: LocalDate,
         endDate: LocalDate,
+    ): ProviderResult<HomeworkSnapshot> = fetchHomeworkPage(startDate, endDate)
+
+    suspend fun fetchHomeworkPage(
+        startDate: LocalDate,
+        endDate: LocalDate,
+        cursor: HomeworkPageCursor? = null,
     ): ProviderResult<HomeworkSnapshot> {
         if (endDate < startDate) {
             return ProviderResult.Failure(ProviderError.Api(400, "The homework date range is invalid."))
+        }
+        if (listOf(cursor?.appointmentOffset, cursor?.dayOffset, cursor?.weekOffset)
+                .filterNotNull().any { it < 0 || it > 10_000_000 }
+        ) {
+            return ProviderResult.Failure(ProviderError.Api(400, "The homework page cursor is invalid."))
         }
         val studentResult = resolveStudentId()
         if (studentResult is ProviderResult.Failure) return studentResult
@@ -127,8 +144,17 @@ class SomtodayApi(
         val assignments = linkedMapOf<String, HomeworkAssignment>()
         val warnings = mutableListOf<ScheduleWarning>()
         var unauthorized: ProviderError? = null
+        var appointmentOffset: Int? = null
+        var dayOffset: Int? = null
+        var weekOffset: Int? = null
 
-        endpointPaths.forEach { endpoint ->
+        endpointPaths.forEachIndexed { index, endpoint ->
+            val offset = when (index) {
+                0 -> cursor?.appointmentOffset
+                1 -> cursor?.dayOffset
+                else -> cursor?.weekOffset
+            }
+            if (cursor != null && offset == null) return@forEachIndexed
             val params = listOf(
                 "begintNaOfOp" to startDate.toString(),
                 "additional" to "swigemaaktVinkjes",
@@ -136,7 +162,13 @@ class SomtodayApi(
                 "additional" to "leerlingen",
                 "geenDifferentiatieOfGedifferentieerdVoorLeerling" to studentId,
             )
-            when (val result = paged("/rest/v1/$endpoint", params)) {
+            val result = paged(
+                "/rest/v1/$endpoint",
+                params,
+                startAt = offset ?: 0,
+                allowMore = true,
+            )
+            when (result) {
                 is ProviderResult.Failure -> {
                     if (result.error is ProviderError.Authentication) {
                         unauthorized = result.error
@@ -148,9 +180,16 @@ class SomtodayApi(
                         )
                     }
                 }
-                is ProviderResult.Success -> result.value
+                is ProviderResult.Success -> result.value.items
                     .mapNotNull { parseHomework(it, studentId, startDate, endDate) }
                     .forEach { assignments[it.id] = it }
+            }
+            if (result is ProviderResult.Success) {
+                when (index) {
+                    0 -> appointmentOffset = result.value.nextOffset
+                    1 -> dayOffset = result.value.nextOffset
+                    else -> weekOffset = result.value.nextOffset
+                }
             }
         }
 
@@ -170,6 +209,9 @@ class SomtodayApi(
             completeness = if (warnings.isEmpty()) "full" else "partial",
             warnings = warnings,
             assignments = values,
+            nextPage = if (appointmentOffset != null || dayOffset != null || weekOffset != null) {
+                HomeworkPageCursor(appointmentOffset, dayOffset, weekOffset)
+            } else null,
         )
         return ProviderResult.Success(snapshot, warnings)
     }
@@ -197,7 +239,7 @@ class SomtodayApi(
             fetched = paged(gradesPath, params)
         }
         if (fetched is ProviderResult.Failure) return fetched
-        val grades = (fetched as ProviderResult.Success).value.mapNotNull(::parseGrade)
+        val grades = (fetched as ProviderResult.Success).value.items.mapNotNull(::parseGrade)
         val now = Clock.System.now()
         val snapshot = GradeSnapshot(
             snapshotId = "somtoday-grades-$accountId-${now.toEpochMilliseconds()}",
@@ -214,7 +256,7 @@ class SomtodayApi(
     private suspend fun resolveStudentId(): ProviderResult<String> {
         val result = paged("/rest/v1/leerlingen", emptyList())
         if (result is ProviderResult.Failure) return result
-        val ids = (result as ProviderResult.Success).value
+        val ids = (result as ProviderResult.Success).value.items
             .mapNotNull { it.firstLinkId() }
             .distinct()
         return when (ids.size) {
@@ -232,11 +274,13 @@ class SomtodayApi(
         path: String,
         params: List<Pair<String, String>>,
         useRangeHeader: Boolean = false,
-    ): ProviderResult<List<JsonObject>> {
+        startAt: Int = 0,
+        allowMore: Boolean = false,
+    ): ProviderResult<PagedItems> {
         val items = mutableListOf<JsonObject>()
-        var rangeStart = 0
+        var rangeStart = startAt
         for (page in 0 until maxPages) {
-            val first = if (useRangeHeader) rangeStart else page * pageSize
+            val first = rangeStart
             val last = first + pageSize - 1
             val query = if (useRangeHeader) params else params + ("items" to "$first-$last")
             val url = "$apiBaseUrl$path?${query.joinToString("&") { "${encode(it.first)}=${encode(it.second)}" }}"
@@ -264,11 +308,12 @@ class SomtodayApi(
             if (contentRange == null) {
                 if (pageItems.size < pageSize) break
                 if (page == maxPages - 1) {
+                    if (allowMore) return ProviderResult.Success(PagedItems(items, last + 1))
                     return ProviderResult.Failure(
                         ProviderError.Pagination("Somtoday pagination could not be completed after $maxPages pages."),
                     )
                 }
-                if (useRangeHeader) rangeStart = last + 1
+                rangeStart = last + 1
                 continue
             }
             val match = CONTENT_RANGE.matchEntire(contentRange.trim())
@@ -289,8 +334,9 @@ class SomtodayApi(
             }
             if (total != null && receivedEnd + 1 >= total) break
             if (pageItems.size < pageSize) {
-                if (!useRangeHeader || total == null || receivedEnd + 1 >= total) break
+                if ((!useRangeHeader && !allowMore) || total == null || receivedEnd + 1 >= total) break
                 if (page == maxPages - 1) {
+                    if (allowMore) return ProviderResult.Success(PagedItems(items, receivedEnd + 1))
                     return ProviderResult.Failure(
                         ProviderError.Pagination("Somtoday returned more than $maxPages pages."),
                     )
@@ -299,13 +345,14 @@ class SomtodayApi(
                 continue
             }
             if (page == maxPages - 1) {
+                if (allowMore) return ProviderResult.Success(PagedItems(items, receivedEnd + 1))
                 return ProviderResult.Failure(
                     ProviderError.Pagination("Somtoday returned more than $maxPages pages."),
                 )
             }
-            if (useRangeHeader) rangeStart = receivedEnd + 1
+            rangeStart = receivedEnd + 1
         }
-        return ProviderResult.Success(items)
+        return ProviderResult.Success(PagedItems(items))
     }
 
     private suspend fun authorizedRequest(

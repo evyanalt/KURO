@@ -98,6 +98,72 @@ describe('Somtoday API client', () => {
     expect(result.data.warnings).toHaveLength(1)
   })
 
+  it('returns a homework continuation cursor instead of failing after the page limit', async () => {
+    const store = new InMemorySomtodayCredentialStore()
+    await store.put({
+      accountId: 'somtoday-account',
+      accessToken: 'access',
+      expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+      apiBaseUrl: 'https://api.somtoday.nl',
+    })
+    const homeworkRequests: string[] = []
+    const otherHomeworkRequestCounts = new Map<string, number>()
+    const fetchImpl = (async (input: RequestInfo | URL) => {
+      const url = new URL(String(input))
+      if (url.pathname === '/rest/v1/leerlingen') {
+        return jsonResponse({ items: [{ links: [{ id: 42 }] }] }, 200,
+          { 'Content-Range': 'items 0-0/1' })
+      }
+      if (url.pathname.endsWith('afspraaktoekenningen')) {
+        const range = url.searchParams.get('items') ?? ''
+        homeworkRequests.push(range)
+        const start = Number(range.split('-')[0])
+        return jsonResponse({
+          items: [{
+            links: [{ id: start + 10 }],
+            onderwerp: `Assignment ${start}`,
+            inleverDatumTijd: '2026-12-22T00:00:00',
+          }],
+        }, 200, { 'Content-Range': `items ${start}-${start}/3` })
+      }
+      if (url.pathname.endsWith('dagtoekenningen') || url.pathname.endsWith('weektoekenningen')) {
+        otherHomeworkRequestCounts.set(
+          url.pathname,
+          (otherHomeworkRequestCounts.get(url.pathname) ?? 0) + 1,
+        )
+        return jsonResponse({ items: [] }, 200, { 'Content-Range': 'items 0-0/0' })
+      }
+      return jsonResponse({}, 404)
+    }) as typeof fetch
+    const auth = new SomtodayAuth(store, fetchImpl)
+    const api = new SomtodayApiClient({
+      credentialStore: store,
+      auth,
+      accountId: 'somtoday-account',
+      fetchImpl,
+      pageSize: 1,
+      maxPages: 2,
+    })
+
+    const firstPage = await api.fetchHomework('2026-12-21', '2026-12-25')
+    expect(firstPage.ok).toBe(true)
+    if (!firstPage.ok) return
+    expect(firstPage.data.snapshot.assignments).toHaveLength(2)
+    expect(firstPage.data.snapshot.nextPage).toEqual({ appointmentOffset: 2 })
+
+    const secondPage = await api.fetchHomework(
+      '2026-12-21',
+      '2026-12-25',
+      firstPage.data.snapshot.nextPage,
+    )
+    expect(secondPage.ok).toBe(true)
+    if (!secondPage.ok) return
+    expect(secondPage.data.snapshot.assignments).toHaveLength(1)
+    expect(secondPage.data.snapshot.nextPage).toBeUndefined()
+    expect(homeworkRequests).toEqual(['0-0', '1-1', '2-2'])
+    expect([...otherHomeworkRequestCounts.values()]).toEqual([1, 1])
+  })
+
   it('loads all grade pages using the documented Range header and returns normalized grades', async () => {
     const store = new InMemorySomtodayCredentialStore()
     await store.put({

@@ -8,6 +8,10 @@ Icon: Plasma Wave
 # Changes
 - Made the school selector in the onboarding also set the schedule profile.
 - Keep the randomly chosen onboarding background after setup.
+- Removed homework-state box, since it's always unavailable.
+- Fixed homework loading when somtoday returns over 20 pages.
+- Fixed stale data message showing up when it's not needed.
+
 # New features
 
 # Testing focuses

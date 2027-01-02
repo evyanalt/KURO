@@ -30,4 +30,9 @@ export interface HomeworkSnapshot {
   completeness: 'full' | 'partial'
   warnings: import('./schedule').ScheduleWarning[]
   assignments: HomeworkAssignment[]
+  nextPage?: {
+    appointmentOffset?: number
+    dayOffset?: number
+    weekOffset?: number
+  }
 }

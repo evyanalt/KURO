@@ -306,19 +306,21 @@ export function SchedulePage() {
 
       {view === 'day' && data && (
         <div className={`schedule-refresh-status${isError || isCached ? ' schedule-refresh-status-stale' : ''}`} role="status">
-          <span>
-            {isError || isCached
-              ? t('schedule.staleUpdatedAt', { time: formatUpdatedTime(dataUpdatedAt, locale) })
-              : isFetching
-                ? t('schedule.refreshing')
-                : t('schedule.lastUpdated', { time: formatUpdatedTime(dataUpdatedAt, locale) })}
-          </span>
-          {(isError || isCached) && (
+          <div className="schedule-refresh-copy">
             <span>
-              {data?.warnings?.find((warning) => warning.code === 'STALE_DATA')?.message
-                ?? t('schedule.staleDetail')}
+              {isError || isCached
+                ? t('schedule.staleUpdatedAt', { time: formatUpdatedTime(dataUpdatedAt, locale) })
+                : isFetching
+                  ? t('schedule.refreshing')
+                  : t('schedule.lastUpdated', { time: formatUpdatedTime(dataUpdatedAt, locale) })}
             </span>
-          )}
+            {(isError || isCached) && (
+              <span>
+                {data?.warnings?.find((warning) => warning.code === 'STALE_DATA')?.message
+                  ?? t('schedule.staleDetail')}
+              </span>
+            )}
+          </div>
           {(isError || isCached || isFetching) && (
             <button type="button" onClick={() => void refreshCurrentView()} disabled={isFetching}>
               <RefreshCw size={14} aria-hidden="true" />
@@ -330,31 +332,33 @@ export function SchedulePage() {
 
       {view === 'week' && (isWeekLoading || isWeekError || isWeekFetching || weekIsCached || weekIsPartial) && (
         <div className={`schedule-refresh-status${isWeekError || weekIsCached ? ' schedule-refresh-status-stale' : ''}`} role={isWeekError && !weekData ? 'alert' : 'status'}>
-          <span>
-            {isWeekError
-              ? weekData
-                ? t('schedule.weekStaleUpdatedAt', {
-                  time: formatUpdatedTime(weekScheduleQuery.dataUpdatedAt, locale),
-                })
-                : t('schedule.loadError')
-              : weekIsCached
-                ? t('schedule.weekStaleUpdatedAt', {
-                  time: formatUpdatedTime(weekScheduleQuery.dataUpdatedAt, locale),
-                })
-              : isWeekLoading
-                ? t('schedule.weekLoading')
-                : t('schedule.refreshing')}
-          </span>
-          {(isWeekError || weekIsCached || weekIsPartial) && weekData && (
+          <div className="schedule-refresh-copy">
             <span>
-              {weekIsPartial
-                ? t('schedule.partialDetail')
-                : weekData.flatMap((day) => day.warnings ?? [])
-                  .find((warning) => warning.code === 'STALE_DATA')?.message
-                  ?? t('schedule.staleDetail')}
+              {isWeekError
+                ? weekData
+                  ? t('schedule.weekStaleUpdatedAt', {
+                    time: formatUpdatedTime(weekScheduleQuery.dataUpdatedAt, locale),
+                  })
+                  : t('schedule.loadError')
+                : weekIsCached
+                  ? t('schedule.weekStaleUpdatedAt', {
+                    time: formatUpdatedTime(weekScheduleQuery.dataUpdatedAt, locale),
+                  })
+                : isWeekLoading
+                  ? t('schedule.weekLoading')
+                  : t('schedule.refreshing')}
             </span>
-          )}
-          {isWeekError && !weekData && <span>{t('schedule.loadErrorDetail')}</span>}
+            {(isWeekError || weekIsCached || weekIsPartial) && weekData && (
+              <span>
+                {weekIsPartial
+                  ? t('schedule.partialDetail')
+                  : weekData.flatMap((day) => day.warnings ?? [])
+                    .find((warning) => warning.code === 'STALE_DATA')?.message
+                    ?? t('schedule.staleDetail')}
+              </span>
+            )}
+            {isWeekError && !weekData && <span>{t('schedule.loadErrorDetail')}</span>}
+          </div>
           {(!isWeekLoading || weekData) && (
             <button type="button" onClick={() => void refreshCurrentView()} disabled={isWeekFetching}>
               <RefreshCw size={14} aria-hidden="true" />

@@ -1,6 +1,7 @@
 package com.evyan.kuro.somtoday
 
 import com.evyan.kuro.core.ProviderError
+import com.evyan.kuro.core.HomeworkPageCursor
 import com.evyan.kuro.core.ProviderResult
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
@@ -73,6 +74,66 @@ class SomtodayApiTest {
         assertEquals("partial", snapshot.completeness)
         assertEquals(1, snapshot.warnings.size)
         assertEquals("Reading", snapshot.assignments.first().title)
+    }
+
+    @Test
+    fun homeworkReturnsCursorAfterPageLimitAndLoadsRemainingAssignments() = runBlocking {
+        val homeworkRequests = mutableListOf<String>()
+        val otherEndpointRequests = mutableMapOf<String, Int>()
+        val transport = SomtodayTransport { request ->
+            when {
+                request.url.contains("/leerlingen") -> HttpResponse(
+                    200,
+                    mapOf("Content-Range" to "items 0-0/1"),
+                    """{"items":[{"links":[{"id":42}]}]}""",
+                )
+                request.url.contains("afspraaktoekenningen") -> {
+                    val range = request.url.substringAfter("items=")
+                    homeworkRequests += range
+                    val offset = range.substringBefore("-").toInt()
+                    HttpResponse(
+                        200,
+                        mapOf("Content-Range" to "items $offset-$offset/3"),
+                        """{"items":[{"links":[{"id":${offset + 10}}],"datumTijd":"2026-12-22T16:00:00+01:00","studiewijzerItem":{"onderwerp":"Assignment $offset"}}]}""",
+                    )
+                }
+                request.url.contains("dagtoekenningen") || request.url.contains("weektoekenningen") -> {
+                    val endpoint = request.url.substringBefore("?").substringAfterLast("/")
+                    otherEndpointRequests[endpoint] = (otherEndpointRequests[endpoint] ?: 0) + 1
+                    HttpResponse(200, mapOf("Content-Range" to "items 0-0/0"), """{"items":[]}""")
+                }
+                else -> error("Unexpected URL: ${request.url}")
+            }
+        }
+        val api = SomtodayApi(
+            transport,
+            FixedToken(),
+            "account-1",
+            "https://api.somtoday.nl",
+            pageSize = 1,
+            maxPages = 2,
+        )
+
+        val firstPage = api.fetchHomeworkPage(
+            LocalDate.parse("2026-12-21"),
+            LocalDate.parse("2026-12-25"),
+        )
+        assertTrue(firstPage is ProviderResult.Success)
+        val firstSnapshot = (firstPage as ProviderResult.Success).value
+        assertEquals(2, firstSnapshot.assignments.size)
+        assertEquals(HomeworkPageCursor(appointmentOffset = 2), firstSnapshot.nextPage)
+
+        val secondPage = api.fetchHomeworkPage(
+            LocalDate.parse("2026-12-21"),
+            LocalDate.parse("2026-12-25"),
+            firstSnapshot.nextPage!!,
+        )
+        assertTrue(secondPage is ProviderResult.Success)
+        val secondSnapshot = (secondPage as ProviderResult.Success).value
+        assertEquals(1, secondSnapshot.assignments.size)
+        assertEquals(null, secondSnapshot.nextPage)
+        assertEquals(listOf("0-0", "1-1", "2-2"), homeworkRequests)
+        assertEquals(listOf(1, 1), otherEndpointRequests.values.toList())
     }
 
     @Test

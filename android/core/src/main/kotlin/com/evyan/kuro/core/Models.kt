@@ -173,6 +173,13 @@ data class HomeworkAssignment(
 )
 
 @Serializable
+data class HomeworkPageCursor(
+    val appointmentOffset: Int? = null,
+    val dayOffset: Int? = null,
+    val weekOffset: Int? = null,
+)
+
+@Serializable
 data class HomeworkSnapshot(
     val modelSchemaVersion: Int = 1,
     val snapshotId: String,
@@ -189,6 +196,7 @@ data class HomeworkSnapshot(
     val completeness: String,
     val warnings: List<ScheduleWarning>,
     val assignments: List<HomeworkAssignment>,
+    val nextPage: HomeworkPageCursor? = null,
 )
 
 @Serializable

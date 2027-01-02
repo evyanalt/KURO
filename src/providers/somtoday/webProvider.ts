@@ -17,6 +17,18 @@ export interface SomtodayWebStatus {
   providerId: 'somtoday'
 }
 
+export async function getSomtodayHomeworkPage(
+  startDate: string,
+  endDate: string,
+  cursor: NonNullable<HomeworkSnapshot['nextPage']>,
+): Promise<ProviderResult<HomeworkSnapshot>> {
+  const params = new URLSearchParams({ startDate, endDate })
+  for (const [key, value] of Object.entries(cursor)) {
+    if (value !== undefined) params.set(key, String(value))
+  }
+  return requestProviderResult<HomeworkSnapshot>(`/api/somtoday/homework?${params}`)
+}
+
 const capabilities: ScheduleProvider['capabilities'] = {
   homework: true,
   lessonDetails: true,

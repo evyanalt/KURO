@@ -1,12 +1,14 @@
 package com.evyan.kuro.androiddata
 
 import com.evyan.kuro.core.HomeworkSnapshot
+import com.evyan.kuro.core.HomeworkPageCursor
 import com.evyan.kuro.core.GradeSnapshot
 import com.evyan.kuro.core.ProviderResult
 import com.evyan.kuro.core.TimetableSnapshot
 import com.evyan.kuro.somtoday.SomtodayApi
 import kotlinx.coroutines.CancellationException
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.Instant
 
 enum class DataFreshness {
     fresh,
@@ -41,6 +43,46 @@ class KuroRepository(
         snapshotStore.readHomework(accountId)?.let {
             ResourceState(it, DataFreshness.cached)
         } ?: ResourceState(null, DataFreshness.unavailable)
+
+    suspend fun loadMoreHomework(
+        accountId: String,
+        startDate: LocalDate,
+        endDate: LocalDate,
+        cursor: HomeworkPageCursor,
+    ): ResourceState<HomeworkSnapshot> {
+        val cached = cachedHomework(accountId)
+        val api = if (credentialStore.read(accountId) == null) null else apiFactory(accountId)
+        if (api == null) return stale(cached, "Somtoday is disconnected.")
+        return try {
+            when (val result = api.fetchHomeworkPage(startDate, endDate, cursor)) {
+                is ProviderResult.Success -> {
+                    val previous = cached.data?.takeIf {
+                        startDate >= it.startDate && endDate <= it.endDate
+                    }
+                    val assignments = (previous?.assignments.orEmpty() + result.value.assignments)
+                        .associateBy { it.id }
+                        .values
+                        .sortedWith(compareBy({ it.dueAt ?: Instant.DISTANT_FUTURE }, { it.title }))
+                    val snapshot = result.value.copy(
+                        assignments = assignments,
+                        warnings = (previous?.warnings.orEmpty() + result.value.warnings).distinct(),
+                        revision = assignments.joinToString("|") { "${it.id}:${it.dueAt}:${it.completed}" },
+                    )
+                    snapshotStore.writeHomework(snapshot)
+                    ResourceState(
+                        snapshot,
+                        DataFreshness.fresh,
+                        result.warnings.firstOrNull()?.message,
+                    )
+                }
+                is ProviderResult.Failure -> stale(cached, result.error.message)
+            }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            stale(cached, "Homework could not be loaded.")
+        }
+    }
 
     fun cachedGrades(accountId: String): ResourceState<GradeSnapshot> =
         snapshotStore.readGrades(accountId)?.let {

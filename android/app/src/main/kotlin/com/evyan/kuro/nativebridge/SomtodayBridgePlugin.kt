@@ -16,6 +16,7 @@ import com.evyan.kuro.androiddata.DataFreshness
 import com.evyan.kuro.androiddata.RefreshResult
 import com.evyan.kuro.androiddata.ResourceState
 import com.evyan.kuro.core.HomeworkSnapshot
+import com.evyan.kuro.core.HomeworkPageCursor
 import com.evyan.kuro.core.GradeSnapshot
 import com.evyan.kuro.core.SnapshotCodec
 import com.evyan.kuro.core.TimetableSnapshot
@@ -218,6 +219,35 @@ class SomtodayBridgePlugin : Plugin() {
                 val refresh = kuro.repository.refresh(credential.accountId, range.first, range.second)
                 result = refresh.homework
             }
+            homeworkResult(result, range.first, range.second)
+        }
+    }
+
+    @PluginMethod
+    fun loadMoreHomework(call: PluginCall) {
+        val range = parseRange(call) ?: return
+        val cursor = HomeworkPageCursor(
+            appointmentOffset = call.getInt("appointmentOffset"),
+            dayOffset = call.getInt("dayOffset"),
+            weekOffset = call.getInt("weekOffset"),
+        )
+        if (
+            listOf(cursor.appointmentOffset, cursor.dayOffset, cursor.weekOffset).all { it == null }
+            || listOf(cursor.appointmentOffset, cursor.dayOffset, cursor.weekOffset)
+                .filterNotNull().any { it < 0 || it > 10_000_000 }
+        ) {
+            call.reject("Invalid homework page cursor.")
+            return
+        }
+        kuro.applicationScope.launchAndResolve(call) {
+            val credential = kuro.credentials.read()
+                ?: return@launchAndResolve unavailable("Somtoday is not connected.")
+            val result = kuro.repository.loadMoreHomework(
+                credential.accountId,
+                range.first,
+                range.second,
+                cursor,
+            )
             homeworkResult(result, range.first, range.second)
         }
     }

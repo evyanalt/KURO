@@ -194,9 +194,11 @@ export const homeworkHandler: PagesFunction<Env> = async ({ request, env }) => {
   if (!session) return jsonResponse({ ok: false, error: { code: 'UNAUTHORIZED', message: 'Connect Somtoday first.' } }, 401)
   const range = parseDateRange(new URL(request.url).searchParams)
   if (!range) return jsonResponse({ error: 'Invalid homework date range.' }, 400)
+  const cursor = parseHomeworkCursor(new URL(request.url).searchParams)
+  if (cursor === null) return jsonResponse({ error: 'Invalid homework page cursor.' }, 400)
 
   const result = await createSomtodayApi(env, session.store)
-    .fetchHomework(range.startDate, range.endDate)
+    .fetchHomework(range.startDate, range.endDate, cursor)
   if (!result.ok) return providerResultResponse<HomeworkSnapshot>(result)
   return jsonResponse({ ok: true, data: result.data.snapshot })
 }
@@ -266,6 +268,24 @@ function providerResultResponse<T>(result: ProviderResult<T>): Response {
 
 function parseDateRange(params: URLSearchParams): DateRange | undefined {
   return validateDateRange(params.get('startDate'), params.get('endDate'))
+}
+
+function parseHomeworkCursor(params: URLSearchParams):
+  | NonNullable<HomeworkSnapshot['nextPage']>
+  | null
+  | undefined {
+  const keys = ['appointmentOffset', 'dayOffset', 'weekOffset'] as const
+  const cursor: NonNullable<HomeworkSnapshot['nextPage']> = {}
+  let hasCursor = false
+  for (const key of keys) {
+    const value = params.get(key)
+    if (value === null) continue
+    const offset = Number(value)
+    if (!Number.isSafeInteger(offset) || offset < 0 || offset > 10_000_000) return null
+    cursor[key] = offset
+    hasCursor = true
+  }
+  return hasCursor ? cursor : undefined
 }
 
 function parseBodyDateRange(body: Record<string, unknown>): DateRange | undefined {

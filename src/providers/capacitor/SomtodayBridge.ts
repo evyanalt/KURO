@@ -45,6 +45,13 @@ interface SomtodayBridgePlugin {
   startConnect(options: { tenantUuid: string; schoolName?: string }): Promise<{ started: boolean }>
   getTimetableRange(options: { startDate: string; endDate: string }): Promise<NativeResource<TimetableSnapshot>>
   getHomeworkRange(options: { startDate: string; endDate: string }): Promise<NativeResource<HomeworkSnapshot>>
+  loadMoreHomework(options: {
+    startDate: string
+    endDate: string
+    appointmentOffset?: number
+    dayOffset?: number
+    weekOffset?: number
+  }): Promise<NativeResource<HomeworkSnapshot>>
   getGrades(): Promise<NativeResource<GradeSnapshot>>
   refresh(options: { startDate: string; endDate: string }): Promise<{
     timetable: NativeResource<TimetableSnapshot>

@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { BookOpenCheck, Check, Circle, Plus, RefreshCw, Trash2 } from 'lucide-react'
 import { AnimatedList, type AnimatedListItem } from '../../components/schoolwork/AnimatedList'
 import { HomeworkDescription } from '../../components/schoolwork/HomeworkDescription'
@@ -12,7 +12,7 @@ import {
   isAndroidNative,
   somtodayBridge,
 } from '../../providers/capacitor/SomtodayBridge'
-import { getSomtodayWebStatus } from '../../providers/somtoday/webProvider'
+import { getSomtodayHomeworkPage, getSomtodayWebStatus } from '../../providers/somtoday/webProvider'
 import { getNativeHomeworkResource } from '../../providers/capacitor/nativeSomtodayProvider'
 import { getActiveProviderId } from '../../providers/activeProvider'
 import { createScheduleRepository } from '../../hooks/useSchedule'
@@ -39,6 +39,7 @@ type HomeworkListEntry = AnimatedListItem & {
 
 export function HomeworkPage() {
   const { locale, t } = usePreferences()
+  const queryClient = useQueryClient()
   const { homework, addHomework, toggleHomework, deleteHomework, storageError } = useSchoolwork()
   const [filter, setFilter] = useState<HomeworkFilter>('open')
   const [title, setTitle] = useState('')
@@ -47,6 +48,8 @@ export function HomeworkPage() {
   const [description, setDescription] = useState('')
   const [formError, setFormError] = useState('')
   const [homeworkRefreshError, setHomeworkRefreshError] = useState('')
+  const [loadingMoreHomework, setLoadingMoreHomework] = useState(false)
+  const [loadMoreHomeworkError, setLoadMoreHomeworkError] = useState('')
   const nowKey = todayKey()
   const tomorrowKey = dateOffsetKey(1)
   const nativeAndroid = isAndroidNative()
@@ -137,7 +140,7 @@ export function HomeworkPage() {
     ].filter(Boolean).join(' · ')
 
     return (
-      <div className={`homework-animated-content${entry.completed ? ' homework-item-completed' : ''}`}>
+      <div className={`homework-animated-content${entry.completed ? ' homework-item-completed' : ''}${!isLocal && entry.completed == null ? ' homework-unknown-completion' : ''}`}>
         {isLocal ? (
           <button
             className="homework-check"
@@ -150,11 +153,11 @@ export function HomeworkPage() {
           >
             {entry.completed ? <Check size={17} aria-hidden="true" /> : <Circle size={17} aria-hidden="true" />}
           </button>
-        ) : (
+        ) : entry.completed !== null && entry.completed !== undefined ? (
           <span className="homework-check" aria-hidden="true">
             {entry.completed === true ? <Check size={17} /> : entry.completed === false ? <Circle size={17} /> : null}
           </span>
-        )}
+        ) : null}
         <span className="homework-subject-icon">{getSubjectIcon(entry.subject)}</span>
         <div className="homework-item-copy">
           <strong>{entry.title}</strong>
@@ -218,6 +221,58 @@ export function HomeworkPage() {
     }
   }
 
+  async function loadMoreSomtodayHomework() {
+    const snapshot = providerHomeworkQuery.data?.snapshot
+    const cursor = snapshot?.nextPage
+    if (!snapshot || !cursor || loadingMoreHomework) return
+    setLoadingMoreHomework(true)
+    setLoadMoreHomeworkError('')
+    try {
+      let assignments: ProviderHomeworkAssignment[]
+      let nextPage: typeof snapshot.nextPage
+      if (nativeAndroid) {
+        const resource = await somtodayBridge.loadMoreHomework({
+          startDate: nowKey,
+          endDate: rangeEndKey,
+          ...cursor,
+        })
+        if (!resource.snapshot) {
+          setLoadMoreHomeworkError(resource.error || t('homework.providerLoadError'))
+          return
+        }
+        if (resource.error) setLoadMoreHomeworkError(resource.error)
+        assignments = resource.snapshot.assignments
+        nextPage = resource.snapshot.nextPage
+      } else {
+        const result = await getSomtodayHomeworkPage(nowKey, rangeEndKey, cursor)
+        if (!result.ok) {
+          setLoadMoreHomeworkError(result.error.message)
+          return
+        }
+        assignments = result.data.assignments
+        nextPage = result.data.nextPage
+      }
+      queryClient.setQueryData<typeof providerHomeworkQuery.data>(
+        ['somtoday-homework', nowKey, rangeEndKey],
+        (current) => current && ({
+          ...current,
+          snapshot: {
+            ...current.snapshot,
+            assignments: [...new Map([
+              ...current.snapshot.assignments,
+              ...assignments,
+            ].map((assignment) => [assignment.id, assignment])).values()],
+            nextPage,
+          },
+        }),
+      )
+    } catch (error) {
+      setLoadMoreHomeworkError(error instanceof Error ? error.message : t('homework.providerLoadError'))
+    } finally {
+      setLoadingMoreHomework(false)
+    }
+  }
+
   return (
     <section className="schoolwork-page" aria-labelledby="homework-title">
       <header className="page-header">
@@ -274,13 +329,17 @@ export function HomeworkPage() {
             <p className="schoolwork-form-error" role="alert">
               {providerHomeworkQuery.data?.error || homeworkRefreshError || t('homework.providerLoadError')}
             </p>
-          ) : providerHomeworkQuery.data.snapshot.assignments.length === 0 ? (
+          ) : providerHomeworkQuery.data.snapshot.assignments.length === 0
+            && !providerHomeworkQuery.data.snapshot.nextPage ? (
             <div className="schoolwork-empty">
               <BookOpenCheck size={22} aria-hidden="true" />
               <p>{t('homework.empty.open')}</p>
             </div>
           ) : (
             <>
+              {providerHomeworkQuery.data.snapshot.assignments.length === 0 && (
+                <p className="profile-message">{t('homework.empty.open')}</p>
+              )}
               {providerTomorrow.length > 0 && (
                 <section className="homework-next-day" aria-labelledby="somtoday-next-day-title">
                   <h3 id="somtoday-next-day-title">{t('homework.nextDay')}</h3>
@@ -302,6 +361,16 @@ export function HomeworkPage() {
                   renderItem={(entry) => renderHomeworkEntry(entry, false)}
                   itemClassName="homework-animated-provider"
                 />
+              )}
+              {loadMoreHomeworkError && (
+                <p className="schoolwork-form-error" role="alert">{loadMoreHomeworkError}</p>
+              )}
+              {providerHomeworkQuery.data.snapshot.nextPage && (
+                <div className="homework-load-more">
+                  <button type="button" onClick={() => void loadMoreSomtodayHomework()} disabled={loadingMoreHomework}>
+                    {loadingMoreHomework ? t('schedule.weekLoading') : t('homework.loadMore')}
+                  </button>
+                </div>
               )}
             </>
           )}

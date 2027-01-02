@@ -26,6 +26,13 @@ export interface SomtodayApiOptions {
   timezone?: string
 }
 
+interface PagedItems {
+  items: unknown[]
+  nextOffset?: number
+}
+
+type HomeworkPageCursor = NonNullable<HomeworkSnapshot['nextPage']>
+
 function providerError(
   code: ProviderError['code'],
   message: string,
@@ -69,12 +76,17 @@ export class SomtodayApiClient {
     return validateSomtodayApiBase(credentials.apiBaseUrl)
   }
 
-  private async paged(path: string, params: URLSearchParams, useRangeHeader = false):
-    Promise<ProviderResult<unknown[]>> {
+  private async paged(
+    path: string,
+    params: URLSearchParams,
+    useRangeHeader = false,
+    startAt = 0,
+    allowMore = false,
+  ): Promise<ProviderResult<PagedItems>> {
     const all: unknown[] = []
-    let rangeStart = 0
+    let rangeStart = startAt
     for (let page = 0; page < this.maxPages; page += 1) {
-      const start = useRangeHeader ? rangeStart : page * this.pageSize
+      const start = rangeStart
       const end = start + this.pageSize - 1
       let apiBase: string
       try {
@@ -202,8 +214,9 @@ export class SomtodayApiClient {
 
       const contentRange = response.headers.get('Content-Range')
       if (!contentRange) {
-        if (useRangeHeader && items.length >= this.pageSize) {
+        if (items.length >= this.pageSize && (useRangeHeader || allowMore)) {
           if (page === this.maxPages - 1) {
+            if (allowMore) return { ok: true, data: { items: all, nextOffset: end + 1 } }
             return {
               ok: false,
               error: providerError('PAGINATION_LIMIT', 'Somtoday returned more pages than KURO allows.'),
@@ -239,8 +252,9 @@ export class SomtodayApiClient {
       if (total !== undefined && receivedEnd + 1 >= total) break
       if (items.length < this.pageSize && total === undefined) break
       if (items.length < this.pageSize && total !== undefined && receivedEnd + 1 < total) {
-        if (!useRangeHeader) break
+        if (!useRangeHeader && !allowMore) break
         if (page === this.maxPages - 1) {
+          if (allowMore) return { ok: true, data: { items: all, nextOffset: receivedEnd + 1 } }
           return {
             ok: false,
             error: providerError('PAGINATION_LIMIT', 'Somtoday returned more pages than KURO allows.'),
@@ -250,26 +264,21 @@ export class SomtodayApiClient {
         continue
       }
       if (page === this.maxPages - 1) {
+        if (allowMore) return { ok: true, data: { items: all, nextOffset: receivedEnd + 1 } }
         return {
           ok: false,
           error: providerError('PAGINATION_LIMIT', 'Somtoday returned more pages than KURO allows.'),
         }
       }
-      if (useRangeHeader) rangeStart = receivedEnd + 1
+      rangeStart = receivedEnd + 1
     }
-    if (all.length > this.pageSize * this.maxPages) {
-      return {
-        ok: false,
-        error: providerError('PAGINATION_LIMIT', 'Somtoday returned more pages than KURO allows.'),
-      }
-    }
-    return { ok: true, data: all }
+    return { ok: true, data: { items: all } }
   }
 
   private async findStudentId(): Promise<ProviderResult<string>> {
     const result = await this.paged('/rest/v1/leerlingen', new URLSearchParams())
     if (!result.ok) return result
-    const items = result.data
+    const items = result.data.items
       .map((value) => typeof value === 'object' && value !== null
         ? value as Record<string, unknown>
         : undefined)
@@ -329,7 +338,7 @@ export class SomtodayApiClient {
     if (!result.ok) return result
     try {
       const days = parseSomtodayTimetable(
-        result.data,
+        result.data.items,
         startDate,
         endDate,
         `${this.accountId}:${student.data}`,
@@ -344,7 +353,7 @@ export class SomtodayApiClient {
     }
   }
 
-  async fetchHomework(startDate: string, endDate: string):
+  async fetchHomework(startDate: string, endDate: string, cursor?: HomeworkPageCursor):
     Promise<ProviderResult<{
       snapshot: HomeworkSnapshot
       warnings: ScheduleWarning[]
@@ -358,7 +367,10 @@ export class SomtodayApiClient {
     ]
     const assignments: HomeworkAssignment[] = []
     const warnings: ScheduleWarning[] = []
-    for (const endpoint of endpoints) {
+    const nextPage: HomeworkPageCursor = {}
+    for (const [index, endpoint] of endpoints.entries()) {
+      const cursorKey = (['appointmentOffset', 'dayOffset', 'weekOffset'] as const)[index]
+      if (cursor && cursor[cursorKey] === undefined) continue
       const params = new URLSearchParams({
         begintNaOfOp: startDate,
       })
@@ -366,7 +378,13 @@ export class SomtodayApiClient {
       params.append('additional', 'lesgroep')
       params.append('additional', 'leerlingen')
       params.append('geenDifferentiatieOfGedifferentieerdVoorLeerling', student.data)
-      const result = await this.paged(`/rest/v1/${endpoint}`, params)
+      const result = await this.paged(
+        `/rest/v1/${endpoint}`,
+        params,
+        false,
+        cursor?.[cursorKey] ?? 0,
+        true,
+      )
       if (!result.ok) {
         if (result.error.code === 'UNAUTHORIZED') {
           return result
@@ -375,11 +393,12 @@ export class SomtodayApiClient {
         continue
       }
       assignments.push(...parseSomtodayHomework(
-        result.data,
+        result.data.items,
         `${this.accountId}:${student.data}`,
         startDate,
         endDate,
       ))
+      if (result.data.nextOffset !== undefined) nextPage[cursorKey] = result.data.nextOffset
     }
 
     const unique = new Map<string, HomeworkAssignment>()
@@ -397,6 +416,7 @@ export class SomtodayApiClient {
       completeness: warnings.length > 0 ? 'partial' : 'full',
       warnings,
       assignments: [...unique.values()],
+      ...(Object.keys(nextPage).length > 0 ? { nextPage } : {}),
     }
     return { ok: true, data: { snapshot, warnings } }
   }
@@ -424,7 +444,7 @@ export class SomtodayApiClient {
     }
     if (!result.ok) return result
     const now = new Date().toISOString()
-    const grades = parseSomtodayGrades(result.data, `${this.accountId}:${student.data}`)
+    const grades = parseSomtodayGrades(result.data.items, `${this.accountId}:${student.data}`)
     return {
       ok: true,
       data: {
