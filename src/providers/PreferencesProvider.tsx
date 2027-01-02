@@ -17,7 +17,12 @@ import {
   type KuroThemeAppearance,
   type KuroThemeDocument,
 } from '../lib/kuroTheme'
-import { isAndroidNative, systemThemeBridge, type NativeSystemColorPalettes } from './capacitor/SomtodayBridge'
+import {
+  isAndroidNative,
+  somtodayBridge,
+  systemThemeBridge,
+  type NativeSystemColorPalettes,
+} from './capacitor/SomtodayBridge'
 
 export type { ThemeMode } from '../lib/theme'
 
@@ -30,7 +35,7 @@ interface PreferencesContextValue {
   systemColors: boolean
   systemColorsAvailable: boolean | null
   systemColorsError: string | null
-  paletteColors: { primary: string; secondary: string; tertiary: string }
+  paletteColors: { primary: string; onPrimary: string; secondary: string; tertiary: string }
   animatedBackground: AnimatedBackgroundConfig
   themeAppearanceError: string | null
   setLanguage: (language: Language) => void
@@ -115,6 +120,7 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
       const colors = palette ?? getSeedThemeColors(seedColor, resolvedTheme)
       return {
         primary: colors.primary,
+        onPrimary: colors['on-primary'],
         secondary: colors.secondary,
         tertiary: colors.tertiary,
       }
@@ -125,10 +131,18 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
     }
     return {
       primary: colors.primary,
+      onPrimary: colors['on-primary'],
       secondary: colors.secondary,
       tertiary: colors.tertiary,
     }
   }, [resolvedTheme, seedColor, systemColorPalettes, systemColors, themeAppearance])
+
+  useEffect(() => {
+    if (!isAndroidNative()) return
+    void somtodayBridge.setWearColors(paletteColors).catch((error) => {
+      console.error('Unable to sync KURO colors to Wear OS.', error)
+    })
+  }, [paletteColors])
 
   useEffect(() => {
     document.documentElement.lang = language

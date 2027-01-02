@@ -15,5 +15,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "KURO"
-include(":core", ":somtoday", ":app")
+include(":core", ":somtoday", ":app", ":wear")
 apply(from = "capacitor.settings.gradle")

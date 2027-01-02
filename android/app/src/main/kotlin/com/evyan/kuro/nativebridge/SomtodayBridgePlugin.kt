@@ -15,6 +15,7 @@ import com.evyan.kuro.MainActivity
 import com.evyan.kuro.androiddata.DataFreshness
 import com.evyan.kuro.androiddata.RefreshResult
 import com.evyan.kuro.androiddata.ResourceState
+import com.evyan.kuro.androiddata.WearAccountSync
 import com.evyan.kuro.core.HomeworkSnapshot
 import com.evyan.kuro.core.HomeworkPageCursor
 import com.evyan.kuro.core.GradeSnapshot
@@ -39,6 +40,8 @@ import org.json.JSONObject
 
 @CapacitorPlugin(name = "SomtodayBridge")
 class SomtodayBridgePlugin : Plugin() {
+    private val hexColorPattern = Regex("#[0-9a-fA-F]{6}")
+
     private val kuro: KuroApplication
         get() = context.applicationContext as KuroApplication
 
@@ -46,11 +49,37 @@ class SomtodayBridgePlugin : Plugin() {
     fun getStatus(call: PluginCall) {
         kuro.applicationScope.launchAndResolve(call) {
             val credential = kuro.credentials.read()
+            credential?.let { WearAccountSync.publish(context, it) }
             JSObject()
                 .put("connected", credential != null)
                 .put("schoolName", credential?.schoolName)
                 .put("providerId", "somtoday")
         }
+    }
+
+    @PluginMethod
+    fun setWearColors(call: PluginCall) {
+        val primary = call.getString("primary")
+        val onPrimary = call.getString("onPrimary")
+        val secondary = call.getString("secondary")
+        val tertiary = call.getString("tertiary")
+        if (
+            primary == null || !hexColorPattern.matches(primary)
+            || onPrimary == null || !hexColorPattern.matches(onPrimary)
+            || secondary == null || !hexColorPattern.matches(secondary)
+            || tertiary == null || !hexColorPattern.matches(tertiary)
+        ) {
+            call.reject("Invalid Wear OS theme colors.")
+            return
+        }
+        WearAccountSync.publishTheme(
+            context,
+            primary = primary,
+            onPrimary = onPrimary,
+            secondary = secondary,
+            tertiary = tertiary,
+        )
+        call.resolve()
     }
 
     @PluginMethod

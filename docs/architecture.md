@@ -8,9 +8,9 @@ KURO is a cross-platform timetable ecosystem. The web, Android, and Wear OS appl
 - Android: Kotlin provider/storage services with a Capacitor shell that bundles the shared React UI. Native widgets remain future work.
 - Wear OS: Kotlin, Wear Compose, Tiles, and a separately validated watch-face implementation.
 
-The repository contains a mature web prototype and the first native Android foundation. Wear OS remains deferred. Web and Android keep platform-appropriate code while aligning normalized JSON contracts; the Kotlin modules are not a Kotlin Multiplatform rewrite of the TypeScript web application.
+The repository contains a mature web prototype, native Android foundation, and an initial standalone Wear OS app. Web and Android keep platform-appropriate code while aligning normalized JSON contracts; the Kotlin modules are not a Kotlin Multiplatform rewrite of the TypeScript web application.
 
-For the detailed provider, normalization, cache, Wear OS, cloud, and migration proposal, see [Provider, cache, and synchronization architecture](provider-sync-architecture.md).
+For the detailed provider, normalization, cache, Wear OS, cloud, and migration proposal, see [Provider, cache, and synchronization architecture](provider-sync-architecture.md). Current Wear OS build and provisioning instructions are in [Wear OS setup](setup/WEAR_OS.md).
 
 ## Repository layout
 
@@ -148,7 +148,7 @@ Browser builds do not require a native plugin and continue to use the normal bro
 
 The Android model implementation is separate Kotlin code, not shared compiled code with TypeScript. Both sides use the same normalized concepts and ISO serialization; fixture/schema parity should be strengthened before adding another live native provider.
 
-The local Android cache keeps timetable and homework in separate records. A successful resource refresh is persisted even when the other resource fails; failed refreshes retain the last snapshot for offline display. Snapshot data is app-private but not encrypted. Credentials and OAuth pending state are Keystore-key-encrypted; no provider credentials are included in normalized snapshots or sent to Wear OS.
+The local Android cache keeps timetable and homework in separate records. A successful resource refresh is persisted even when the other resource fails; failed refreshes retain the last snapshot for offline display. Snapshot data is app-private but not encrypted. Phone credentials and OAuth pending state are Keystore-key-encrypted. After phone sign-in, the refresh credential is provisioned to the paired Wear app through the Wear Data Layer and stored using the watch's Android Keystore; the watch then refreshes directly with Somtoday and keeps normalized timetable snapshots locally.
 
 ## Schedule fetching and caching
 
@@ -205,7 +205,7 @@ The Settings page loads the static community index and validates each profile. T
 
 Android remains native for authentication, notifications, widgets, and secure storage. Wear OS remains native for Tiles and watch compatibility. They consume normalized timetable and configuration schemas, but do not share React UI code.
 
-Long-lived provider credentials must never be sent to Wear OS. The watch keeps only synchronized timetable/configuration data and shows stale status when refreshes are unavailable.
+Phone login and account settings remain phone-managed. The paired watch receives the refresh credential through the Wear Data Layer and encrypts it with its own Keystore key; direct Somtoday timetable requests no longer require a connected phone. The watch retains a local normalized snapshot and labels it as an offline copy until a successful watch-side refresh. Watch Tiles, automatic refresh, physical-device verification, and notifications are not yet implemented.
 
 ## Current implementation status
 
@@ -236,6 +236,7 @@ Implemented:
 - Basic loading, empty, error, and changed/cancelled lesson states.
 - Provider extension interfaces and type placeholders.
 - Android `:core`, `:somtoday`, and `:app` Gradle modules with a Compose timetable/homework screen.
+- Wear OS `:wear` app with direct Somtoday timetable refresh, Keystore-backed account handoff, and local cache.
 - Kotlin snapshot serialization tests, Somtoday adapter tests, PKCE/state/callback-shape helper tests, and a successful debug APK build.
 - Android app-private independent timetable/homework caches, manual refresh, and network-constrained periodic refresh.
 - Android Keystore-backed AES-GCM storage for refresh credentials and pending login state; access tokens remain memory-only.
@@ -245,7 +246,7 @@ Not implemented:
 - Verified end-user Somtoday browser or Android authentication, callback registration, and live credential exchange.
 - Somtoday school discovery; Android currently requires a tenant UUID.
 - Android instrumentation/device tests for credential storage, offline mode, and OAuth callback delivery.
-- Wear OS applications.
+- Wear OS Tiles, automatic refresh, and physical-device verification.
 - Notifications.
 - Widget and watch-face implementations.
 - Calendar-date-specific special schedules and cross-device profile synchronization.

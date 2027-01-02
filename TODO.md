@@ -114,6 +114,7 @@
 - **Discontinued:** Android live wallpapers — the app cannot reproduce the React/WebGL animated backgrounds with sufficient native parity.
 - [ ] Scaffold the native Kotlin/Compose application.
 - [ ] Integrate normalized providers and Android secure storage.
+- [x] Add Wear OS account handoff and watch-originated refresh-token updates over the Wear Data Layer.
 - [x] Implement notification settings and Android permission handling.
 - [x] Add a setting to enable/disable Android dynamic system wallpaper colors where supported, with the KURO seed color as fallback.
 - [x] Implement lesson and timetable widgets.
@@ -140,13 +141,16 @@
 
 ## Wear OS
 
-- [ ] Confirm target Wear OS versions and Galaxy Watch4 compatibility.
-- [ ] Scaffold the native Wear application.
+- [x] Scaffold a standalone native Wear Compose application (min API 30).
+- [x] Fetch Somtoday timetable directly from the watch using the shared Kotlin provider adapter after phone sign-in.
+- [x] Encrypt the watch refresh credential with Android Keystore and cache normalized timetable snapshots locally.
+- [x] Show offline cached timetable data when a watch refresh fails.
+- [x] Install the watch app on a physical Galaxy Watch4 (SM-R860, API 36) and verify standalone Wi-Fi and Somtoday host reachability.
+- [x] Verify phone-to-watch account handoff, live timetable fetch, and token rotation on a physical Galaxy Watch4; a live refresh also succeeded with phone Bluetooth disabled (the phone remained powered on and connected to Wi-Fi).
 - [ ] Implement next-lesson and timetable Tiles.
-- [ ] Add local schedule caching and stale-data status.
 - [ ] Investigate watch-face support and compatibility.
-- [ ] Implement companion-phone customization.
-- [ ] Keep provider credentials off the watch.
+- [ ] Add watch background refresh.
+- [ ] Define and implement additional companion-phone customization and notification controls.
 
 ## Documentation
 
@@ -154,7 +158,7 @@
 - [ ] Document provider authentication facts and assumptions.
 - [ ] Document theme schema and contribution process.
 - [ ] Add a school-data contribution guide explaining the registry structure, aliases, and provider portal fields, and how anyone can propose updates for their school.
-- [ ] Add Android and Wear OS setup when implemented.
+- [x] Document the initial Wear OS build, account handoff, direct fetch, and current limitations.
 - [ ] Preserve third-party and license notices.
 - [ ] Add contribution guidelines.
 - [ ] Add note that people can open issues for things like new schools.

@@ -212,23 +212,24 @@ This roadmap covers the web application, provider integrations, theme ecosystem,
 ## Phase 5 — Wear OS
 
 **Objectives**
-- Provide a useful offline timetable experience on Wear OS.
+- Provide a standalone timetable experience on Wear OS while keeping login and account settings on the phone.
 
 **Dependencies:** Android application and synchronization contracts.
 
 **Tasks**
-- [ ] Scaffold Wear Compose application.
+- [x] Scaffold standalone Wear Compose application.
+- [x] Fetch Somtoday timetable directly from the watch using the normalized Kotlin provider adapter.
+- [x] Provision the refresh credential from the signed-in phone app and encrypt it with Android Keystore on the watch.
+- [x] Cache the normalized timetable locally and show an offline copy after refresh failures.
 - [ ] Implement next lesson and timetable Tiles.
-- [ ] Cache the last synchronized schedule locally.
-- [ ] Define stale-data behavior.
-- [ ] Investigate Galaxy Watch4/Wear OS 3 compatibility.
+- [ ] Verify Galaxy Watch4 / Wear OS 3 networking and credential refresh on a physical device.
 - [ ] Validate and implement watch-face support if supported.
-- [ ] Add companion-app configuration.
+- [ ] Add background refresh and further companion-phone customization.
 
 **Acceptance criteria**
-- Last schedule remains readable offline.
-- Stale data is visible and actionable.
-- Long-lived provider credentials never reach the watch.
+- Last schedule remains readable offline and stale data is visible.
+- After phone login provisions the account, the watch can refresh Somtoday without a connected phone.
+- Watch-side refresh credentials are encrypted at rest; token-rotation behavior is verified on supported devices.
 - Tiles work on supported target devices.
 
 **Known risks**

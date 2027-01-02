@@ -1,6 +1,6 @@
 # KURO provider, cache, and synchronization architecture
 
-Status: proposed architecture. This document describes no implementation work and does not change existing authentication or synchronization behavior.
+Status: mostly proposed architecture; its original snapshot-only Wear design predates the standalone Wear OS requirement and initial implementation. The current Wear decision is documented in [Wear OS setup](setup/WEAR_OS.md): phone-owned sign-in provisions a refresh credential to the paired watch, which stores it with Android Keystore and fetches Somtoday directly when it has its own internet connection. Any statements below that prohibit watch credentials describe the earlier proposal and are superseded for the current Wear timetable path. This does not change browser or Android authentication.
 
 ## A. Critical review status
 
@@ -14,7 +14,7 @@ The following decisions are suitable for implementation planning:
 - The initial product supports one active provider/account at a time; timetable merging is out of scope.
 - Provider sync is read-only for timetable, homework, and grades in the first release.
 - The web UI, Android app, and Wear OS app consume normalized snapshots through platform-specific cache/repository boundaries.
-- A watch receives snapshot data only. It never receives provider credentials or raw provider responses.
+- A watch caches normalized snapshots and receives a refresh credential from the phone only through the paired Wear Data Layer; it never receives raw provider responses.
 - Cloud synchronization is not required for the first provider release and is not an implementation dependency.
 - `ScheduleProfile` data is advisory only and never rewrites or creates provider appointments.
 - A cache hit remains usable after network failure and must be displayed with explicit source/freshness state.
@@ -305,21 +305,16 @@ The proposal does not establish whether watch direct cloud access is possible or
 
 **Resolution**
 
-For the first release:
+The initial Wear implementation follows a standalone provider mode instead of the earlier phone-relay proposal:
 
-- Require the paired phone for refresh and cloud-independent schedule updates.
-- Keep the last valid snapshot on the watch.
-- Show `cached` and `stale` from snapshot timestamps.
-- Send a refresh request only when the phone is reachable.
-- Do not show `connected` or `live` solely because the watch is connected to internet.
-- Do not add direct watch credentials or provider credentials to the Wear app.
+- The phone remains responsible for Somtoday login and account settings.
+- The paired phone provisions the refresh credential to the watch; the watch encrypts it with Android Keystore.
+- Once provisioned, the watch fetches directly from Somtoday using its own network connection.
+- Keep the last normalized snapshot on the watch and label cached data until a watch-side refresh succeeds.
+- Access-token and refresh-token changes remain platform-local and are exchanged between the paired apps only as needed for refresh-token rotation.
+- Concurrent phone/watch refreshes can conflict if Somtoday rotates refresh tokens; physical-device verification is still required.
 
-For an optional future watch cloud mode:
-
-- Add a KURO device token and snapshot-only watch scope.
-- Keep provider credentials outside the watch.
-- Explicitly select cloud sync in setup.
-- Define watch/account deprovisioning and snapshot deletion.
+A future KURO cloud mode is a separate alternative and is not required by the current direct Somtoday implementation.
 
 ### B.10. Cloud architecture is too detailed to be first-release blueprint
 

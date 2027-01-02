@@ -41,6 +41,12 @@ interface SomtodayBridgePlugin {
     widgetId?: number
   }): Promise<{ configuration: WidgetConfiguration }>
   getStatus(): Promise<NativeConnectionStatus>
+  setWearColors(options: {
+    primary: string
+    onPrimary: string
+    secondary: string
+    tertiary: string
+  }): Promise<void>
   getPendingLoginError(): Promise<{ message?: string }>
   startConnect(options: { tenantUuid: string; schoolName?: string }): Promise<{ started: boolean }>
   getTimetableRange(options: { startDate: string; endDate: string }): Promise<NativeResource<TimetableSnapshot>>

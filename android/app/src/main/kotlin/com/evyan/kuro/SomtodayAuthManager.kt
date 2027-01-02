@@ -8,6 +8,7 @@ import com.evyan.kuro.androiddata.EncryptedSomtodayCredentialStore
 import com.evyan.kuro.androiddata.PendingSomtodayLogin
 import com.evyan.kuro.androiddata.PendingSomtodayLoginStore
 import com.evyan.kuro.androiddata.StoredSomtodayCredential
+import com.evyan.kuro.androiddata.WearAccountSync
 import com.evyan.kuro.somtoday.SomtodayTokenProvider
 import com.evyan.kuro.somtoday.validateApiBase
 import kotlinx.coroutines.sync.Mutex
@@ -219,15 +220,15 @@ class SomtodayAuthManager(
             ?: "https://api.somtoday.nl"
         val safeApiBase = validateApiBase(apiBase)
         val accountId = "somtoday:${attempt.tenantUuid}"
-        credentialStore.save(
-            StoredSomtodayCredential(
-                accountId = accountId,
-                tenantUuid = attempt.tenantUuid,
-                schoolName = attempt.schoolName,
-                refreshToken = refreshToken,
-                apiBaseUrl = safeApiBase,
-            ),
+        val storedCredential = StoredSomtodayCredential(
+            accountId = accountId,
+            tenantUuid = attempt.tenantUuid,
+            schoolName = attempt.schoolName,
+            refreshToken = refreshToken,
+            apiBaseUrl = safeApiBase,
         )
+        credentialStore.save(storedCredential)
+        WearAccountSync.publish(application, storedCredential)
         memoryAccessToken = accessToken
         memoryAccessTokenExpiresAt = response.accessTokenExpirationTime ?: System.currentTimeMillis() + 3_600_000
         return accountId
@@ -235,6 +236,7 @@ class SomtodayAuthManager(
 
     fun logout() {
         credentialStore.clear()
+        WearAccountSync.disconnect(application)
         pendingStore.clear()
         memoryAccessToken = null
         memoryAccessTokenExpiresAt = 0L
