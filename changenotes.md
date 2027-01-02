@@ -1,4 +1,4 @@
-# Pre-release notes. Not just git commit changes.
+# Pre-release notes
 # Info
 Version code: 7
 Version name: v0.1.0-alpha.6
