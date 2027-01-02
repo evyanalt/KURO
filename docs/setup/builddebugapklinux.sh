@@ -61,22 +61,9 @@ npm run android:sync
 GRADLE_ENV=(env "JAVA_HOME=/opt/android-studio/jbr" "ANDROID_HOME=$HOME/Android/Sdk")
 if $WEAROS; then
     log_info "Building Wear OS debug APK..."
-    TASKS=$("${GRADLE_ENV[@]}" bash ./gradlew --no-daemon tasks --all)
-    WEAR_TASK=""
-    for candidate in :wear:assembleDebug :wearable:assembleDebug :wearos:assembleDebug assembleWearosDebug; do
-        if grep -Fq "$candidate" <<< "$TASKS"; then
-            WEAR_TASK="$candidate"
-            break
-        fi
-    done
-    if [[ -z "$WEAR_TASK" ]]; then
-        log_error "Could not find a Wear OS Gradle task (tried :wear, :wearable, :wearos, and assembleWearosDebug)."
-        exit 1
-    fi
-    "${GRADLE_ENV[@]}" bash ./gradlew --no-daemon "$WEAR_TASK"
-    APK_PATH=$(find "$ANDROID_DIR" -type f -path '*/build/outputs/apk/*' -iname '*.apk' \
-        | grep -iE 'wear|wearos' | head -n 1 || true)
-    if [[ -z "$APK_PATH" ]]; then
+    "${GRADLE_ENV[@]}" bash ./gradlew --no-daemon :wear:assembleDebug
+    APK_PATH="$ANDROID_DIR/wear/build/outputs/apk/debug/wear-debug.apk"
+    if [[ ! -f "$APK_PATH" ]]; then
         log_error "Wear OS build completed, but no Wear OS APK was found."
         exit 1
     fi
@@ -91,6 +78,20 @@ mapfile -t DEVICE_IDS < <(get_devices)
 if [[ ${#DEVICE_IDS[@]} -eq 0 ]]; then
     log_error "No connected devices found. APK built at: $APK_PATH"
     exit 1
+fi
+
+if $WEAROS; then
+    WATCH_DEVICE_IDS=()
+    for device_id in "${DEVICE_IDS[@]}"; do
+        if adb -s "$device_id" shell pm list features | grep -Fq "feature:android.hardware.type.watch"; then
+            WATCH_DEVICE_IDS+=("$device_id")
+        fi
+    done
+    DEVICE_IDS=("${WATCH_DEVICE_IDS[@]}")
+    if [[ ${#DEVICE_IDS[@]} -eq 0 ]]; then
+        log_error "No connected Wear OS watch found. APK built at: $APK_PATH"
+        exit 1
+    fi
 fi
 
 log_info "Installing debug APK on ${#DEVICE_IDS[@]} connected device(s)..."

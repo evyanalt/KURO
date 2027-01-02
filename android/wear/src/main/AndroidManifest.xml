@@ -5,7 +5,9 @@
 
     <application
         android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
         android:label="KURO"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true">
         <meta-data
             android:name="com.google.android.wearable.standalone"
